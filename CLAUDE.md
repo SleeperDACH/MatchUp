@@ -9090,3 +9090,10 @@ nicht erst auf Nachfrage:
   (`leagueYearFixturesProvider`).
 - **Tipp-Erinnerung** zählt seit 0168 alle Wettbewerbe einer Runde
   (`league_ids`), nicht nur `league_id`.
+
+## Bank-Zeichen und X statt 0 Punkte (05.12.2026)
+Im MatchUp (`matchup_lineups.dart`, `enum Einsatz`): Hat sein Verein angepfiffen,
+der Spieler aber noch keine Statistikzeile (`sync-stats` legt sie erst ab
+Minute 1 an), steht statt „0" ein **Bank-Zeichen** (`Icons.event_seat_outlined`).
+Mit Einwechslung kommen die Punkte. Ist das Spiel seines Vereins **beendet**
+ohne Einsatz, steht **„X"**. Vor dem Anpfiff bleibt der Strich. Anlass: Gruda.

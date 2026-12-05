@@ -700,6 +700,13 @@ class _PlayerRow extends StatelessWidget {
           _punkte(
             gespielt,
             pts,
+            einsatz: !gespielt
+                ? Einsatz.offen
+                : ((stats[player.id]?.hasContribution ?? false)
+                      ? Einsatz.gespielt
+                      : (spiel?.status == FixtureStatus.finished
+                            ? Einsatz.keiner
+                            : Einsatz.bank)),
             textAlign: start ? TextAlign.end : TextAlign.start,
             style: TextStyle(
               fontSize: Schrift.titel,
@@ -1259,14 +1266,61 @@ class _BenchSection extends StatelessWidget {
 /// **Noch nicht gespielt ist kein Nullpunktespiel.** Vorher stand in beiden
 /// Fällen „0"; man konnte nicht unterscheiden, ob jemand gespielt und nichts
 /// geholt hat oder noch gar nicht dran war.
+/// **Ob und wie ein Spieler im Spiel seines Vereins zum Einsatz kam**
+/// (05.12.2026, auf Ansage: „Wenn ein Spieler nicht eingesetzt wird wie
+/// aktuell bei Gruda, dann dürfen dort nicht 0 Punkte stehen …").
+enum Einsatz {
+  /// Sein Verein hat noch nicht angepfiffen — Strich.
+  offen,
+
+  /// Er stand auf dem Platz — Punkte.
+  gespielt,
+
+  /// Das Spiel läuft, er sitzt (noch) auf der Bank — Bank-Zeichen.
+  bank,
+
+  /// Abgepfiffen, ohne Einsatz — X.
+  keiner,
+}
+
 Widget _punkte(
   bool gespielt,
   double? pts, {
   required TextStyle style,
   TextAlign? textAlign,
+  Einsatz? einsatz,
 }) {
-  if (!gespielt) {
+  final ausrichtung = switch (textAlign) {
+    TextAlign.end || TextAlign.right => Alignment.centerRight,
+    TextAlign.start || TextAlign.left => Alignment.centerLeft,
+    _ => Alignment.center,
+  };
+  if (!gespielt || einsatz == Einsatz.offen) {
     return Text('–', textAlign: textAlign, style: style);
+  }
+  // Eine Statistikzeile entsteht erst mit der ersten Einsatzminute
+  // (`sync-stats` überspringt `minutes <= 0`) — ohne sie stand hier „0".
+  if (einsatz == Einsatz.bank) {
+    return Align(
+      alignment: ausrichtung,
+      child: Tooltip(
+        message: 'Auf der Bank',
+        child: Icon(
+          Icons.event_seat_outlined,
+          size: (style.fontSize ?? 17) + 3,
+          color: style.color,
+        ),
+      ),
+    );
+  }
+  if (einsatz == Einsatz.keiner) {
+    return Align(
+      alignment: ausrichtung,
+      child: Tooltip(
+        message: 'Nicht eingesetzt',
+        child: Text('X', textAlign: textAlign, style: style),
+      ),
+    );
   }
   // **Die Ausrichtung folgt dem übergebenen `textAlign`.** Vorher kannte der
   // Helfer nur „mittig oder links": Jedes `textAlign`, das nicht `center`

@@ -103,6 +103,7 @@ Widget _rahmen({
   required Map<String, PlayerMatchStats> stats,
   double gastJe = 12.0,
   List<Fixture>? spiele,
+  bool gastGespielt = false,
 }) =>
     ProviderScope(
       overrides: [
@@ -132,7 +133,18 @@ Widget _rahmen({
               awayId: 'u2',
               homeName: 'SFV03',
               awayName: 'Lewin9',
-              stats: stats,
+              // Alle übrigen haben gespielt (seit 05.12.2026 steht ohne
+              // Statistikzeile das Bank-Zeichen bzw. „X" statt der Punkte).
+              // Der Heim-Torwart bleibt, wie der Test ihn vorgibt.
+              // Seit 05.12.2026 steht ohne Statistikzeile das Bank-Zeichen
+              // bzw. „X" statt der Punkte — wer die Gastpunkte sehen will,
+              // lässt die Gastelf gespielt haben.
+              stats: {
+                if (gastGespielt)
+                  for (final p in _elf('a'))
+                    p.id: const PlayerMatchStats(minutes: 90, played: true),
+                ...stats,
+              },
             ),
           ),
         ),
@@ -218,7 +230,17 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-        _rahmen(stats: {'hgk': _torwartTag}, gastJe: 5.0));
+        _rahmen(
+          stats: {
+            for (final p in _elf('h'))
+              // Ein Verteidiger kam nicht zum Einsatz: „X" statt „0".
+              if (p.id != 'hd3')
+                p.id: const PlayerMatchStats(minutes: 90, played: true),
+            'hgk': _torwartTag,
+          },
+          gastJe: 5.0,
+          gastGespielt: true,
+        ));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -244,7 +266,7 @@ void main() {
 
     // Ein Verteidiger mit drei Gegentoren und Gelb landet im Minus — das ist
     // kein Randfall, sondern ein gewöhnlicher Samstag.
-    await tester.pumpWidget(_rahmen(stats: {'hgk': _torwartTag}, gastJe: -8.5));
+    await tester.pumpWidget(_rahmen(stats: {'hgk': _torwartTag}, gastJe: -8.5, gastGespielt: true));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -291,6 +313,50 @@ void main() {
     expect(_punkteBox('Jonas Urbig'), findsNothing);
   });
 
+  testWidgets('Bank statt 0 im laufenden Spiel, X nach Abpfiff ohne Einsatz',
+      (tester) async {
+    // Auf Ansage (05.12.2026, an Gruda): Wer nicht eingesetzt ist, hat keine
+    // 0 Punkte, sondern sitzt auf der Bank; nach Abpfiff ohne Einsatz ein X.
+    tester.view.physicalSize = const Size(402 * 3, 1200 * 3);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final laeuft = [
+      Fixture(
+        id: 'sportmonks:1',
+        leagueId: 'bundesliga',
+        season: 2026,
+        round: 2,
+        roundName: 'Spieltag 2',
+        kickoff: DateTime.now().subtract(const Duration(minutes: 40)),
+        home: const TeamRef(
+            id: 'fcb', name: 'FC Bayern München', shortName: 'FCB'),
+        away: const TeamRef(
+            id: 'bvb', name: 'Borussia Dortmund', shortName: 'BVB'),
+        status: FixtureStatus.live,
+        homeScore: 0,
+        awayScore: 0,
+      ),
+    ];
+    // Nur der Heim-Torwart hat gespielt; die übrigen 21 sitzen.
+    await tester.pumpWidget(
+        _rahmen(stats: {'hgk': _torwartTag}, spiele: laeuft));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.byIcon(Icons.event_seat_outlined), findsNWidgets(21));
+    expect(find.text('X'), findsNothing);
+
+    // Abgepfiffen (der Standard-Spielplan ist beendet): X statt Bank. Neuer
+    // ProviderScope, sonst bleibt der alte Spielplan im Speicher.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_rahmen(stats: {'hgk': _torwartTag}));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.byIcon(Icons.event_seat_outlined), findsNothing);
+    expect(find.text('X'), findsNWidgets(21));
+  });
+
   testWidgets('Läuft sein Spiel, bleiben die Punkte weiß — nur Minus ist rot',
       (tester) async {
     tester.view.physicalSize = const Size(402 * 3, 1200 * 3);
@@ -314,7 +380,11 @@ void main() {
       ),
     ];
     await tester.pumpWidget(
-        _rahmen(stats: {'hgk': _torwartTag}, gastJe: -8.5, spiele: live));
+        _rahmen(
+            stats: {'hgk': _torwartTag},
+            gastJe: -8.5,
+            spiele: live,
+            gastGespielt: true));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
