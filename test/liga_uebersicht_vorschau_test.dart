@@ -204,13 +204,14 @@ void main() {
     expect(find.text('Aufstellung'), findsNothing);
     expect(find.text('MEIN TEAM'), findsNothing);
     // Der Transfermarkt steht vorn (16.10.2026): Spieler, Trades, Transfers.
-    expect(find.text('TRANSFERMARKT'), findsOneWidget);
-    expect(find.text('Spieler'), findsOneWidget);
-    expect(find.text('Trades'), findsOneWidget);
-    expect(find.text('Transfers'), findsOneWidget);
+    expect(find.text('TRANSFERMARKT'), findsNothing,
+        reason: 'eine Fläche ohne Zwischenüberschrift (05.12.2026)');
+    expect(find.text('SPIELER'), findsOneWidget);
+    expect(find.text('TRADES'), findsOneWidget);
+    expect(find.text('TRANSFERS'), findsOneWidget);
     expect(find.text('Free Agency'), findsNothing,
         reason: 'heißt jetzt „Spieler"');
-    expect(find.text('Liga-Chat'), findsOneWidget);
+    expect(find.text('LIGA-CHAT'), findsOneWidget);
     expect(find.text('3. SPIELTAG'), findsOneWidget);
 
     // **Und zwar genau einmal.** Jeder Zeitblock trug den Wettbewerb samt

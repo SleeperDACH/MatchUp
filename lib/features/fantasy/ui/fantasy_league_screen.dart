@@ -219,47 +219,39 @@ class _OverviewTab extends ConsumerWidget {
             ),
           ),
 
-        // --- Transfermarkt -------------------------------------------------
-        // Transfermarkt und Liga stehen oben (05.12.2026, auf Ansage), die
-        // Zahlen des Spieltags darunter.
-        if (drafted) ...[
-          const _Abschnittsmarke('Transfermarkt'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: WegKacheln(
-              kacheln: [
-                WegKachel(
+        // --- Wege: Transfermarkt und Liga ---------------------------------
+        // **Eine Fläche statt zweier Kachelreihen** (05.12.2026, auf Ansage:
+        // „cleaner und moderner"): getönte Symbolkreise mit Wort darunter,
+        // nebeneinander wie die Zahlen der Tafel. Transfermarkt und Liga
+        // stehen über den Zahlen des Spieltags.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+          child: AktionsLeiste(
+            aktionen: [
+              if (drafted) ...[
+                Aktion(
                   label: 'Spieler',
                   icon: Icons.person_search_outlined,
                   farbe: context.farben.gruen,
                   onTap: () => go(FreeAgencyScreen(league: league)),
                 ),
-                WegKachel(
+                Aktion(
                   label: 'Trades',
                   icon: Icons.swap_horiz,
-                  farbe: openTrades > 0 ? context.farben.gold : null,
+                  farbe: context.farben.gold,
                   zahl: openTrades,
                   onTap: () => go(TradeScreen(league: league)),
                 ),
-                WegKachel(
+                Aktion(
                   label: 'Transfers',
                   icon: Icons.compare_arrows,
+                  farbe: context.farben.blau,
                   zahl: offeneTransfers,
                   onTap: () => go(TransfersScreen(league: league)),
                 ),
               ],
-            ),
-          ),
-        ],
-
-        // --- Liga ----------------------------------------------------------
-        const _Abschnittsmarke('Liga'),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: WegKacheln(
-            kacheln: [
               if (!draftFullyDone)
-                WegKachel(
+                Aktion(
                   label: 'Draft-Raum',
                   icon: Icons.meeting_room_outlined,
                   farbe: league.draftStatus == DraftStatus.drafting
@@ -272,23 +264,26 @@ class _OverviewTab extends ConsumerWidget {
                   league.saisonGestartet &&
                   !(league.draftPhase == 'reset' &&
                       league.draftStatus == DraftStatus.done))
-                WegKachel(
+                Aktion(
                   label: 'Draft-Board',
                   icon: Icons.grid_view_outlined,
+                  farbe: context.farben.orange,
                   onTap: () =>
                       go(DraftBoardScreen(league: league, phase: 'reset')),
                 ),
               ?tippKachel,
-              WegKachel(
+              Aktion(
                 label: 'Liga-Chat',
                 icon: Icons.forum_outlined,
+                farbe: context.farben.violett,
                 neu: chatNeu,
                 onTap: () => go(FantasyChatScreen(league: league)),
               ),
               if (!draftFullyDone && !league.saisonGestartet)
-                WegKachel(
+                Aktion(
                   label: 'Einladen',
                   icon: Icons.person_add_alt_1,
+                  farbe: context.farben.tuerkis,
                   onTap: () => go(InvitePlayersScreen(league: league)),
                 ),
             ],
@@ -616,7 +611,7 @@ class _Abschnittsmarke extends StatelessWidget {
 
 /// Kachel fürs ligainterne Tippspiel — öffnen, aktivieren (Admin) oder
 /// nichts, solange es keins gibt.
-WegKachel? _tippKachel(
+Aktion? _tippKachel(
   BuildContext context,
   WidgetRef ref,
   FantasyLeague league,
@@ -624,7 +619,7 @@ WegKachel? _tippKachel(
 ) {
   final round = ref.watch(fantasyTipRoundProvider(league.id)).valueOrNull;
   if (round != null) {
-    return WegKachel(
+    return Aktion(
       label: 'Tippspiel',
       icon: Icons.emoji_events_outlined,
       farbe: context.farben.gold,

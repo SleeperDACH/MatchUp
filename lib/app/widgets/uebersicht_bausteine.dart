@@ -612,3 +612,185 @@ class WegKacheln extends StatelessWidget {
     );
   }
 }
+
+/// Ein Eintrag der [AktionsLeiste].
+class Aktion {
+  const Aktion({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.farbe,
+    this.zahl = 0,
+    this.neu = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  /// Farbe des Symbolkreises; ohne Farbe neutral.
+  final Color? farbe;
+
+  /// Roter Zähler am Kreis; über 0 ersetzt er den Punkt.
+  final int zahl;
+  final bool neu;
+}
+
+/// **Wege als Leiste** (05.12.2026, auf Ansage: „cleaner und moderner"):
+/// eine Fläche in der Form der Anzeigetafel, die Einträge nebeneinander,
+/// getrennt durch Haarlinien — je ein getönter Symbolkreis und ein Wort
+/// darunter. Ersetzt die einzelnen quadratischen Kacheln.
+class AktionsLeiste extends StatelessWidget {
+  const AktionsLeiste({super.key, required this.aktionen});
+
+  final List<Aktion> aktionen;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // Bis vier in einer Reihe; darüber gleichmäßig auf zwei Reihen verteilt
+    // (5 → 3 + 2, 6 → 3 + 3, 7 → 4 + 3).
+    final n = aktionen.length;
+    final erste = n <= 4 ? n : (n + 1) ~/ 2;
+    final reihen = [
+      aktionen.take(erste).toList(),
+      if (n > erste) aktionen.skip(erste).toList(),
+    ];
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: kartenDeko(context, radius: 20),
+      child: Column(
+        children: [
+          for (final (ri, reihe) in reihen.indexed) ...[
+            if (ri > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: 14,
+                endIndent: 14,
+                color: scheme.outlineVariant,
+              ),
+            IntrinsicHeight(
+              child: Row(
+                children: [
+                  for (final (i, a) in reihe.indexed) ...[
+                    if (i > 0)
+                      VerticalDivider(
+                        width: 1,
+                        thickness: 1,
+                        indent: 14,
+                        endIndent: 14,
+                        color: scheme.outlineVariant,
+                      ),
+                    Expanded(child: _AktionsFeld(aktion: a)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AktionsFeld extends StatelessWidget {
+  const _AktionsFeld({required this.aktion});
+
+  final Aktion aktion;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final farben = context.farben;
+    final ton = aktion.farbe ?? scheme.onSurface;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: aktion.onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: aktion.farbe == null
+                          ? scheme.surfaceContainerHighest
+                          : ton.withValues(alpha: 0.16),
+                    ),
+                    child: Icon(aktion.icon, size: 22, color: ton),
+                  ),
+                  if (aktion.zahl > 0)
+                    Positioned(
+                      right: -6,
+                      top: -4,
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 18),
+                        height: 18,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        decoration: BoxDecoration(
+                          color: farben.rot,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(
+                            color: Theme.of(context).cardColor,
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          '${aktion.zahl}',
+                          style: const TextStyle(
+                            fontSize: Schrift.mikro,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (aktion.neu)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: farben.rot,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Theme.of(context).cardColor,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  aktion.label.toUpperCase(),
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: Schrift.label,
+                    fontWeight: Schrift.ueberschriftGewicht,
+                    fontStyle: Schrift.ueberschriftStil,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

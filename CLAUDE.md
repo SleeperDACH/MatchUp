@@ -170,10 +170,13 @@ benutzen sie — die Tippspiel-Vorschau blieb dabei pixelgleich.
 
 Fantasy-Übersicht von oben (Reihenfolge seit 05.12.2026 auf Ansage, **ohne
 Duell-Kasten** — das Duell samt Prognose steht im MatchUp-Reiter): **Tafel**
-(Platz gold, Bilanz, Spieltagspunkte grün) → **Transfermarkt** als Kacheln
-(Spieler grün, Trades mit Zähler/gold, Transfers mit Zähler) → **Liga** als
-Kacheln (Draft-Raum, Draft-Board im Reset, Tippspiel gold — **nur wenn
-aktiviert**, Liga-Chat, Einladen vor der Saison) → Wochenrückblick →
+(Platz gold, Bilanz, Spieltagspunkte grün) → **eine `AktionsLeiste`** ohne
+Zwischenüberschrift (seit 05.12.2026, „cleaner und moderner"; vorher zwei
+Kachelreihen „Transfermarkt"/„Liga"): getönte Symbolkreise mit Wort in
+Versalien, nebeneinander wie die Tafel, ab fünf Einträgen gleichmäßig auf zwei
+Reihen — Spieler grün, Trades gold, Transfers blau (Zähler), Draft-Raum,
+Draft-Board orange, Tippspiel gold (**nur wenn aktiviert**), Liga-Chat violett
+(Punkt), Einladen türkis → Wochenrückblick →
 **Spieltagspunkte** als Balken (alle Manager, live über
 `effectiveTotalsForRound`) → **Tabelle als Podest** (Tabellenpunkte;
 Grundlage wie Tabelle: `h2hGrundlage` + `h2hStandings`) → Spieltag mit den
