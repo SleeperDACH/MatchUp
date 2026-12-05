@@ -184,44 +184,82 @@ class _VorherigeSpieleKnopf extends StatelessWidget {
   final int anzahl;
   final VoidCallback onTap;
 
+  /// Seit 05.12.2026 ohne Grau (auf Ansage: „diese graue Schrift raus"):
+  /// eine Pille mit Haarlinie, Wort und Zahl in Vordergrundfarbe.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          height: 44,
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.keyboard_arrow_up,
-                size: 18,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Vorherige Spiele anzeigen',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurfaceVariant,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+      child: Center(
+        child: Material(
+          color: Colors.transparent,
+          shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const StadiumBorder(),
+            child: SizedBox(
+              height: 40,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.keyboard_arrow_up, size: 18),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'Vorherige Spiele',
+                      style: TextStyle(
+                        fontSize: Schrift.text,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _Marke(text: '$anzahl'),
+                  ],
                 ),
               ),
-              const SizedBox(width: 6),
-              Text(
-                '$anzahl',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-                ),
-              ),
-            ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// **Kleine Marke mit Fläche** (05.12.2026): Uhrzeit, Zähler, Wettbewerb.
+/// Ersetzt die graue Nebenschrift — die Auskunft bleibt klein, aber sie steht
+/// in Vordergrundfarbe auf einer eigenen Fläche statt gedämpft im Text.
+class _Marke extends StatelessWidget {
+  const _Marke({required this.text, this.farbe});
+
+  final String text;
+
+  /// Schriftfarbe; die Fläche ist dieselbe Farbe leicht deckend.
+  final Color? farbe;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ton = farbe ?? scheme.onSurface;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: farbe == null
+            ? scheme.surfaceContainerHighest
+            : ton.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: Schrift.label,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.4,
+          color: ton,
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );
@@ -327,67 +365,76 @@ class FixtureDateHeader extends StatelessWidget {
   /// dieselbe Zahl, die die Zeilen nicht unterscheidet.
   final bool mitZeit;
 
+  /// **Seit 05.12.2026 ohne Grau** (auf Ansage: „graue Schrift raus,
+  /// unnötigen Text weg, wichtige Texte cooler"). Der Tag steht in Versalien
+  /// schräg wie die Überschriften („SA 28.11.", „HEUTE", „MORGEN"), die
+  /// Uhrzeit als Marke daneben. Der Spieltag der eigenen Liga ist weg — er
+  /// unterscheidet in einer Vereinsliste nichts; ein anderer Wettbewerb
+  /// (Pokal, Europapokal) steht rechts als eigene Marke, samt Runde.
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final label = DateFormat('E, d. MMM', 'de_DE').format(date);
+    final farben = context.farben;
     final f = fixture;
     final eigener =
         f != null &&
         hauptWettbewerb != null &&
         f.leagueName.toLowerCase() == hauptWettbewerb!.toLowerCase();
-    final zusatz = f == null
+    final wettbewerb = f == null || eigener
         ? null
-        : [if (!eigener) f.leagueName, ?matchdayLabel(f)].join(', ');
+        : [
+            kurzerWettbewerb(f.leagueName),
+            if (f.leagueName.toLowerCase().contains('pokal')) ?matchdayLabel(f),
+          ].join(' · ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 2),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
         children: [
-          // **Datum und Uhrzeit sind die Gliederung, nicht der Inhalt.** Sie
-          // standen in Weiß und fett wie die Mannschaftsnamen darunter und
-          // riefen damit genauso laut wie die Partie selbst. Jetzt tragen sie
-          // den gedämpften Ton der Nebenauskünfte; die Zeile bleibt lesbar,
-          // ohne den Blick als Erstes auf sich zu ziehen.
           Text(
-            label[0].toUpperCase() + label.substring(1),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurfaceVariant,
+            tagesMarke(date, DateTime.now()),
+            style: const TextStyle(
+              fontSize: Schrift.label,
+              fontWeight: Schrift.ueberschriftGewicht,
+              fontStyle: Schrift.ueberschriftStil,
+              letterSpacing: 0.8,
             ),
           ),
           if (mitZeit) ...[
-            const SizedBox(width: 7),
-            Text(
-              zeitOffen ? 'Zeit offen' : DateFormat('HH:mm').format(date),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+            const SizedBox(width: 8),
+            _Marke(
+              text: zeitOffen ? 'Zeit offen' : DateFormat('HH:mm').format(date),
             ),
           ],
-          if (zusatz != null) ...[
-            const SizedBox(width: 7),
+          const Spacer(),
+          if (wettbewerb != null && wettbewerb.isNotEmpty)
             Flexible(
-              child: Text(
-                '· $zusatz',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
-                ),
-              ),
+              child: _Marke(text: wettbewerb.toUpperCase(), farbe: farben.blau),
             ),
-          ],
         ],
       ),
     );
   }
+}
+
+/// „HEUTE", „MORGEN", sonst „SA 28.11." — der Tag eines Spiels als Marke.
+String tagesMarke(DateTime tag, DateTime jetzt) {
+  final t = DateTime(tag.year, tag.month, tag.day);
+  final h = DateTime(jetzt.year, jetzt.month, jetzt.day);
+  final abstand = DateTime(t.year, t.month, t.day).difference(h).inHours;
+  if (abstand == 0) return 'HEUTE';
+  if (abstand > 0 && abstand <= 25) return 'MORGEN';
+  if (abstand < 0 && abstand >= -25) return 'GESTERN';
+  final wt = DateFormat('E', 'de_DE').format(tag).replaceAll('.', '');
+  return '${wt.toUpperCase()} ${DateFormat('d.M.').format(tag)}';
+}
+
+/// Kurzform eines Wettbewerbs für die Marke im Spielkopf.
+String kurzerWettbewerb(String name) {
+  final n = name.toLowerCase();
+  if (n.contains('pokal')) return 'Pokal';
+  if (n.contains('champions')) return 'CL';
+  if (n.contains('europa league')) return 'EL';
+  if (n.contains('conference')) return 'ECL';
+  return name;
 }
 
 class FixtureSectionLabel extends StatelessWidget {
@@ -404,12 +451,14 @@ class FixtureSectionLabel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 20, 12, 2),
       child: Row(
         children: [
+          // Seit 05.12.2026 wie die Kapitelmarke: Vordergrundfarbe, schräg.
           Text(
             text.toUpperCase(),
             style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+              color: scheme.onSurface,
+              fontSize: Schrift.label,
+              fontWeight: Schrift.ueberschriftGewicht,
+              fontStyle: Schrift.ueberschriftStil,
               letterSpacing: 1.2,
             ),
           ),
@@ -472,7 +521,6 @@ class TeamFixtureCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final f = fixture;
     final live = f.status == FixtureStatus.live;
-    final finished = f.status == FixtureStatus.finished;
 
     return Material(
       color: live
@@ -508,25 +556,38 @@ class TeamFixtureCard extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Ergebnis in Vordergrundfarbe, live rot; „beendet"
+                    // darunter ist weg (05.12.2026) — der Abschnitt
+                    // „Vorherige Spiele" sagt es schon.
                     if (f.hasScore)
                       Text(
                         '${f.homeScore}:${f.awayScore}',
                         style: TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: live
-                              ? context.farben.rot
-                              : scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w900,
+                          color: live ? context.farben.rot : null,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       )
                     else if (zeitImKopf)
-                      Text(
-                        '–',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurface.withValues(alpha: 0.28),
+                      // „VS" statt des grauen Strichs (05.12.2026).
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'VS',
+                          style: TextStyle(
+                            fontSize: Schrift.label,
+                            fontWeight: FontWeight.w900,
+                            fontStyle: Schrift.ueberschriftStil,
+                            letterSpacing: 0.6,
+                          ),
                         ),
                       )
                     else
@@ -538,14 +599,6 @@ class TeamFixtureCard extends StatelessWidget {
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    if (finished)
-                      Text(
-                        'beendet',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
                         ),
                       ),
                   ],

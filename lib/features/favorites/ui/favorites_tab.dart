@@ -31,11 +31,13 @@ class FavoritesTab extends ConsumerStatefulWidget {
 class _FavoritesTabState extends ConsumerState<FavoritesTab> {
   int _selected = 0;
 
-  void _openManage() => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => const FavoritesManageScreen()));
+  void _openManage() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => const FavoritesManageScreen()));
 
-  void _openReorder() => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => const FavoritesReorderScreen()));
+  void _openReorder() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => const FavoritesReorderScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +45,12 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
     // Nationalmannschaften) werden ausgeblendet.
     final favTeams = ref
         .watch(favoritesProvider)
-        .where((f) =>
-            f.type == FavoriteType.team &&
-            ligaRang(f.leagueId) < 4 &&
-            isResolvableTeamFavorite(f))
+        .where(
+          (f) =>
+              f.type == FavoriteType.team &&
+              ligaRang(f.leagueId) < 4 &&
+              isResolvableTeamFavorite(f),
+        )
         .toList();
     // Männer- und Frauen-Team desselben Vereins teilen sich einen Tab.
     final groups = groupFavorites(favTeams);
@@ -60,7 +64,6 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
           ? const _LeerHinweis(
               icon: Icons.star_border,
               titel: 'Keine Favoriten ausgewählt',
-              text: _keineFavoriten,
               betont: true,
             )
           : SafeArea(
@@ -85,30 +88,20 @@ class FavoritesReorderScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final favs = ref
         .watch(favoritesProvider)
-        .where((f) =>
-            f.type == FavoriteType.team &&
-            ligaRang(f.leagueId) < 4 &&
-            isResolvableTeamFavorite(f))
+        .where(
+          (f) =>
+              f.type == FavoriteType.team &&
+              ligaRang(f.leagueId) < 4 &&
+              isResolvableTeamFavorite(f),
+        )
         .toList();
     final groups = groupFavorites(favs);
     return Scaffold(
       appBar: AppBar(centerTitle: true, title: const Text('Reihenfolge')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(
-              'Ziehe die Teams in deine Wunschreihenfolge — so erscheinen sie '
-              'oben im Favoriten-Tab.',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ),
           Expanded(
             child: ReorderableListView.builder(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 32),
@@ -135,12 +128,14 @@ class FavoritesReorderScreen extends ConsumerWidget {
                       ),
                       size: 34,
                     ),
-                    title: Text(g.label,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    title: Text(
+                      g.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: ReorderableDragStartListener(
                       index: i,
-                      child: Icon(Icons.drag_handle,
-                          color: scheme.onSurfaceVariant),
+                      child: const Icon(Icons.drag_handle),
                     ),
                   ),
                 );
@@ -153,12 +148,6 @@ class FavoritesReorderScreen extends ConsumerWidget {
   }
 }
 
-/// Satz für den Fall, dass **gar kein** Favorit gewählt ist. Bewusst nur
-/// dort: steht oben das Wappen eines Vereins, wäre „keine Favoriten
-/// ausgewählt" sichtbar falsch — dann nennt der Leerzustand den Verein.
-const _keineFavoriten = 'Du hast aktuell keine Favoriten ausgewählt. Füge '
-    'Vereine hinzu — dann stehen hier ihre Spiele und ihre News.';
-
 /// Leerzustand mit Weg heraus: Symbol, ein Satz und ein Knopf, der zur
 /// Favoritenauswahl führt — bei einem Ladefehler zusätzlich „Erneut laden".
 ///
@@ -170,14 +159,12 @@ class _LeerHinweis extends StatelessWidget {
   const _LeerHinweis({
     required this.icon,
     required this.titel,
-    required this.text,
     this.betont = false,
     this.onRetry,
   });
 
   final IconData icon;
   final String titel;
-  final String text;
 
   /// Als Hauptknopf (gefüllt) statt als Nebenweg (umrandet).
   final bool betont;
@@ -187,9 +174,9 @@ class _LeerHinweis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    void oeffneAuswahl() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const FavoritesManageScreen()));
+    void oeffneAuswahl() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const FavoritesManageScreen()));
 
     final zurAuswahl = OutlinedButton(
       onPressed: oeffneAuswahl,
@@ -202,17 +189,17 @@ class _LeerHinweis extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 52, color: scheme.onSurfaceVariant),
+            // Seit 05.12.2026 ohne grauen Erklärsatz: Symbol, Titel, Weg.
+            Icon(icon, size: 52),
             const SizedBox(height: 14),
-            Text(titel,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 17, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
             Text(
-              text,
+              titel.toUpperCase(),
               textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
+              style: const TextStyle(
+                fontSize: Schrift.titel,
+                fontWeight: Schrift.ueberschriftGewicht,
+                fontStyle: Schrift.ueberschriftStil,
+              ),
             ),
             const SizedBox(height: 20),
             if (onRetry != null) ...[
@@ -410,7 +397,7 @@ class _RundKnopf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final ton = farbe ?? scheme.onSurfaceVariant;
+    final ton = farbe ?? scheme.onSurface;
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -448,7 +435,6 @@ class _VereinsKopf extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final ligaId = group.members.first.leagueId;
     final liga = ligaId == null ? null : Leagues.byId(ligaId);
 
@@ -464,13 +450,8 @@ class _VereinsKopf extends ConsumerWidget {
       }
     }
 
-    final unterzeile = [
-      if (liga != null) liga.name,
-      if (platz != null) 'Platz $platz',
-    ].join(' · ');
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 2, 14, 0),
+      padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -485,14 +466,86 @@ class _VereinsKopf extends ConsumerWidget {
               fontStyle: Schrift.ueberschriftStil,
             ),
           ),
-          if (unterzeile.isNotEmpty)
-            Text(
-              unterzeile,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+          // **Liga und Platz als Marken** (05.12.2026, auf Ansage: „graue
+          // Schrift raus … wichtige Texte cooler"). Vorher eine graue Zeile
+          // „Bundesliga · Platz 12"; jetzt der Platz als große Zahl auf
+          // eigener Fläche, die Liga daneben in Versalien.
+          if (liga != null || platz != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (platz != null)
+                  _KopfMarke(
+                    children: [
+                      Text(
+                        '$platz.',
+                        style: const TextStyle(
+                          fontSize: Schrift.titel,
+                          fontWeight: FontWeight.w900,
+                          height: 1,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      const Text(
+                        'PLATZ',
+                        style: TextStyle(
+                          fontSize: Schrift.label,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ],
+                  ),
+                if (platz != null && liga != null) const SizedBox(width: 8),
+                if (liga != null)
+                  Flexible(
+                    child: _KopfMarke(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            liga.name.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: Schrift.label,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Marke im Vereinskopf: eigene Fläche, Schrift in Vordergrundfarbe.
+class _KopfMarke extends StatelessWidget {
+  const _KopfMarke({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 30,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: children,
       ),
     );
   }
@@ -517,14 +570,16 @@ class _FixturesTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncs = [for (final id in teamIds) ref.watch(teamFixturesProvider(id))];
+    final asyncs = [
+      for (final id in teamIds) ref.watch(teamFixturesProvider(id)),
+    ];
     final anyLoading = asyncs.any((a) => a.isLoading);
     // Spielpläne aller Team-Teile (z. B. Männer + Frauen) zusammenführen.
     final seen = <String>{};
     final fixtures = <TeamFixture>[
       for (final a in asyncs)
         for (final f in (a.valueOrNull ?? const <TeamFixture>[]))
-          if (seen.add(f.id)) f
+          if (seen.add(f.id)) f,
     ];
 
     if (fixtures.isEmpty) {
@@ -535,7 +590,6 @@ class _FixturesTab extends ConsumerWidget {
         return _LeerHinweis(
           icon: Icons.cloud_off_outlined,
           titel: 'Spielplan nicht geladen',
-          text: 'Die Spiele deiner Favoriten konnten nicht abgerufen werden.',
           onRetry: () {
             for (final id in teamIds) {
               ref.invalidate(teamFixturesProvider(id));
@@ -546,7 +600,6 @@ class _FixturesTab extends ConsumerWidget {
       return _LeerHinweis(
         icon: Icons.event_busy_outlined,
         titel: 'Keine Spiele',
-        text: 'Für $name ist gerade kein Spielplan hinterlegt.',
       );
     }
 
@@ -581,17 +634,18 @@ class _NewsTab extends ConsumerWidget {
     final anyLoading = asyncs.any((a) => a.isLoading);
     // News aller Team-Teile zusammenführen, nach URL entdoppeln, neueste zuerst.
     final seen = <String>{};
-    final items = <NewsItem>[
-      for (final a in asyncs)
-        for (final n in (a.valueOrNull ?? const <NewsItem>[]))
-          if (seen.add(n.url)) n
-    ]..sort((x, y) {
-        final xd = x.publishedAt, yd = y.publishedAt;
-        if (xd == null && yd == null) return 0;
-        if (xd == null) return 1;
-        if (yd == null) return -1;
-        return yd.compareTo(xd);
-      });
+    final items =
+        <NewsItem>[
+          for (final a in asyncs)
+            for (final n in (a.valueOrNull ?? const <NewsItem>[]))
+              if (seen.add(n.url)) n,
+        ]..sort((x, y) {
+          final xd = x.publishedAt, yd = y.publishedAt;
+          if (xd == null && yd == null) return 0;
+          if (xd == null) return 1;
+          if (yd == null) return -1;
+          return yd.compareTo(xd);
+        });
 
     if (items.isEmpty) {
       if (anyLoading) return const Skelett();
@@ -599,8 +653,6 @@ class _NewsTab extends ConsumerWidget {
         return _LeerHinweis(
           icon: Icons.cloud_off_outlined,
           titel: 'News nicht geladen',
-          text: 'Die Meldungen zu deinen Favoriten konnten nicht abgerufen '
-              'werden.',
           onRetry: () {
             for (final a in args) {
               ref.invalidate(teamNewsProvider(a));
@@ -608,11 +660,7 @@ class _NewsTab extends ConsumerWidget {
           },
         );
       }
-      return _LeerHinweis(
-        icon: Icons.newspaper_outlined,
-        titel: 'Keine News',
-        text: 'Zu $name gibt es gerade nichts zu lesen.',
-      );
+      return _LeerHinweis(icon: Icons.newspaper_outlined, titel: 'Keine News');
     }
     return RefreshIndicator(
       onRefresh: () async {

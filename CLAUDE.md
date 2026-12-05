@@ -235,6 +235,29 @@ gelten:
    Ladekreis saß, steht er jetzt über `MitLadekreis` vor dem Wort.
    Ausnahme: die Anmeldeknöpfe mit Google- und Apple-Logo.
 
+## Keine graue Schrift (seit 05.12.2026, Umbau läuft Schirm für Schirm)
+
+Auf Ansage: *„In der gesamten App diese graue Schrift raus nehmen. Entferne
+alles, was unnötig oder zu viel Text ist, und lass dir für die wichtigen
+Texte ein cooleres Design einfallen."* `onSurfaceVariant` als Schriftfarbe
+steht an über 400 Stellen; umgestellt wird **Schirm für Schirm mit Bild davor
+und danach**, nicht in einem Durchgang. Die Mittel:
+
+- **Nebenauskunft als Marke** statt grauer Zeile: kleine Fläche
+  (`surfaceContainerHighest`, Radius 6–8), Schrift in Vordergrundfarbe, w800,
+  Versalien (Uhrzeit, Zähler, Liga, Platz). Ein anderer Wettbewerb trägt Blau.
+- **Gliederung über Schnitt statt Farbe:** Tage und Abschnitte schräg in
+  Versalien wie die Kapitelmarke („SA 5.12.", „HEUTE", „MORGEN").
+- **Unnötiges fällt weg** statt gedämpft zu werden: Erklärsätze unter
+  Leerzuständen und über Sortierlisten, „beendet" unter Ergebnissen, der
+  Spieltag der eigenen Liga im Spielkopf.
+- **Bewusst noch grau:** nicht gewählte Reiter (`LeiseReiter`) — dort ist das
+  Grau der Zustand „nicht ausgewählt", keine Nebenschrift.
+
+Erledigt: Favoriten-Tab samt `SpielplanAnsicht`/`fixturesWithDateHeaders`
+(wirkt auch auf Vereinsseite, Liga-Spieltag und Spielerprofil). Offen: der
+Rest der App.
+
 ## Live-Spieler im MatchUp: Hauch & Uhr (10.11.2026)
 
 Auf Ansage nach einem Sleeper-Screenshot, gewählt aus drei Entwürfen

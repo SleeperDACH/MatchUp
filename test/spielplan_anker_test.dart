@@ -82,14 +82,14 @@ void main() {
     );
   });
 
-  testWidgets('nach oben steht „Vorherige Spiele anzeigen"', (tester) async {
+  testWidgets('nach oben steht „Vorherige Spiele"', (tester) async {
     await tester.pumpWidget(_schirm(_spielplan));
     await tester.pump();
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 200));
     await tester.pumpAndSettle();
 
-    expect(find.text('Vorherige Spiele anzeigen'), findsOneWidget);
+    expect(find.text('Vorherige Spiele'), findsOneWidget);
     expect(find.text('3'), findsOneWidget,
         reason: '„anzeigen" allein verrät nicht, ob drei Zeilen kommen '
             'oder eine halbe Saison');
@@ -101,7 +101,7 @@ void main() {
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 200));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Vorherige Spiele anzeigen'));
+    await tester.tap(find.text('Vorherige Spiele'));
     await tester.pumpAndSettle();
 
     // Ganz nach oben, damit alle drei Ergebnisse im Bild stehen.
@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     final vorher = tester.getTopLeft(find.text('NÄCHSTE SPIELE')).dy;
 
-    await tester.tap(find.text('Vorherige Spiele anzeigen'));
+    await tester.tap(find.text('Vorherige Spiele'));
     await tester.pumpAndSettle();
 
     expect(
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpWidget(_schirm(nurErgebnisse));
     await tester.pump();
 
-    expect(find.text('Vorherige Spiele anzeigen'), findsNothing);
+    expect(find.text('Vorherige Spiele'), findsNothing);
     expect(find.text('NÄCHSTE SPIELE'), findsNothing);
   });
 }

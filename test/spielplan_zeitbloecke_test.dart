@@ -80,8 +80,8 @@ void main() {
     // … und der Tag genau zweimal, weil an zwei Tagen gespielt wird. Geprüft
     // wird der Wochentag, nicht die Monatsabkürzung — die kommt aus `intl`
     // und ist keine Zusicherung dieses Schirms.
-    expect(find.textContaining('Fr., 4.'), findsOneWidget);
-    expect(find.textContaining('Sa., 5.'), findsNWidgets(2));
+    expect(find.textContaining('FR 4.'), findsOneWidget);
+    expect(find.textContaining('SA 5.'), findsNWidgets(2));
   });
 
   testWidgets('eine Vereinsliste bleibt, wie sie war', (tester) async {
@@ -158,7 +158,8 @@ void main() {
     ));
     await tester.pump();
 
-    expect(find.textContaining('Bundesliga, 2. Spieltag'), findsNWidgets(3));
+    expect(find.text('BUNDESLIGA'), findsNWidgets(3),
+        reason: 'Wettbewerb als Marke; der Spieltag steht seit 05.12.2026 nicht mehr da');
   });
 
   testWidgets('Vorschau: Spieltag in Zeitblöcken', (tester) async {
