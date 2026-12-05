@@ -329,6 +329,12 @@ class _OverviewTab extends ConsumerWidget {
 
         // --- Spieltag ------------------------------------------------------
         _MatchdayFixtures(league: league),
+
+        // Tippspiel aktivieren: klein ganz unten, nur für Admins.
+        if (isAdmin &&
+            ref.watch(fantasyTipRoundProvider(league.id)).hasValue &&
+            ref.watch(fantasyTipRoundProvider(league.id)).valueOrNull == null)
+          _TippspielHinweis(league: league),
       ],
     );
   }
@@ -630,20 +636,67 @@ WegKachel? _tippKachel(
       },
     );
   }
-  if (!isAdmin) return null;
-  return WegKachel(
-    label: 'Tippspiel an',
-    icon: Icons.emoji_events_outlined,
-    farbe: context.farben.gold,
-    onTap: () => Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => CreateTipRoundScreen(
-          fantasyLeagueId: league.id,
-          initialName: league.name,
+  // Nicht aktiviert: keine Kachel (05.12.2026, auf Ansage). Der Weg zum
+  // Aktivieren steht für Admins klein ganz unten (`_TippspielHinweis`).
+  return null;
+}
+
+/// Kleines Hinweisfeld ganz unten: Tippspiel für die Liga aktivieren — nur
+/// für Admins und nur, solange es keins gibt.
+class _TippspielHinweis extends ConsumerWidget {
+  const _TippspielHinweis({required this.league});
+
+  final FantasyLeague league;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => CreateTipRoundScreen(
+                fantasyLeagueId: league.id,
+                initialName: league.name,
+              ),
+            ),
+          ),
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.emoji_events_outlined,
+                  size: 18,
+                  color: context.farben.gold,
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'Ligainternes Tippspiel aktivieren',
+                    style: TextStyle(
+                      fontSize: Schrift.label,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.chevron_right, size: 18),
+              ],
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Was die Fantasy-Übersicht an Zahlen zeigt: Tafel, Spieltagsbalken,

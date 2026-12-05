@@ -172,12 +172,14 @@ Fantasy-Übersicht von oben (Reihenfolge seit 05.12.2026 auf Ansage, **ohne
 Duell-Kasten** — das Duell samt Prognose steht im MatchUp-Reiter): **Tafel**
 (Platz gold, Bilanz, Spieltagspunkte grün) → **Transfermarkt** als Kacheln
 (Spieler grün, Trades mit Zähler/gold, Transfers mit Zähler) → **Liga** als
-Kacheln (Draft-Raum, Draft-Board im Reset, Tippspiel gold bzw. „Tippspiel
-an" für Admins, Liga-Chat, Einladen vor der Saison) → Wochenrückblick →
+Kacheln (Draft-Raum, Draft-Board im Reset, Tippspiel gold — **nur wenn
+aktiviert**, Liga-Chat, Einladen vor der Saison) → Wochenrückblick →
 **Spieltagspunkte** als Balken (alle Manager, live über
 `effectiveTotalsForRound`) → **Tabelle als Podest** (Tabellenpunkte;
 Grundlage wie Tabelle: `h2hGrundlage` + `h2hStandings`) → Spieltag mit den
-Bundesliga-Spielen. Ohne laufende Saison steht oben `_NaechsterSchritt`.
+Bundesliga-Spielen → für Admins ohne Tippspiel ein kleines Hinweisfeld
+„Ligainternes Tippspiel aktivieren" (`_TippspielHinweis`). Ohne laufende
+Saison steht oben `_NaechsterSchritt`.
 `_FokusKachel`, `_LeagueTipspielButton` und die Zeilengruppen sind weg.
 Vorschau `liga_uebersicht_vorschau.png` (jetzt 1500 hoch).
 
