@@ -372,8 +372,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    // **Messungen vor dem Bild.** Ein Golden zeigt, wie es aussah, nicht dass
-    // die Zahlen ankommen.
+    // **Kein Duell-Kasten mehr auf der Übersicht** (05.12.2026, auf
+    // Ansage) — das Duell samt Prognose steht im MatchUp-Reiter daneben.
+    expect(find.byType(MatchupBanner), findsNothing);
+
+    final reiter = DefaultTabController.of(
+        tester.element(find.byType(TabBarView)));
+    reiter.animateTo(LigaReiter.matchup);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(reiter.index, LigaReiter.matchup);
     // Seit dem Umbau nach Sleeper steht die Kennzeichnung an jeder Seite
     // unter ihrer Zahl, nicht einmal als Pille in der Mitte.
     expect(find.text('Prognose'), findsNWidgets(2),
@@ -387,20 +396,5 @@ void main() {
         matchesGoldenFile('goldens/liga_uebersicht_prognose.png'),
       );
     }
-
-    // **Ein Tipp auf den Kasten führt in den MatchUp-Reiter**, nicht in die
-    // abgeschlossene Detailseite (auf Ansage, 14.10.2026). Ein Bild zeigt
-    // nicht, wohin ein Tipp führt — deshalb hier ausdrücklich.
-    final reiter = DefaultTabController.of(
-        tester.element(find.byType(TabBarView)));
-    expect(reiter.index, LigaReiter.uebersicht);
-    await tester.tap(find.byType(MatchupBanner));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(reiter.index, LigaReiter.matchup,
-        reason: 'der MatchUp-Reiter ist offen');
-    expect(find.byType(MatchupBanner), findsWidgets,
-        reason: 'keine neue Seite — der Kasten steht weiter im Bild');
   });
 }

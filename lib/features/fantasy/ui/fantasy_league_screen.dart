@@ -24,7 +24,6 @@ import 'fantasy_table_screen.dart';
 import 'free_agency_screen.dart';
 import 'invite_players_screen.dart';
 import 'lineup_screen.dart';
-import 'matchup_hero.dart';
 import 'matchups_screen.dart';
 import 'trade_screen.dart';
 import 'transfers_screen.dart';
@@ -207,33 +206,10 @@ class _OverviewTab extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
             child: AnzeigeTafel(werte: tafel),
           ),
-        if (seasonRunning && !league.imReset && currentRound != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: MatchupHero(
-              league: league,
-              round: currentRound,
-              // **In den MatchUp-Reiter, nicht in eine Extra-Seite** (auf
-              // Ansage, 14.10.2026). Dort steht dasselbe Duell samt
-              // Aufstellungen; die Detailseite war eine zweite, abgeschlossene
-              // Fassung davon. Gesprungen wird auf das eigene Duell des
-              // aktuellen Spieltags.
-              onTap: () {
-                ref
-                        .read(matchupKarussellSeiteProvider(league.id).notifier)
-                        .state =
-                    0;
-                ref.read(matchupSprungProvider(league.id).notifier).state++;
-                DefaultTabController.of(context).animateTo(LigaReiter.matchup);
-              },
-              fallback: _NaechsterSchritt(
-                league: league,
-                isAdmin: isAdmin,
-                managerZahl: managers?.length,
-              ),
-            ),
-          )
-        else
+        // **Ohne Duell-Kasten** (05.12.2026, auf Ansage): Das Duell steht
+        // im MatchUp-Reiter direkt daneben. Hier nur noch der nächste
+        // Schritt, solange keine Saison läuft (Setup, Draft, Reset).
+        if (!(seasonRunning && !league.imReset && currentRound != null))
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: _NaechsterSchritt(
@@ -243,39 +219,9 @@ class _OverviewTab extends ConsumerWidget {
             ),
           ),
 
-        // Wochen-Recap (versteckt sich, bis es gewertete Punkte gibt).
-        if (seasonRunning)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-            child: WeeklyRecapCard(league: league),
-          ),
-
-        // --- Spieltag als Balken, Tabelle als Podest -----------------------
-        // **Dieselben Formen wie die Tippspiel-Übersicht** (05.12.2026, auf
-        // Ansage: „alles so gleich aussehend und nicht wirklich
-        // übersichtlich"). Jeder Bereich hat seine eigene Form.
-        if (seasonRunning && stand != null) ...[
-          if (currentRound != null && stand.spieltag.isNotEmpty) ...[
-            const _Abschnittsmarke('Spieltagspunkte'),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SpieltagBalken(eintraege: stand.spieltag),
-            ),
-          ],
-          const _Abschnittsmarke('Tabelle'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Podest(
-              oben: stand.oben,
-              ich: stand.ich,
-              onTap: () => DefaultTabController.of(
-                context,
-              ).animateTo(LigaReiter.tabelle),
-            ),
-          ),
-        ],
-
         // --- Transfermarkt -------------------------------------------------
+        // Transfermarkt und Liga stehen oben (05.12.2026, auf Ansage), die
+        // Zahlen des Spieltags darunter.
         if (drafted) ...[
           const _Abschnittsmarke('Transfermarkt'),
           Padding(
@@ -348,6 +294,38 @@ class _OverviewTab extends ConsumerWidget {
             ],
           ),
         ),
+
+        // Wochen-Recap (versteckt sich, bis es gewertete Punkte gibt).
+        if (seasonRunning)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+            child: WeeklyRecapCard(league: league),
+          ),
+
+        // --- Spieltag als Balken, Tabelle als Podest -----------------------
+        // **Dieselben Formen wie die Tippspiel-Übersicht** (05.12.2026, auf
+        // Ansage: „alles so gleich aussehend und nicht wirklich
+        // übersichtlich"). Jeder Bereich hat seine eigene Form.
+        if (seasonRunning && stand != null) ...[
+          if (currentRound != null && stand.spieltag.isNotEmpty) ...[
+            const _Abschnittsmarke('Spieltagspunkte'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SpieltagBalken(eintraege: stand.spieltag),
+            ),
+          ],
+          const _Abschnittsmarke('Tabelle'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Podest(
+              oben: stand.oben,
+              ich: stand.ich,
+              onTap: () => DefaultTabController.of(
+                context,
+              ).animateTo(LigaReiter.tabelle),
+            ),
+          ),
+        ],
 
         // --- Spieltag ------------------------------------------------------
         _MatchdayFixtures(league: league),
