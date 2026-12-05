@@ -158,6 +158,27 @@ und Code-Kommentare: Deutsch. Live-Demo: https://sleeperdach.github.io/MatchUp/
   Supabase erzwungen (Fixtures werden dafür serverseitig gespiegelt);
   die Client-Sperre ist nur UX.
 
+## Fantasy-Übersicht wie die Tippspiel-Übersicht (05.12.2026)
+
+Auf Ansage: *„Die Übersicht in Fantasy etwas an die Übersicht beim Tippspiel
+anpassen. Es ist alles so gleich aussehend und nicht wirklich übersichtlich."*
+Die Bausteine der Tippspiel-Übersicht stehen jetzt **gemeinsam** in
+`app/widgets/uebersicht_bausteine.dart` (`AnzeigeTafel`/`TafelWert`,
+`SpieltagBalken`/`BalkenEintrag`, `Podest`/`PodestPlatz`,
+`WegKacheln`/`WegKachel` mit rotem Zähler oder Punkt); beide Übersichten
+benutzen sie — die Tippspiel-Vorschau blieb dabei pixelgleich.
+
+Fantasy-Übersicht von oben: **Tafel** (Platz gold, Bilanz, Spieltagspunkte
+grün) → Duell (`MatchupHero`) → Wochenrückblick → **Spieltagspunkte** als
+Balken (alle Manager, live über `effectiveTotalsForRound`) → **Tabelle als
+Podest** (Tabellenpunkte; Grundlage wie Tabelle: `h2hGrundlage` +
+`h2hStandings`) → **Transfermarkt** als Kacheln (Spieler grün, Trades mit
+Zähler/gold, Transfers mit Zähler) → **Liga** als Kacheln (Draft-Raum,
+Draft-Board im Reset, Tippspiel gold bzw. „Tippspiel an" für Admins,
+Liga-Chat, Einladen vor der Saison) → Spieltag mit den Bundesliga-Spielen.
+`_FokusKachel`, `_LeagueTipspielButton` und die Zeilengruppen sind weg.
+Vorschau `liga_uebersicht_vorschau.png` (jetzt 1500 hoch).
+
 ## Cleaner: Kästen, Schrift, Farbe, Text, Navigation (15.10.2026)
 
 Umgesetzt aus `DESIGN-IDEEN.md`, alle acht Punkte. Die Regeln, die ab jetzt

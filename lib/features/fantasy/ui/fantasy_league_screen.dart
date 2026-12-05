@@ -1,6 +1,5 @@
 import '../../../app/erklaerungen.dart';
 import '../../../app/widgets/info_knopf.dart';
-import '../../../app/widgets/liga_zeilen.dart';
 import '../../../app/farben.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +14,6 @@ import '../../tippspiel/providers.dart';
 import '../../tippspiel/ui/create_tip_round.dart';
 import '../logic/fantasy_scoring_engine.dart';
 import '../models/fantasy_models.dart';
-import '../models/roster_move.dart';
 import '../providers.dart';
 import 'roster_limit_banner.dart';
 import 'draft_room_screen.dart';
@@ -35,6 +33,9 @@ import '../../../app/widgets/karte.dart';
 import 'draft_board_screen.dart';
 import '../../../app/typografie.dart';
 import '../../../app/widgets/kapitelmarke.dart';
+import '../../../app/widgets/uebersicht_bausteine.dart';
+import '../../../core/logic/round_robin.dart';
+import '../logic/h2h_grundlage.dart';
 import '../../../app/widgets/leise_reiter.dart';
 import '../../../app/vorwaermen.dart';
 
@@ -182,27 +183,30 @@ class _OverviewTab extends ConsumerWidget {
     final currentRound = ref.watch(fantasyCurrentRoundProvider).valueOrNull;
     final openTrades = ref.watch(incomingTradeOffersProvider(league.id));
     final managers = ref.watch(fantasyManagersProvider(league.id)).valueOrNull;
-    final vorgemerkt = ref.watch(vorgemerkteTradesProvider(league.id)).length;
     final chatNeu = ref.watch(fantasyUnreadChatProvider(league.id));
     // Für die Transfers-Zeile: was auf mich wartet (eingehende Angebote plus
     // eigene offene Anträge), und wie viele Wechsel es in der Liga gab. Der
     // **Draft zählt dabei nicht** — er erzeugt bei sechzehn Teams Hunderte
     // Zeilen und ist keine Bewegung, die man nachliest.
     final offeneTransfers = ref.watch(offeneTransfersProvider(league.id));
-    final bewegungen = [
-      for (final m
-          in ref.watch(rosterMovesProvider(league.id)).valueOrNull ??
-              const <RosterMove>[])
-        if (m.weg != 'draft' && m.weg != 'reset') m,
-    ];
 
     void go(Widget screen) =>
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+
+    final stand = seasonRunning
+        ? _fantasyStand(context, ref, league, currentRound)
+        : null;
+    final tippKachel = _tippKachel(context, ref, league, isAdmin);
 
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
         // --- Kopf ----------------------------------------------------------
+        if (stand?.tafel case final tafel?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+            child: AnzeigeTafel(werte: tafel),
+          ),
         if (seasonRunning && !league.imReset && currentRound != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -246,126 +250,104 @@ class _OverviewTab extends ConsumerWidget {
             child: WeeklyRecapCard(league: league),
           ),
 
+        // --- Spieltag als Balken, Tabelle als Podest -----------------------
+        // **Dieselben Formen wie die Tippspiel-Übersicht** (05.12.2026, auf
+        // Ansage: „alles so gleich aussehend und nicht wirklich
+        // übersichtlich"). Jeder Bereich hat seine eigene Form.
+        if (seasonRunning && stand != null) ...[
+          if (currentRound != null && stand.spieltag.isNotEmpty) ...[
+            const _Abschnittsmarke('Spieltagspunkte'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SpieltagBalken(eintraege: stand.spieltag),
+            ),
+          ],
+          const _Abschnittsmarke('Tabelle'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Podest(
+              oben: stand.oben,
+              ich: stand.ich,
+              onTap: () => DefaultTabController.of(
+                context,
+              ).animateTo(LigaReiter.tabelle),
+            ),
+          ),
+        ],
+
         // --- Transfermarkt -------------------------------------------------
-        // **Spieler und Trades stehen vorn** (auf Ansage, 16.10.2026). Sie
-        // lagen als drei kleine Kacheln im Kader-Reiter über dem Feld und als
-        // Zeilen hier — jetzt gibt es einen Ort, und der ist hier, groß.
         if (drafted) ...[
           const _Abschnittsmarke('Transfermarkt'),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _FokusKachel(
-                    titel: 'Spieler',
-                    zeile: 'Verfügbar · Leaders',
-                    icon: Icons.person_search_outlined,
-                    onTap: () => go(FreeAgencyScreen(league: league)),
-                  ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: WegKacheln(
+              kacheln: [
+                WegKachel(
+                  label: 'Spieler',
+                  icon: Icons.person_search_outlined,
+                  farbe: context.farben.gruen,
+                  onTap: () => go(FreeAgencyScreen(league: league)),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _FokusKachel(
-                    titel: 'Trades',
-                    zeile: openTrades > 0
-                        ? (openTrades == 1
-                              ? 'Ein Angebot wartet'
-                              : '$openTrades Angebote warten')
-                        : vorgemerkt > 0
-                        ? '$vorgemerkt warten auf den Spieltag'
-                        : 'Angebot machen',
-                    icon: Icons.swap_horiz,
-                    zahl: openTrades,
-                    onTap: () => go(TradeScreen(league: league)),
-                  ),
+                WegKachel(
+                  label: 'Trades',
+                  icon: Icons.swap_horiz,
+                  farbe: openTrades > 0 ? context.farben.gold : null,
+                  zahl: openTrades,
+                  onTap: () => go(TradeScreen(league: league)),
+                ),
+                WegKachel(
+                  label: 'Transfers',
+                  icon: Icons.compare_arrows,
+                  zahl: offeneTransfers,
+                  onTap: () => go(TransfersScreen(league: league)),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          Zeilengruppe([
-            // **Was die Liga bewegt hat** — eingehende Angebote und eigene
-            // Anträge zählt der rote Zähler, darunter die Wechsel.
-            LigaZeile(
-              label: 'Transfers',
-              icon: Icons.compare_arrows,
-              hinweis: bewegungen.isEmpty
-                  ? null
-                  : (bewegungen.length == 1
-                        ? 'Ein Wechsel in der Liga'
-                        : '${bewegungen.length} Wechsel in der Liga'),
-              zahl: offeneTransfers,
-              onTap: () => go(TransfersScreen(league: league)),
-            ),
-          ]),
         ],
-
-        // --- Reset-Draft ---------------------------------------------------
-        // **Das offizielle Board** (0145, auf Ansage).
-        // Während der Hinrunde lassen sich die Picks handeln; das Board zeigt
-        // die Reihenfolge nach der aktuellen Tabelle samt gehandelter Picks.
-        // Nach dem Reset-Draft ist beides erledigt und verschwindet.
-        if (league.resetAktiv &&
-            league.saisonGestartet &&
-            !(league.draftPhase == 'reset' &&
-                league.draftStatus == DraftStatus.done)) ...[
-          // Die eigenen Picks stehen nicht mehr hier (auf Ansage, 20.10.2026):
-          // Sie stehen auf dem Board und im Kader unter der Bank.
-          const _Abschnittsmarke('Reset-Draft'),
-          Zeilengruppe([
-            LigaZeile(
-              label: 'Draft-Board',
-              icon: Icons.grid_view_outlined,
-              hinweis: league.resetErfolgtAt == null
-                  ? 'Wo du gerade stehst'
-                  : 'Reihenfolge steht fest',
-              onTap: () => go(DraftBoardScreen(league: league, phase: 'reset')),
-            ),
-          ]),
-        ],
-
-        // **Kein Abschnitt „Mein Team" mehr** (auf Ansage, 17.10.2026): Die
-        // Zeile „Aufstellung" führte nur in den Kader-Reiter, der direkt
-        // nebenan liegt.
 
         // --- Liga ----------------------------------------------------------
         const _Abschnittsmarke('Liga'),
-        Zeilengruppe([
-          if (!draftFullyDone)
-            LigaZeile(
-              label: 'Draft-Raum',
-              icon: Icons.meeting_room_outlined,
-              hinweis: switch (league.draftStatus) {
-                DraftStatus.setup => 'noch nicht gestartet',
-                DraftStatus.reset => 'Reset-Draft wartet',
-                DraftStatus.drafting => 'läuft',
-                DraftStatus.done => null,
-              },
-              onTap: () => go(DraftRoomScreen(league: league)),
-            ),
-          // Ligainternes Tippspiel — nur wenn die Liga eines anbietet.
-          if (league.tipEnabled ||
-              ref.watch(fantasyTipRoundProvider(league.id)).valueOrNull != null)
-            _LeagueTipspielButton(league: league, isAdmin: isAdmin),
-          LigaZeile(
-            label: 'Liga-Chat',
-            icon: Icons.forum_outlined,
-            hinweis: chatNeu ? 'Neue Nachrichten' : null,
-            onTap: () => go(FantasyChatScreen(league: league)),
-          ),
-          if (!draftFullyDone && !league.saisonGestartet)
-            LigaZeile(
-              label: 'Spieler einladen',
-              icon: Icons.person_add_alt_1,
-              hinweis: managers == null ? null : '${managers.length} dabei',
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => InvitePlayersScreen(league: league),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: WegKacheln(
+            kacheln: [
+              if (!draftFullyDone)
+                WegKachel(
+                  label: 'Draft-Raum',
+                  icon: Icons.meeting_room_outlined,
+                  farbe: league.draftStatus == DraftStatus.drafting
+                      ? context.farben.gruen
+                      : null,
+                  neu: league.draftStatus == DraftStatus.drafting,
+                  onTap: () => go(DraftRoomScreen(league: league)),
                 ),
+              if (league.resetAktiv &&
+                  league.saisonGestartet &&
+                  !(league.draftPhase == 'reset' &&
+                      league.draftStatus == DraftStatus.done))
+                WegKachel(
+                  label: 'Draft-Board',
+                  icon: Icons.grid_view_outlined,
+                  onTap: () =>
+                      go(DraftBoardScreen(league: league, phase: 'reset')),
+                ),
+              ?tippKachel,
+              WegKachel(
+                label: 'Liga-Chat',
+                icon: Icons.forum_outlined,
+                neu: chatNeu,
+                onTap: () => go(FantasyChatScreen(league: league)),
               ),
-            ),
-        ]),
+              if (!draftFullyDone && !league.saisonGestartet)
+                WegKachel(
+                  label: 'Einladen',
+                  icon: Icons.person_add_alt_1,
+                  onTap: () => go(InvitePlayersScreen(league: league)),
+                ),
+            ],
+          ),
+        ),
 
         // --- Spieltag ------------------------------------------------------
         _MatchdayFixtures(league: league),
@@ -648,173 +630,166 @@ class _Abschnittsmarke extends StatelessWidget {
   );
 }
 
-/// **Große Kachel des Transfermarkts** — Spieler und Trades, nebeneinander.
-///
-/// Eine Karte, weil man sie antippt (Design-Ideen Punkt 1). Symbol grau,
-/// Farbe trägt nur der rote Zähler, wenn ein Angebot wartet.
-class _FokusKachel extends StatelessWidget {
-  const _FokusKachel({
-    required this.titel,
-    required this.zeile,
-    required this.icon,
-    required this.onTap,
-    this.zahl = 0,
-  });
-
-  final String titel;
-  final String zeile;
-  final IconData icon;
-  final VoidCallback onTap;
-  final int zahl;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: [titel, zeile, if (zahl > 0) '$zahl offen'].join(', '),
-      excludeSemantics: true,
-      child: Karte(
-        onTap: onTap,
-        padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: scheme.onSurface.withValues(alpha: 0.07),
-                  ),
-                  child: Icon(icon, size: 22, color: scheme.onSurface),
-                ),
-                const Spacer(),
-                if (zahl > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.error,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '$zahl',
-                      style: TextStyle(
-                        color: scheme.onError,
-                        fontSize: Schrift.label,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  )
-                else
-                  Icon(
-                    Icons.chevron_right,
-                    size: 20,
-                    color: scheme.onSurfaceVariant,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              titel,
-              style: const TextStyle(
-                fontSize: Schrift.titel,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              zeile,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: Schrift.label,
-                fontWeight: FontWeight.w600,
-                color: zahl > 0 ? scheme.onSurface : scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+/// Kachel fürs ligainterne Tippspiel — öffnen, aktivieren (Admin) oder
+/// nichts, solange es keins gibt.
+WegKachel? _tippKachel(
+  BuildContext context,
+  WidgetRef ref,
+  FantasyLeague league,
+  bool isAdmin,
+) {
+  final round = ref.watch(fantasyTipRoundProvider(league.id)).valueOrNull;
+  if (round != null) {
+    return WegKachel(
+      label: 'Tippspiel',
+      icon: Icons.emoji_events_outlined,
+      farbe: context.farben.gold,
+      onTap: () {
+        activateRound(ref, round);
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => LeagueScreen(round: round)));
+      },
+    );
+  }
+  if (!isAdmin) return null;
+  return WegKachel(
+    label: 'Tippspiel an',
+    icon: Icons.emoji_events_outlined,
+    farbe: context.farben.gold,
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CreateTipRoundScreen(
+          fantasyLeagueId: league.id,
+          initialName: league.name,
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
-/// Eine Aktion der Übersicht: farbiges Symbol, Beschriftung, optional ein
-/// leiser Zusatz und ein roter Zähler.
-///
-/// Zwischenstand war die reine Textzeile — sie ersetzte die gefüllten
-/// „Schnellzugriff"-Kacheln und war dann zu leise: Draft-Raum, Liga-Chat und
-/// „Spieler einladen" lasen sich nicht mehr als Knöpfe. Das Symbol in seiner
-/// getönten Kachel gibt ihnen das Gewicht zurück, ohne dass die Fläche wieder
-/// den halben Schirm einnimmt: 36 Punkte statt eines 44er-Kreises auf einer
-/// 100 Punkte hohen Karte. Die Farbe trägt das Symbol, nicht der Text.
+/// Was die Fantasy-Übersicht an Zahlen zeigt: Tafel, Spieltagsbalken,
+/// Podest. Gerechnet mit **derselben** Grundlage wie Tabelle und Duell-Band
+/// (`h2hGrundlage`, `h2hStandings`, `effectiveTotalsForRound`).
+class _FantasyStand {
+  const _FantasyStand({
+    required this.tafel,
+    required this.spieltag,
+    required this.oben,
+    required this.ich,
+  });
 
-class _LeagueTipspielButton extends ConsumerWidget {
-  const _LeagueTipspielButton({required this.league, required this.isAdmin});
+  final List<TafelWert>? tafel;
+  final List<BalkenEintrag> spieltag;
+  final List<PodestPlatz> oben;
+  final PodestPlatz? ich;
+}
 
-  final FantasyLeague league;
-  final bool isAdmin;
+_FantasyStand? _fantasyStand(
+  BuildContext context,
+  WidgetRef ref,
+  FantasyLeague league,
+  int? round,
+) {
+  final managers = ref.watch(fantasyManagersProvider(league.id)).valueOrNull;
+  final pool = ref.watch(playerPoolProvider).valueOrNull;
+  if (managers == null || pool == null || managers.length < 2) return null;
+  final roster =
+      ref.watch(leagueRosterProvider(league.id)).valueOrNull ??
+      const <RosterEntry>[];
+  final lineups =
+      ref.watch(leagueLineupsProvider(league.id)).valueOrNull ??
+      const <FantasyLineup>[];
+  final seasonStats = ref.watch(seasonStatsProvider).valueOrNull ?? const {};
+  final weekStats = round == null
+      ? const <String, PlayerMatchStats>{}
+      : ref.watch(roundStatsProvider(round)).valueOrNull ?? const {};
+  final myId = ref.watch(currentUserProvider)?.id;
+  final playerById = {for (final p in pool) p.id: p};
+  final byId = {for (final m in managers) m.userId: m};
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final round = ref.watch(fantasyTipRoundProvider(league.id)).valueOrNull;
+  final g = h2hGrundlage(
+    league: league,
+    managers: managers,
+    roster: roster,
+    lineups: lineups,
+    playerById: playerById,
+    seasonStats: seasonStats,
+    abgepfiffen: ref.watch(abgepfiffeneRundenProvider),
+  );
+  final standings = h2hStandings(
+    g.ids,
+    g.summen,
+    remisGrenze: g.remis,
+    bilanz: g.bilanz,
+  );
+  final live = round == null
+      ? const <String, double>{}
+      : effectiveTotalsForRound(
+          stats: weekStats,
+          round: round,
+          managers: managers,
+          roster: roster,
+          playerById: playerById,
+          lineups: lineups,
+          scoring: league.scoring,
+          rosterConfig: league.roster,
+        );
 
-    if (round != null) {
-      return _TipTile(
-        title: 'Tippspiel öffnen',
-        onTap: () {
-          activateRound(ref, round);
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => LeagueScreen(round: round)));
-        },
-      );
-    }
-    if (isAdmin) {
-      return _TipTile(
-        title: 'Ligainternes Tippspiel aktivieren',
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => CreateTipRoundScreen(
-              fantasyLeagueId: league.id,
-              initialName: league.name,
+  PodestPlatz platz(int i, H2HRecord record) {
+    final r = record;
+    final m = byId[r.managerId];
+    return PodestPlatz(
+      rang: i + 1,
+      name: m?.display ?? '?',
+      wertText: '${record.points} Pkt.',
+      seed: r.managerId,
+      ich: r.managerId == myId,
+      avatarUrl: m?.avatarUrl,
+      avatarEmoji: m?.avatarEmoji,
+      avatarColor: m?.avatarColor,
+    );
+  }
+
+  final meinIndex = standings.indexWhere((r) => r.managerId == myId);
+  final farben = context.farben;
+  final meinSpieltag = myId == null ? null : live[myId];
+
+  // Spieltag: beste zuerst; der Führende gold, sobald er Punkte hat.
+  final reihe = [for (final id in g.ids) (id, live[id] ?? 0.0)]
+    ..sort((a, b) => b.$2.compareTo(a.$2));
+  final spieltag = [
+    for (final (i, (id, pkt)) in reihe.indexed)
+      BalkenEintrag(
+        name: id == myId ? 'Du' : (byId[id]?.display ?? '?'),
+        wert: pkt,
+        text: formatPoints(pkt),
+        ich: id == myId,
+        fuehrend: i == 0 && pkt > 0,
+      ),
+  ];
+
+  return _FantasyStand(
+    tafel: meinIndex < 0
+        ? null
+        : [
+            TafelWert(
+              titel: 'PLATZ',
+              wert: '${meinIndex + 1}',
+              zusatz: '/${standings.length}',
+              farbe: farben.gold,
             ),
-          ),
-        ),
-      );
-    }
-    // Mitglied, aber noch nicht aktiviert.
-    return const _TipTile(
-      title: 'Ligainternes Tippspiel — noch nicht aktiviert',
-    );
-  }
-}
-
-/// Flache Zeile für den Ligainternen-Tippspiel-Button (gelber Akzent, ohne
-/// Box, ohne Untertitel; deaktiviert = ausgegraut).
-class _TipTile extends StatelessWidget {
-  const _TipTile({required this.title, this.onTap});
-
-  final String title;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // Benutzt dieselbe Zeile wie die Nachbarn. Vorher zeichnete sie sich
-    // selbst — blankes Symbol statt getönter Kachel, andere Abstände, andere
-    // Schriftgröße. In der Zeilengruppe fiel das sofort auf.
-    return LigaZeile(
-      label: title,
-      icon: Icons.emoji_events_outlined,
-      onTap: onTap,
-    );
-  }
+            TafelWert(titel: 'BILANZ', wert: standings[meinIndex].nflBilanz),
+            TafelWert(
+              titel: 'SPIELTAG',
+              wert: meinSpieltag == null ? '–' : formatPoints(meinSpieltag),
+              farbe: (meinSpieltag ?? 0) > 0 ? farben.gruen : null,
+            ),
+          ],
+    spieltag: spieltag,
+    oben: [for (final (i, r) in standings.take(3).indexed) platz(i, r)],
+    ich: meinIndex >= 3 ? platz(meinIndex, standings[meinIndex]) : null,
+  );
 }
 
 // ---------------------------------------------------------------------------

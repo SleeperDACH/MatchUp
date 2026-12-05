@@ -74,7 +74,7 @@ void main() {
     AppConfig.supabaseInitialized = true;
     addTearDown(() => AppConfig.supabaseInitialized = vorher);
 
-    tester.view.physicalSize = const Size(402 * 3, 950 * 3);
+    tester.view.physicalSize = const Size(402 * 3, 1500 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 

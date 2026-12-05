@@ -6,10 +6,9 @@ import '../../../app/farben.dart';
 import '../../../app/home_tip_status.dart' show kurzeFrist;
 import '../../../app/typografie.dart';
 import '../../../app/widgets/kapitelmarke.dart';
-import '../../../app/widgets/karte.dart';
 import '../../../app/widgets/skelett.dart';
+import '../../../app/widgets/uebersicht_bausteine.dart';
 import '../../../core/models/models.dart';
-import '../../../core/ui/app_avatar.dart';
 import '../../auth/providers.dart';
 import '../logic/tip_weeks.dart';
 import '../logic/tipp_uebersicht.dart';
@@ -158,7 +157,18 @@ class TippUebersichtTab extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _SpieltagBalken(plaetze: daten.spieltag),
+              child: SpieltagBalken(
+                eintraege: [
+                  for (final p in daten.spieltag)
+                    BalkenEintrag(
+                      name: p.ich ? 'Du' : p.mitglied.display,
+                      wert: p.punkte.toDouble(),
+                      text: '${p.punkte}',
+                      ich: p.ich,
+                      fuehrend: p.rang == 1 && p.punkte > 0,
+                    ),
+                ],
+              ),
             ),
           ],
           const Padding(
@@ -167,8 +177,11 @@ class TippUebersichtTab extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: _Podest(
-              plaetze: daten.kurztabelle,
+            child: Podest(
+              oben: [for (final p in daten.kurztabelle.take(3)) _podest(p)],
+              ich: daten.kurztabelle.length > 3
+                  ? _podest(daten.kurztabelle[3])
+                  : null,
               onTap: () => reiter(TippReiter.tabelle),
             ),
           ),
@@ -178,22 +191,22 @@ class TippUebersichtTab extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: _LigaKacheln(
+            child: WegKacheln(
               kacheln: [
                 if (round.scoring.bonusTips.isNotEmpty) ...[
-                  _Kachel(
+                  WegKachel(
                     label: 'Bonustipps',
                     icon: Icons.emoji_events_outlined,
                     farbe: context.farben.gold,
                     onTap: () => go(BonusTipsScreen(round: round)),
                   ),
-                  _Kachel(
+                  WegKachel(
                     label: 'Prognosen',
                     icon: Icons.leaderboard_outlined,
                     onTap: () => go(BonusTipsTableScreen(round: round)),
                   ),
                 ],
-                _Kachel(
+                WegKachel(
                   label: 'Regeln',
                   icon: Icons.rule_outlined,
                   onTap: () => showTipRoundRules(
@@ -203,7 +216,7 @@ class TippUebersichtTab extends ConsumerWidget {
                   ),
                 ),
                 if (!linked)
-                  _Kachel(
+                  WegKachel(
                     label: 'Liga-Chat',
                     icon: Icons.forum_outlined,
                     neu: chatNeu,
@@ -231,124 +244,28 @@ class _Anzeigetafel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final farben = context.farben;
-    final linie = scheme.outlineVariant;
     final woche = daten.wochePunkte;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: kartenDeko(context, radius: 20),
-      child: Column(
-        children: [
-          if (daten.rang != null)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _TafelZahl(
-                        titel: 'PLATZ',
-                        wert: '${daten.rang}',
-                        zusatz: '/${daten.mitglieder}',
-                        farbe: farben.gold,
-                      ),
-                    ),
-                    VerticalDivider(width: 1, thickness: 1, color: linie),
-                    Expanded(
-                      child: _TafelZahl(
-                        titel: 'PUNKTE',
-                        wert: '${daten.punkte}',
-                      ),
-                    ),
-                    VerticalDivider(width: 1, thickness: 1, color: linie),
-                    Expanded(
-                      child: _TafelZahl(
-                        titel: 'SPIELTAG',
-                        wert: woche > 0 ? '+$woche' : '$woche',
-                        farbe: woche > 0 ? farben.gruen : null,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (daten.rang != null && daten.anstehend > 0)
-            Divider(height: 1, thickness: 1, color: linie),
-          if (daten.anstehend > 0) _TippZeile(daten: daten, onTippen: onTippen),
-        ],
-      ),
-    );
-  }
-}
-
-class _TafelZahl extends StatelessWidget {
-  const _TafelZahl({
-    required this.titel,
-    required this.wert,
-    this.zusatz,
-    this.farbe,
-  });
-
-  final String titel;
-  final String wert;
-  final String? zusatz;
-  final Color? farbe;
-
-  @override
-  Widget build(BuildContext context) {
-    final grau = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 12),
-      child: Column(
-        children: [
-          Text(
-            titel,
-            style: TextStyle(
-              fontSize: Schrift.label,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.5,
-              color: grau,
-            ),
+    return AnzeigeTafel(
+      werte: [
+        if (daten.rang != null) ...[
+          TafelWert(
+            titel: 'PLATZ',
+            wert: '${daten.rang}',
+            zusatz: '/${daten.mitglieder}',
+            farbe: farben.gold,
           ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text.rich(
-              TextSpan(
-                text: wert,
-                children: [
-                  if (zusatz != null)
-                    TextSpan(
-                      text: zusatz,
-                      style: TextStyle(
-                        fontSize: Schrift.titel,
-                        fontWeight: FontWeight.w700,
-                        color: grau,
-                      ),
-                    ),
-                ],
-              ),
-              style: TextStyle(
-                fontSize: Schrift.anzeige,
-                fontWeight: FontWeight.w900,
-                height: 1.1,
-                color: farbe,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
+          TafelWert(titel: 'PUNKTE', wert: '${daten.punkte}'),
+          TafelWert(
+            titel: 'SPIELTAG',
+            wert: woche > 0 ? '+$woche' : '$woche',
+            farbe: woche > 0 ? farben.gruen : null,
           ),
         ],
-      ),
+      ],
+      unten: daten.anstehend > 0
+          ? _TippZeile(daten: daten, onTippen: onTippen)
+          : null,
     );
   }
 }
@@ -458,399 +375,16 @@ class _TippZeile extends StatelessWidget {
   }
 }
 
-/// **Der Spieltag als Balken** (27.11.2026): je Teilnehmer ein Balken im
-/// Verhältnis zum Besten. Gold der Führende, Grün man selbst, sonst Grau —
-/// so liest man das Rennen, ohne Zahlen zu vergleichen. Kein Kasten: man
-/// kann ihn nicht antippen.
-class _SpieltagBalken extends StatelessWidget {
-  const _SpieltagBalken({required this.plaetze});
-
-  final List<UebersichtPlatz> plaetze;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final farben = context.farben;
-    final hoechst = plaetze.fold<int>(0, (m, p) => p.punkte > m ? p.punkte : m);
-    return Column(
-      children: [
-        for (final p in plaetze)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 104,
-                  child: Text(
-                    p.ich ? 'Du' : p.mitglied.display,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: Schrift.text,
-                      fontWeight: p.ich ? FontWeight.w800 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: 14,
-                    alignment: Alignment.centerLeft,
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: FractionallySizedBox(
-                      widthFactor: hoechst == 0 ? 0 : p.punkte / hoechst,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: p.ich
-                              ? farben.gruen
-                              : (p.rang == 1 && p.punkte > 0
-                                    ? farben.gold
-                                    : scheme.onSurface.withValues(alpha: 0.28)),
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 34,
-                  child: Text(
-                    '${p.punkte}',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      fontSize: Schrift.text,
-                      fontWeight: FontWeight.w800,
-                      color: p.punkte == 0 ? scheme.onSurfaceVariant : null,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// **Die Tabelle als Podest** (27.11.2026): die ersten drei mit Bild auf
-/// Stufen (2 · 1 · 3), Gold, Silber, Bronze. Steht man selbst nicht darauf,
-/// folgt darunter die eigene Zeile. Die ganze Fläche führt in die Tabelle.
-class _Podest extends StatelessWidget {
-  const _Podest({required this.plaetze, required this.onTap});
-
-  final List<UebersichtPlatz> plaetze;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // Die Kurztabelle ist „die ersten drei, dahinter ich, falls nicht dabei".
-    final oben = plaetze.take(3).toList();
-    final ich = plaetze.length > 3 ? plaetze[3] : null;
-    // Reihenfolge auf dem Podest: 2 · 1 · 3.
-    final stufen = <(UebersichtPlatz, int)>[
-      if (oben.length > 1) (oben[1], 1),
-      if (oben.isNotEmpty) (oben[0], 0),
-      if (oben.length > 2) (oben[2], 2),
-    ];
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final (p, i) in stufen)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: _Stufe(platz: p, stufe: i),
-                    ),
-                  ),
-              ],
-            ),
-            if (ich != null)
-              Container(
-                margin: const EdgeInsets.only(top: 8),
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: kartenDeko(context, radius: 12),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 30,
-                      child: Text(
-                        '${ich.rang}.',
-                        style: const TextStyle(
-                          fontSize: Schrift.text,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        ich.mitglied.display,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: Schrift.text,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${ich.punkte} Pkt.',
-                      style: TextStyle(
-                        fontSize: Schrift.text,
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            SizedBox(
-              height: 40,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Ganze Tabelle',
-                    style: TextStyle(
-                      fontSize: Schrift.text,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Stufe extends StatelessWidget {
-  const _Stufe({required this.platz, required this.stufe});
-
-  final UebersichtPlatz platz;
-
-  /// 0 = höchste Stufe (Platz 1 der Kurztabelle), 1 und 2 darunter.
-  final int stufe;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final farben = context.farben;
-    final medaille = switch (platz.rang) {
-      1 => farben.gold,
-      2 => farben.silber,
-      3 => farben.bronze,
-      _ => scheme.onSurfaceVariant,
-    };
-    final bild = const [52.0, 44.0, 40.0][stufe];
-    final hoehe = const [96.0, 74.0, 58.0][stufe];
-    final m = platz.mitglied;
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: platz.ich ? farben.gruen : medaille,
-              width: 2,
-            ),
-          ),
-          child: AppAvatar(
-            imageUrl: m.avatarUrl,
-            emoji: m.avatarEmoji,
-            colorHex: m.avatarColor,
-            fallbackText: m.display,
-            seed: m.userId,
-            size: bild,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          platz.ich ? 'Du' : m.display,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: Schrift.text,
-            fontWeight: platz.ich ? FontWeight.w800 : FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          height: hoehe,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(12),
-              bottom: Radius.circular(4),
-            ),
-            border: Border.all(color: scheme.outlineVariant),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                medaille.withValues(alpha: stufe == 0 ? 0.28 : 0.16),
-                Theme.of(context).cardColor,
-              ],
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${platz.rang}',
-                style: TextStyle(
-                  fontSize: Schrift.gross,
-                  fontWeight: FontWeight.w900,
-                  color: medaille,
-                ),
-              ),
-              Text(
-                '${platz.punkte} Pkt.',
-                style: TextStyle(
-                  fontSize: Schrift.label,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Ein Weg der Liga als Kachel.
-class _Kachel {
-  const _Kachel({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-    this.farbe,
-    this.neu = false,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  final Color? farbe;
-  final bool neu;
-}
-
-/// **Die Wege der Liga als Kacheln** (27.11.2026): drei je Reihe, Symbol
-/// oben, Wort unten — statt einer weiteren Zeilenliste unter zwei Listen.
-class _LigaKacheln extends StatelessWidget {
-  const _LigaKacheln({required this.kacheln});
-
-  final List<_Kachel> kacheln;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    const proReihe = 3;
-    final reihen = <List<_Kachel?>>[];
-    for (var i = 0; i < kacheln.length; i += proReihe) {
-      final r = <_Kachel?>[...kacheln.skip(i).take(proReihe)];
-      while (r.length < proReihe) {
-        r.add(null);
-      }
-      reihen.add(r);
-    }
-    return Column(
-      children: [
-        for (final (ri, r) in reihen.indexed)
-          Padding(
-            padding: EdgeInsets.only(top: ri == 0 ? 0 : 8),
-            child: Row(
-              children: [
-                for (final (i, k) in r.indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: k == null
-                        ? const SizedBox()
-                        : AspectRatio(
-                            aspectRatio: 1.15,
-                            child: Material(
-                              color: Colors.transparent,
-                              child: Ink(
-                                decoration: kartenDeko(context),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: k.onTap,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(12),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              k.icon,
-                                              size: 26,
-                                              color:
-                                                  k.farbe ??
-                                                  scheme.onSurfaceVariant,
-                                            ),
-                                            const Spacer(),
-                                            if (k.neu)
-                                              Container(
-                                                width: 8,
-                                                height: 8,
-                                                decoration: BoxDecoration(
-                                                  color: context.farben.rot,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            k.label,
-                                            style: const TextStyle(
-                                              fontSize: Schrift.text,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
+PodestPlatz _podest(UebersichtPlatz p) => PodestPlatz(
+  rang: p.rang,
+  name: p.mitglied.display,
+  wertText: '${p.punkte} Pkt.',
+  seed: p.mitglied.userId,
+  ich: p.ich,
+  avatarUrl: p.mitglied.avatarUrl,
+  avatarEmoji: p.mitglied.avatarEmoji,
+  avatarColor: p.mitglied.avatarColor,
+);
 
 /// Kapitelmarke des Spieltags mit seinen Tagen, z. B. „Spieltag · 27.–30.11."
 /// — damit man sieht, welches Wochenende gerade zählt.
