@@ -6,7 +6,8 @@ import '../messaging/providers.dart';
 import 'data/friends_repository.dart';
 
 final friendsRepositoryProvider = Provider<FriendsRepository>(
-    (ref) => FriendsRepository(Supabase.instance.client));
+  (ref) => FriendsRepository(Supabase.instance.client),
+);
 
 /// Alle eigenen Freundschaften (Echtzeit).
 final friendshipsProvider = StreamProvider<List<Friendship>>((ref) {
@@ -18,7 +19,10 @@ final friendsProvider = Provider<List<String>>((ref) {
   final me = Supabase.instance.client.auth.currentUser?.id;
   final rows = ref.watch(friendshipsProvider).valueOrNull ?? const [];
   if (me == null) return const [];
-  return [for (final f in rows) if (f.accepted) f.otherOf(me)];
+  return [
+    for (final f in rows)
+      if (f.accepted) f.otherOf(me),
+  ];
 });
 
 /// Eingehende, noch offene Freundschaftsanfragen (Absender-IDs).
@@ -28,7 +32,7 @@ final incomingRequestsProvider = Provider<List<String>>((ref) {
   if (me == null) return const [];
   return [
     for (final f in rows)
-      if (!f.accepted && f.addresseeId == me) f.requesterId
+      if (!f.accepted && f.addresseeId == me) f.requesterId,
   ];
 });
 
@@ -39,7 +43,7 @@ final outgoingRequestsProvider = Provider<List<String>>((ref) {
   if (me == null) return const [];
   return [
     for (final f in rows)
-      if (!f.accepted && f.requesterId == me) f.addresseeId
+      if (!f.accepted && f.requesterId == me) f.addresseeId,
   ];
 });
 
@@ -51,7 +55,10 @@ final incomingRequestsCountProvider = Provider<int>((ref) {
 /// Beziehung zu einem bestimmten Nutzer (für den Button auf Profilen).
 enum FriendStatus { none, friends, incoming, outgoing }
 
-final friendStatusProvider = Provider.family<FriendStatus, String>((ref, otherId) {
+final friendStatusProvider = Provider.family<FriendStatus, String>((
+  ref,
+  otherId,
+) {
   final me = Supabase.instance.client.auth.currentUser?.id;
   final rows = ref.watch(friendshipsProvider).valueOrNull ?? const [];
   if (me == null) return FriendStatus.none;

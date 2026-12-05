@@ -55,16 +55,16 @@ class PlayerAbsence {
   final int? minute;
 
   factory PlayerAbsence.fromJson(Map<String, dynamic> j) => PlayerAbsence(
-        playerId: j['player_id'] as String,
-        gesperrt: (j['kategorie'] as String?) == 'suspended',
-        grundQuelle: j['grund_quelle'] as String?,
-        seit: DateTime.tryParse((j['seit'] as String?) ?? ''),
-        bis: DateTime.tryParse((j['bis'] as String?) ?? ''),
-        spieleVerpasst: (j['spiele_verpasst'] as num?)?.toInt(),
-        ausgewechselt: (j['quelle'] as String?) == 'ausgewechselt',
-        runde: (j['runde'] as num?)?.toInt(),
-        minute: (j['minute'] as num?)?.toInt(),
-      );
+    playerId: j['player_id'] as String,
+    gesperrt: (j['kategorie'] as String?) == 'suspended',
+    grundQuelle: j['grund_quelle'] as String?,
+    seit: DateTime.tryParse((j['seit'] as String?) ?? ''),
+    bis: DateTime.tryParse((j['bis'] as String?) ?? ''),
+    spieleVerpasst: (j['spiele_verpasst'] as num?)?.toInt(),
+    ausgewechselt: (j['quelle'] as String?) == 'ausgewechselt',
+    runde: (j['runde'] as num?)?.toInt(),
+    minute: (j['minute'] as num?)?.toInt(),
+  );
 
   /// **Welcher von zwei Ausfällen desselben Spielers angezeigt wird.**
   ///
@@ -114,7 +114,9 @@ class PlayerAbsence {
       final wann = n == 1 && r != null
           ? 'Fehlte am ${r + 1}. Spieltag'
           : 'Fehlte zuletzt in $n Spielen';
-      final vorher = r == null ? '' : ', verletzt ausgewechselt am $r. Spieltag';
+      final vorher = r == null
+          ? ''
+          : ', verletzt ausgewechselt am $r. Spieltag';
       return '$wann$vorher';
     }
     if (ausgewechselt) {
@@ -137,20 +139,20 @@ class PlayerAbsence {
   String get kurz => gesperrt
       ? 'gesperrt'
       : fehlteSeither
-          ? 'fehlte'
-          : ausgewechselt
-              ? 'angeschlagen'
-              : 'verletzt';
+      ? 'fehlte'
+      : ausgewechselt
+      ? 'angeschlagen'
+      : 'verletzt';
 
   /// Was über dem Grund steht. Eine Beobachtung sagt nicht „Verletzt“ —
   /// das behauptete eine Diagnose, die niemand gestellt hat.
   String get kopf => gesperrt
       ? 'Gesperrt'
       : fehlteSeither
-          ? 'Fehlte zuletzt'
-          : ausgewechselt
-              ? 'Vermutlich verletzt'
-              : 'Verletzt';
+      ? 'Fehlte zuletzt'
+      : ausgewechselt
+      ? 'Vermutlich verletzt'
+      : 'Verletzt';
 
   /// **Der neue Stand nach der Auswechslung** (Migration 0163).
   ///

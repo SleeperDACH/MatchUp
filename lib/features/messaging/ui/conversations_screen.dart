@@ -16,11 +16,15 @@ class ConversationsScreen extends ConsumerWidget {
 
   Future<void> _newChat(BuildContext context, WidgetRef ref) async {
     final user = await Navigator.of(context).push<UserRef>(
-        MaterialPageRoute(builder: (_) => const UserSearchScreen()));
+      MaterialPageRoute(builder: (_) => const UserSearchScreen()),
+    );
     if (user == null || !context.mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context).push(
+      MaterialPageRoute(
         builder: (_) =>
-            ConversationScreen(partnerId: user.id, partnerName: user.username)));
+            ConversationScreen(partnerId: user.id, partnerName: user.username),
+      ),
+    );
   }
 
   @override
@@ -54,8 +58,10 @@ class ConversationsScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Noch keine Nachrichten.',
-                        textAlign: TextAlign.center),
+                    const Text(
+                      'Noch keine Nachrichten.',
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 12),
                     FilledButton(
                       onPressed: () => _newChat(context, ref),
@@ -103,7 +109,7 @@ class ConversationsScreen extends ConsumerWidget {
                   style: TextStyle(
                     color: offen > 0
                         ? scheme.onSurface
-                        : scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                        : scheme.onSurfaceVariant,
                     fontWeight: offen > 0 ? FontWeight.w600 : null,
                   ),
                 ),
@@ -114,8 +120,8 @@ class ConversationsScreen extends ConsumerWidget {
                     Text(
                       _time(c.lastMessage.createdAt),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: offen > 0 ? context.farben.rot : null,
-                          ),
+                        color: offen > 0 ? context.farben.rot : null,
+                      ),
                     ),
                     if (offen > 0) ...[
                       const SizedBox(height: 4),
@@ -124,7 +130,9 @@ class ConversationsScreen extends ConsumerWidget {
                       // Nachrichten-Symbol des Startbildschirms.
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 1),
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: context.farben.rot,
                           borderRadius: BorderRadius.circular(9),
@@ -143,9 +151,14 @@ class ConversationsScreen extends ConsumerWidget {
                     ],
                   ],
                 ),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
                     builder: (_) => ConversationScreen(
-                        partnerId: c.partnerId, partnerName: name))),
+                      partnerId: c.partnerId,
+                      partnerName: name,
+                    ),
+                  ),
+                ),
               );
             },
           );
@@ -207,9 +220,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Neue Nachricht'),
-      ),
+      appBar: AppBar(title: const Text('Neue Nachricht')),
       body: Column(
         children: [
           Padding(
@@ -229,19 +240,20 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
             child: _query.trim().isEmpty
                 ? const Center(child: Text('Nach einem Benutzernamen suchen.'))
                 : _results.isEmpty && !_loading
-                    ? const Center(child: Text('Keine Treffer.'))
-                    : ListView.builder(
-                        itemCount: _results.length,
-                        itemBuilder: (context, i) {
-                          final u = _results[i];
-                          return ListTile(
-                            leading: CircleAvatar(
-                                child: Text(u.username.substring(0, 1).toUpperCase())),
-                            title: Text(u.username),
-                            onTap: () => Navigator.of(context).pop(u),
-                          );
-                        },
-                      ),
+                ? const Center(child: Text('Keine Treffer.'))
+                : ListView.builder(
+                    itemCount: _results.length,
+                    itemBuilder: (context, i) {
+                      final u = _results[i];
+                      return ListTile(
+                        leading: CircleAvatar(
+                          child: Text(u.username.substring(0, 1).toUpperCase()),
+                        ),
+                        title: Text(u.username),
+                        onTap: () => Navigator.of(context).pop(u),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

@@ -29,12 +29,12 @@ class MatchOdds {
   /// Dieselbe Quote mit vertauschter Heim-/Auswärtsperspektive — nötig,
   /// wenn der Quotenanbieter die Teams anders herum führt als OpenLigaDB.
   MatchOdds get swapped => MatchOdds(
-        homeTeam: awayTeam,
-        awayTeam: homeTeam,
-        commenceTime: commenceTime,
-        homeWin: awayWin,
-        draw: draw,
-        awayWin: homeWin,
-        bookmaker: bookmaker,
-      );
+    homeTeam: awayTeam,
+    awayTeam: homeTeam,
+    commenceTime: commenceTime,
+    homeWin: awayWin,
+    draw: draw,
+    awayWin: homeWin,
+    bookmaker: bookmaker,
+  );
 }

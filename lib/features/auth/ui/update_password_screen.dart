@@ -41,8 +41,11 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
     try {
       await ref.read(authRepositoryProvider).updatePassword(_password.text);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Passwort geändert — du bist jetzt angemeldet.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Passwort geändert — du bist jetzt angemeldet.'),
+        ),
+      );
       // Recovery beenden -> das Gate zeigt jetzt die App (man ist angemeldet).
       passwordRecoveryMode.value = false;
     } on AuthFailure catch (e) {
@@ -67,8 +70,11 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(Icons.lock_reset_outlined,
-                    size: 56, color: Theme.of(context).colorScheme.primary),
+                Icon(
+                  Icons.lock_reset_outlined,
+                  size: 56,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(height: 16),
                 Text(
                   'Vergib ein neues Passwort für dein Konto.',
@@ -98,8 +104,9 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 20),

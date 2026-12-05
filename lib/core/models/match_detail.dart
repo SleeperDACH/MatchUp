@@ -56,7 +56,11 @@ class LineupPlayer {
 
 /// Eine Statistikzeile mit Heim-/Auswärtswert (z. B. Ballbesitz %).
 class MatchStat {
-  const MatchStat({required this.label, required this.home, required this.away});
+  const MatchStat({
+    required this.label,
+    required this.home,
+    required this.away,
+  });
   final String label;
   final num home;
   final num away;

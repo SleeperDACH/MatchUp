@@ -373,10 +373,6 @@ class FantasyLeagueSettingsScreen extends ConsumerWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                subtitle: const Text(
-                  'Adminrechte an ein Mitglied übergeben und aussteigen — '
-                  'dein Team bleibt als verwaister Slot bestehen.',
-                ),
                 onTap: () => _confirmLeaveAsOwner(context, ref, l),
               ),
               ListTile(
@@ -387,10 +383,6 @@ class FantasyLeagueSettingsScreen extends ConsumerWidget {
                     color: scheme.error,
                     fontWeight: FontWeight.bold,
                   ),
-                ),
-                subtitle: const Text(
-                  'Entfernt die Liga endgültig — mit Draft, Kadern und allen '
-                  'Daten, für alle Mitglieder.',
                 ),
                 onTap: () => _confirmDelete(context, ref, l),
               ),
@@ -1480,7 +1472,7 @@ Widget _settingsGroup(
         subtitleTextStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
           fontSize: 11,
           height: 1.25,
-          color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
+          color: scheme.onSurfaceVariant,
         ),
       ),
       child: Column(
@@ -1511,9 +1503,7 @@ class _Chevron extends StatelessWidget {
   Widget build(BuildContext context) => Icon(
     Icons.chevron_right,
     size: 20,
-    color: Theme.of(
-      context,
-    ).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
   );
 }
 
@@ -1666,24 +1656,12 @@ class _KaderLimitsPageState extends ConsumerState<KaderLimitsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final darueber = _schonDarueber();
     return Scaffold(
       appBar: AppBar(title: const Text('Kader-Limits')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              'Höchstens so viele Spieler einer Position im Kader. Gilt beim '
-              'Draften, beim Holen von Spielern, bei Waivern und Trades — nicht für '
-              'die Aufstellung, die regelt die Formation.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ),
           // **Derselbe Editor wie beim Erstellen der Liga.** Er trägt die
           // Regeln (Untergrenze je Position, Vorschlag beim Einschalten, wann
           // die Summe reichen muss); zwei Fassungen davon liefen beim nächsten
@@ -2094,11 +2072,8 @@ class _ResetPageState extends ConsumerState<ResetPage> {
           _Hinweis(
             gut: true,
             text:
-                'Am 24.12. gehen alle Spieler zurück in den Pool. Siege, '
-                'Unentschieden und Niederlagen bleiben in der Tabelle. Danach '
-                'startet der Admin einen neuen Draft für die Rückrunde: Der '
-                'Tabellenletzte pickt zuerst, der Erste zuletzt, dann Snake. '
-                'Bis der Draft fertig ist, sind keine Transfers möglich.',
+                'Der Tabellenletzte pickt zuerst. Bis zum Ende des Drafts '
+                'keine Transfers.',
           ),
           if (!aenderbar) ...[
             const SizedBox(height: 8),

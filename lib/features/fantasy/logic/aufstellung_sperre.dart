@@ -1,4 +1,3 @@
-
 /// Wann sperrt die Aufstellung? **Je Spieler, zum Anpfiff seines Vereins.**
 ///
 /// Vorher galt ein Riegel für den ganzen Spieltag (der früheste Anpfiff der
@@ -62,8 +61,7 @@ int nochFrei(
   Iterable<FantasyPlayer> spieler,
   Map<String, DateTime> anpfiff,
   DateTime jetzt,
-) =>
-    spieler.where((p) => !spielerGesperrt(p, anpfiff, jetzt)).length;
+) => spieler.where((p) => !spielerGesperrt(p, anpfiff, jetzt)).length;
 
 /// **Läuft das Spiel dieses Vereins in der aktuell zählenden Runde schon?**
 ///

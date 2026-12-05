@@ -30,46 +30,115 @@ class PushKategorie {
   final String hinweis;
 
   static const alle = [
-    PushKategorie('draft', PushBereich.fantasy, 'Draft',
-        'Wenn du im Draft am Zug bist.'),
-    PushKategorie('trades', PushBereich.fantasy, 'Trades',
-        'Angebote an dich, Antworten auf deine und jeder angenommene Trade '
-            'in deinen Ligen.'),
-    PushKategorie('waiver', PushBereich.fantasy, 'Waiver',
-        'Ob dein Antrag durchgegangen ist.'),
-    PushKategorie('wochenrueckblick', PushBereich.fantasy, 'Wochenrückblick',
-        'Wenn der Rückblick auf den letzten Spieltag erscheint.'),
-    PushKategorie('ausfaelle', PushBereich.fantasy, 'Ausfälle',
-        'Wenn ein aufgestellter Spieler verletzt oder gesperrt ist.'),
-    PushKategorie('liga_chat', PushBereich.fantasy, 'Liga-Chat',
-        'Neue Nachrichten im Chat deiner Fantasy-Ligen.'),
-    PushKategorie('liga_anfragen', PushBereich.fantasy, 'Beitrittsanfragen',
-        'Wenn jemand in eine Liga will, die du verwaltest.'),
-    PushKategorie('tipps', PushBereich.tippspiel, 'Offene Tipps',
-        'Vor Anpfiff, falls dein Tipp noch fehlt.'),
-    PushKategorie('runden_chat', PushBereich.tippspiel, 'Tipprunden-Chat',
-        'Neue Nachrichten im Chat deiner Tipprunden.'),
-    PushKategorie('runden_anfragen', PushBereich.tippspiel,
-        'Beitrittsanfragen',
-        'Wenn jemand in eine Tipprunde will, die du verwaltest.'),
-    PushKategorie('live_anpfiff', PushBereich.live, 'Anpfiff',
-        'Wenn ein Spiel deiner Vereine beginnt.'),
-    PushKategorie('live_tore', PushBereich.live, 'Tore',
-        'Jedes Tor in den Spielen deiner Vereine.'),
-    PushKategorie('live_rote_karten', PushBereich.live, 'Rote Karten',
-        'Rot und Gelb-Rot in den Spielen deiner Vereine.'),
-    PushKategorie('live_halbzeit', PushBereich.live, 'Halbzeit',
-        'Der Stand zur Pause.'),
-    PushKategorie('live_endstand', PushBereich.live, 'Endstand',
-        'Das Ergebnis nach dem Abpfiff.'),
-    PushKategorie('direktnachrichten', PushBereich.allgemein,
-        'Direktnachrichten', 'Wenn dir jemand schreibt.'),
-    PushKategorie('freunde', PushBereich.allgemein, 'Freundschaften',
-        'Neue Anfragen und angenommene.'),
+    PushKategorie(
+      'draft',
+      PushBereich.fantasy,
+      'Draft',
+      'Wenn du im Draft am Zug bist.',
+    ),
+    PushKategorie(
+      'trades',
+      PushBereich.fantasy,
+      'Trades',
+      'Angebote an dich, Antworten auf deine und jeder angenommene Trade '
+          'in deinen Ligen.',
+    ),
+    PushKategorie(
+      'waiver',
+      PushBereich.fantasy,
+      'Waiver',
+      'Ob dein Antrag durchgegangen ist.',
+    ),
+    PushKategorie(
+      'wochenrueckblick',
+      PushBereich.fantasy,
+      'Wochenrückblick',
+      'Wenn der Rückblick auf den letzten Spieltag erscheint.',
+    ),
+    PushKategorie(
+      'ausfaelle',
+      PushBereich.fantasy,
+      'Ausfälle',
+      'Wenn ein aufgestellter Spieler verletzt oder gesperrt ist.',
+    ),
+    PushKategorie(
+      'liga_chat',
+      PushBereich.fantasy,
+      'Liga-Chat',
+      'Neue Nachrichten im Chat deiner Fantasy-Ligen.',
+    ),
+    PushKategorie(
+      'liga_anfragen',
+      PushBereich.fantasy,
+      'Beitrittsanfragen',
+      'Wenn jemand in eine Liga will, die du verwaltest.',
+    ),
+    PushKategorie(
+      'tipps',
+      PushBereich.tippspiel,
+      'Offene Tipps',
+      'Vor Anpfiff, falls dein Tipp noch fehlt.',
+    ),
+    PushKategorie(
+      'runden_chat',
+      PushBereich.tippspiel,
+      'Tipprunden-Chat',
+      'Neue Nachrichten im Chat deiner Tipprunden.',
+    ),
+    PushKategorie(
+      'runden_anfragen',
+      PushBereich.tippspiel,
+      'Beitrittsanfragen',
+      'Wenn jemand in eine Tipprunde will, die du verwaltest.',
+    ),
+    PushKategorie(
+      'live_anpfiff',
+      PushBereich.live,
+      'Anpfiff',
+      'Wenn ein Spiel deiner Vereine beginnt.',
+    ),
+    PushKategorie(
+      'live_tore',
+      PushBereich.live,
+      'Tore',
+      'Jedes Tor in den Spielen deiner Vereine.',
+    ),
+    PushKategorie(
+      'live_rote_karten',
+      PushBereich.live,
+      'Rote Karten',
+      'Rot und Gelb-Rot in den Spielen deiner Vereine.',
+    ),
+    PushKategorie(
+      'live_halbzeit',
+      PushBereich.live,
+      'Halbzeit',
+      'Der Stand zur Pause.',
+    ),
+    PushKategorie(
+      'live_endstand',
+      PushBereich.live,
+      'Endstand',
+      'Das Ergebnis nach dem Abpfiff.',
+    ),
+    PushKategorie(
+      'direktnachrichten',
+      PushBereich.allgemein,
+      'Direktnachrichten',
+      'Wenn dir jemand schreibt.',
+    ),
+    PushKategorie(
+      'freunde',
+      PushBereich.allgemein,
+      'Freundschaften',
+      'Neue Anfragen und angenommene.',
+    ),
   ];
 
-  static List<PushKategorie> imBereich(PushBereich b) =>
-      [for (final k in alle) if (k.bereich == b) k];
+  static List<PushKategorie> imBereich(PushBereich b) => [
+    for (final k in alle)
+      if (k.bereich == b) k,
+  ];
 }
 
 /// Die Schalter eines Nutzers. **Fehlende Zeile heißt „alles an"** — dieselbe
@@ -78,9 +147,7 @@ class PushKategorie {
 class PushEinstellungen {
   const PushEinstellungen(this._werte, {this.tippZeiten});
 
-  const PushEinstellungen.allesAn()
-      : _werte = const {},
-        tippZeiten = null;
+  const PushEinstellungen.allesAn() : _werte = const {}, tippZeiten = null;
 
   final Map<String, bool> _werte;
 
@@ -105,11 +172,11 @@ class PushEinstellungen {
   List<int> get tippZeitenWirksam => tippZeiten ?? tippZeitenStandard;
 
   PushEinstellungen mitTippZeiten(List<int>? zeiten) => PushEinstellungen(
-        _werte,
-        tippZeiten: zeiten == null
-            ? null
-            : (zeiten.toSet().toList()..sort((a, b) => b.compareTo(a))),
-      );
+    _werte,
+    tippZeiten: zeiten == null
+        ? null
+        : (zeiten.toSet().toList()..sort((a, b) => b.compareTo(a))),
+  );
 
   /// „3 Std. und 30 Min. vorher" — für den Untertitel.
   static String zeitenText(List<int> zeiten) {
@@ -139,11 +206,11 @@ class PushEinstellungen {
   }
 
   Map<String, dynamic> toRow(String userId) => {
-        'user_id': userId,
-        for (final k in PushKategorie.alle) k.schluessel: an(k.schluessel),
-        'tipp_zeiten': tippZeiten,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      };
+    'user_id': userId,
+    for (final k in PushKategorie.alle) k.schluessel: an(k.schluessel),
+    'tipp_zeiten': tippZeiten,
+    'updated_at': DateTime.now().toUtc().toIso8601String(),
+  };
 }
 
 class PushEinstellungenRepository {
@@ -181,13 +248,14 @@ class PushEinstellungenRepository {
 
 final pushEinstellungenRepositoryProvider =
     Provider<PushEinstellungenRepository>((ref) {
-  return PushEinstellungenRepository(Supabase.instance.client);
-});
+      return PushEinstellungenRepository(Supabase.instance.client);
+    });
 
 /// Die Schalter des angemeldeten Nutzers. Im lokalen Modus (ohne Server)
 /// steht alles auf „an", ohne dass jemand gefragt wird.
-final pushEinstellungenProvider =
-    FutureProvider<PushEinstellungen>((ref) async {
+final pushEinstellungenProvider = FutureProvider<PushEinstellungen>((
+  ref,
+) async {
   if (!AppConfig.isSupabaseConfigured) {
     return const PushEinstellungen.allesAn();
   }

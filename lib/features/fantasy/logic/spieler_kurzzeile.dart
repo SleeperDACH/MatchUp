@@ -22,7 +22,12 @@ import 'naechstes_spiel.dart';
 enum VereinsAusgang { sieg, unentschieden, niederlage }
 
 class SpielZeile {
-  const SpielZeile(this.text, {this.ausgang, this.laeuft = false, this.anstoss});
+  const SpielZeile(
+    this.text, {
+    this.ausgang,
+    this.laeuft = false,
+    this.anstoss,
+  });
 
   final String text;
 
@@ -54,8 +59,8 @@ SpielZeile? spielZeile(NaechstesSpiel? s, {required DateTime jetzt}) {
     final ausgang = s.eigeneTore! > s.gegnerTore!
         ? VereinsAusgang.sieg
         : s.eigeneTore! < s.gegnerTore!
-            ? VereinsAusgang.niederlage
-            : VereinsAusgang.unentschieden;
+        ? VereinsAusgang.niederlage
+        : VereinsAusgang.unentschieden;
     final buchstabe = switch (ausgang) {
       VereinsAusgang.sieg => 'S',
       VereinsAusgang.unentschieden => 'U',
@@ -65,7 +70,8 @@ SpielZeile? spielZeile(NaechstesSpiel? s, {required DateTime jetzt}) {
   }
   // **Läuft, sobald angepfiffen** — nicht erst, wenn der Spielplan „live"
   // meldet. Der wird nur alle paar Minuten gespiegelt; die Uhr ist genauer.
-  final laeuft = s.status == FixtureStatus.live ||
+  final laeuft =
+      s.status == FixtureStatus.live ||
       (s.status != FixtureStatus.finished && !s.anpfiff.isAfter(jetzt));
   if (laeuft) {
     return SpielZeile('${stand ?? '0:0'} ${_gegen(s)}', laeuft: true);

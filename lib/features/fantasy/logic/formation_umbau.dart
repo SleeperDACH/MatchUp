@@ -41,18 +41,14 @@ Map<PlayerPosition, List<String?>> umbauAufFormation({
   };
   final neu = <PlayerPosition, List<String?>>{};
   ziel.forEach((pos, anzahl) {
-    final besetzt = [
-      for (final id in slots[pos] ?? const <String?>[]) ?id,
-    ];
+    final besetzt = [for (final id in slots[pos] ?? const <String?>[]) ?id];
     // **Gesperrte bleiben** (17.10.2026: Formation auch während des
     // Spieltags). Wird eine Gruppe kleiner, fallen zuerst die hinteren
     // **ungesperrten** Spieler heraus; wer schon gespielt hat, ist in der
     // Aufstellung verankert. Ohne Sperre bleibt es bei „der letzte der Reihe
     // geht".
     final bleiben = [...besetzt];
-    for (var i = bleiben.length - 1;
-        i >= 0 && bleiben.length > anzahl;
-        i--) {
+    for (var i = bleiben.length - 1; i >= 0 && bleiben.length > anzahl; i--) {
       if (!gesperrt.contains(bleiben[i])) bleiben.removeAt(i);
     }
     neu[pos] = [

@@ -103,22 +103,26 @@ class TippUebersicht {
 
     final kurz = <UebersichtPlatz>[];
     for (final m in sortiert.take(oben)) {
-      kurz.add(UebersichtPlatz(
-        rang: ranks[m.userId] ?? 0,
-        mitglied: m,
-        punkte: totals[m.userId] ?? 0,
-        ich: m.userId == myId,
-      ));
+      kurz.add(
+        UebersichtPlatz(
+          rang: ranks[m.userId] ?? 0,
+          mitglied: m,
+          punkte: totals[m.userId] ?? 0,
+          ich: m.userId == myId,
+        ),
+      );
     }
     final ichDrin = kurz.any((p) => p.ich);
     final ich = members.where((m) => m.userId == myId).firstOrNull;
     if (!ichDrin && ich != null) {
-      kurz.add(UebersichtPlatz(
-        rang: ranks[ich.userId] ?? 0,
-        mitglied: ich,
-        punkte: totals[ich.userId] ?? 0,
-        ich: true,
-      ));
+      kurz.add(
+        UebersichtPlatz(
+          rang: ranks[ich.userId] ?? 0,
+          mitglied: ich,
+          punkte: totals[ich.userId] ?? 0,
+          ich: true,
+        ),
+      );
     }
 
     // Die Woche, die auch der Tippen-Reiter öffnet.
@@ -138,19 +142,22 @@ class TippUebersicht {
     final spieltag = <UebersichtPlatz>[];
     if (stWoche != null && raenge == null) {
       final stRaenge = ranksByPoints(members, stPunkte);
-      final reihe = [...members]..sort((a, b) {
+      final reihe = [...members]
+        ..sort((a, b) {
           final r = (stRaenge[a.userId] ?? 0) - (stRaenge[b.userId] ?? 0);
           return r != 0
               ? r
               : a.display.toLowerCase().compareTo(b.display.toLowerCase());
         });
       for (final m in reihe) {
-        spieltag.add(UebersichtPlatz(
-          rang: stRaenge[m.userId] ?? 0,
-          mitglied: m,
-          punkte: stPunkte[m.userId] ?? 0,
-          ich: m.userId == myId,
-        ));
+        spieltag.add(
+          UebersichtPlatz(
+            rang: stRaenge[m.userId] ?? 0,
+            mitglied: m,
+            punkte: stPunkte[m.userId] ?? 0,
+            ich: m.userId == myId,
+          ),
+        );
       }
     }
 

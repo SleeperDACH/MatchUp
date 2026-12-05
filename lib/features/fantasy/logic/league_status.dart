@@ -39,26 +39,26 @@ LeagueStatus fantasyStatus(FantasyLeague league, {int? teams}) {
     // sie sagt auf dem Homescreen wenig und drängte sich als zweite Zeile
     // in jede Karte.
     DraftStatus.setup => LeagueStatus(
-        vollstaendig ? 'Startklar' : 'Offen',
-        tone: LeagueStatusTone.wartet,
-      ),
+      vollstaendig ? 'Startklar' : 'Offen',
+      tone: LeagueStatusTone.wartet,
+    ),
     // Einzige Zahl, die bleibt: der laufende Pick. Der sagt, ob man gleich
     // dran ist — anders als die Teamzahl.
     // Reset zur Winterpause (0143): Kader leer, der Draft wartet auf den
     // Admin.
     DraftStatus.reset => const LeagueStatus(
-        'Reset',
-        tone: LeagueStatusTone.wartet,
-      ),
+      'Reset',
+      tone: LeagueStatusTone.wartet,
+    ),
     DraftStatus.drafting => LeagueStatus(
-        'Draft läuft',
-        // 1-basiert: `picksMade` zählt die fertigen Picks.
-        detail: 'Pick ${league.picksMade + 1}',
-        tone: LeagueStatusTone.laeuft,
-      ),
+      'Draft läuft',
+      // 1-basiert: `picksMade` zählt die fertigen Picks.
+      detail: 'Pick ${league.picksMade + 1}',
+      tone: LeagueStatusTone.laeuft,
+    ),
     DraftStatus.done => const LeagueStatus(
-        'Kader steht',
-        tone: LeagueStatusTone.bereit,
-      ),
+      'Kader steht',
+      tone: LeagueStatusTone.bereit,
+    ),
   };
 }

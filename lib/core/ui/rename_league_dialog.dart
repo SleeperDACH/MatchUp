@@ -5,8 +5,10 @@ import 'eingabe_blatt.dart';
 /// Umbenennen einer Liga/Tipprunde, als Blatt (siehe [eingabeBlatt]). Gibt
 /// den neuen (getrimmten) Namen zurück oder `null` bei Abbruch. Ein zu kurzer
 /// Name schließt das Blatt nicht, sondern sagt, was fehlt.
-Future<String?> showRenameLeagueDialog(BuildContext context,
-    {required String current}) {
+Future<String?> showRenameLeagueDialog(
+  BuildContext context, {
+  required String current,
+}) {
   return eingabe(
     context,
     titel: 'Liga-Name ändern',

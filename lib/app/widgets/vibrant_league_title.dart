@@ -25,7 +25,8 @@ class VibrantLeagueTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasLogo = (logoUrl != null && logoUrl!.isNotEmpty) ||
+    final hasLogo =
+        (logoUrl != null && logoUrl!.isNotEmpty) ||
         (logoEmoji != null && logoEmoji!.isNotEmpty);
     final title = Text(
       name,
@@ -54,11 +55,9 @@ class VibrantLeagueTitle extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurfaceVariant,
-                      letterSpacing: 0.4,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  letterSpacing: 0.4,
+                ),
               ),
             ],
           );

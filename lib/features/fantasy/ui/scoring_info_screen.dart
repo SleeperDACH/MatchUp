@@ -314,7 +314,7 @@ class _Gruppe extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 height: 1.35,
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
+                color: scheme.onSurfaceVariant,
               ),
             ),
           ),

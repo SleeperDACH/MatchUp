@@ -888,8 +888,8 @@ class _PlayerRow extends StatelessWidget {
                 color: live
                     ? null
                     : (offen
-                        ? scheme.surfaceContainerLowest
-                        : scheme.surfaceContainerLow),
+                          ? scheme.surfaceContainerLowest
+                          : scheme.surfaceContainerLow),
                 gradient: live
                     ? RadialGradient(
                         center: start ? Alignment.topLeft : Alignment.topRight,
@@ -930,9 +930,13 @@ class _PlayerRow extends StatelessWidget {
                             ? Alignment.centerLeft
                             : Alignment.centerRight,
                         child: FractionallySizedBox(
-                          widthFactor:
-                              (spiel!.minute! / 90).clamp(0.0, 1.0).toDouble(),
-                          child: Container(height: 2, color: context.farben.rot),
+                          widthFactor: (spiel!.minute! / 90)
+                              .clamp(0.0, 1.0)
+                              .toDouble(),
+                          child: Container(
+                            height: 2,
+                            color: context.farben.rot,
+                          ),
                         ),
                       ),
                     ),
@@ -1020,7 +1024,7 @@ class _BenchSection extends StatelessWidget {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
+                  color: scheme.onSurfaceVariant,
                   shape: BoxShape.circle,
                 ),
               ),

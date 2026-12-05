@@ -63,6 +63,7 @@ class PlayerMatchStats {
   final int saves;
   final int penaltiesSaved;
   final int tacklesWon;
+
   /// Abgefangene Bälle. **Nicht** dasselbe wie [ballRecovery] —
   /// Interceptions sind rund viermal seltener.
   final int interceptions;
@@ -161,8 +162,10 @@ class PlayerScore {
 double _round2(double v) => (v * 100).roundToDouble() / 100;
 
 /// Kumulative Meilenstein-Boni: die Boni **aller** erreichten Schwellen.
-List<Milestone> reachedMilestones(int count, List<Milestone> thresholds) =>
-    [for (final t in thresholds) if (count >= t.atLeast) t];
+List<Milestone> reachedMilestones(int count, List<Milestone> thresholds) => [
+  for (final t in thresholds)
+    if (count >= t.atLeast) t,
+];
 
 /// Fantasy-Punkte eines Spielers, aufgeschlüsselt.
 ///
@@ -191,8 +194,11 @@ PlayerScore scorePlayerDetailed(
 
   // Offensive. Elfmetertore zählen separat und dürfen nicht doppelt in die
   // regulären Tore fallen.
-  push('Tor', s.goals - s.penaltyGoals < 0 ? 0 : s.goals - s.penaltyGoals,
-      rules.goal);
+  push(
+    'Tor',
+    s.goals - s.penaltyGoals < 0 ? 0 : s.goals - s.penaltyGoals,
+    rules.goal,
+  );
   push('Tor (Elfmeter)', s.penaltyGoals, rules.penaltyGoal);
   push('Vorlage', s.assists, rules.assist);
   push('Großchance kreiert', s.bigChancesCreated, rules.bigChanceCreated);
@@ -201,8 +207,11 @@ PlayerScore scorePlayerDetailed(
   final keyPassesNet = s.keyPasses - s.bigChancesCreated;
   push('Key Pass', keyPassesNet < 0 ? 0 : keyPassesNet, rules.keyPass);
   push('Schuss aufs Tor', s.shotsOnTarget, rules.shotOnTarget);
-  push('Erfolgreiches Dribbling', s.successfulDribbles,
-      rules.successfulDribble);
+  push(
+    'Erfolgreiches Dribbling',
+    s.successfulDribbles,
+    rules.successfulDribble,
+  );
 
   // Defensive
   final csPts = rules.cleanSheet.of(position);
@@ -217,8 +226,7 @@ PlayerScore scorePlayerDetailed(
   push('Tackling gewonnen', s.tacklesWon, rules.tackleWon.of(position));
   // **„Balleroberung" hieß früher diese Zeile** — sie zählt aber
   // abgefangene Bälle. Der Name gehört zum Feld darunter.
-  push('Abgefangener Ball', s.interceptions,
-      rules.interception.of(position));
+  push('Abgefangener Ball', s.interceptions, rules.interception.of(position));
   push('Balleroberung', s.ballRecovery, rules.ballRecovery.of(position));
   push('Klärung', s.clearances, rules.clearance.of(position));
   push('Geblockter Schuss', s.blockedShots, rules.blockedShot.of(position));
@@ -232,12 +240,16 @@ PlayerScore scorePlayerDetailed(
   final defCount =
       s.tacklesWon + s.interceptions + s.clearances + s.blockedShots;
   for (final m in reachedMilestones(
-      defCount, rules.defensiveMilestones[position] ?? const [])) {
+    defCount,
+    rules.defensiveMilestones[position] ?? const [],
+  )) {
     lines.add(ScoreLine('Defensiv-Meilenstein (≥${m.atLeast})', 1, m.bonus));
   }
   // Genaue Pässe — Schwellen je Position, siehe `passMilestones`.
   for (final m in reachedMilestones(
-      s.accuratePasses, rules.passMilestones[position] ?? const [])) {
+    s.accuratePasses,
+    rules.passMilestones[position] ?? const [],
+  )) {
     lines.add(ScoreLine('Pass-Meilenstein (≥${m.atLeast})', 1, m.bonus));
   }
 
@@ -260,15 +272,15 @@ PlayerScore scorePlayerDetailed(
       if (rating >= atLeast) {
         if (pts != 0) {
           lines.add(
-              ScoreLine('Rating-Bonus (${rating.toStringAsFixed(1)})', 1, pts));
+            ScoreLine('Rating-Bonus (${rating.toStringAsFixed(1)})', 1, pts),
+          );
         }
         break;
       }
     }
   }
 
-  final total =
-      _round2(lines.fold<double>(0, (sum, l) => sum + l.subtotal));
+  final total = _round2(lines.fold<double>(0, (sum, l) => sum + l.subtotal));
   return PlayerScore(total, lines);
 }
 
@@ -277,8 +289,7 @@ double scorePlayer(
   PlayerMatchStats s,
   PlayerPosition position, [
   FantasyScoringRules rules = FantasyScoringRules.standard,
-]) =>
-    scorePlayerDetailed(s, position, rules).total;
+]) => scorePlayerDetailed(s, position, rules).total;
 
 /// Ergebnis der automatischen Startelf-Bildung.
 class Lineup {
@@ -295,8 +306,10 @@ class Lineup {
 /// Bench-Spieler zählen nicht.
 Lineup bestEleven(Map<FantasyPlayer, double> points, RosterConfig roster) {
   final byPos = <PlayerPosition, List<MapEntry<FantasyPlayer, double>>>{};
-  points.forEach((player, pts) =>
-      byPos.putIfAbsent(player.position, () => []).add(MapEntry(player, pts)));
+  points.forEach(
+    (player, pts) =>
+        byPos.putIfAbsent(player.position, () => []).add(MapEntry(player, pts)),
+  );
   for (final list in byPos.values) {
     list.sort((a, b) => b.value.compareTo(a.value));
   }
@@ -328,7 +341,8 @@ Lineup bestEleven(Map<FantasyPlayer, double> points, RosterConfig roster) {
           roster.gk > list(PlayerPosition.gk).length) {
         continue;
       }
-      final t = sumTop(PlayerPosition.gk, roster.gk) +
+      final t =
+          sumTop(PlayerPosition.gk, roster.gk) +
           sumTop(PlayerPosition.def, d) +
           sumTop(PlayerPosition.mid, m) +
           sumTop(PlayerPosition.fwd, f);
@@ -377,8 +391,7 @@ Lineup bestEleven(Map<FantasyPlayer, double> points, RosterConfig roster) {
 /// ignoriert", und das war genau der Fehler: Ein Trade nach dem Anpfiff nahm
 /// dem Abgeber rückwirkend die Punkte weg. Dafür sorgt
 /// [effectiveTotalsForRound].
-Lineup chosenLineup(
-    Map<FantasyPlayer, double> points, Set<String> starterIds) {
+Lineup chosenLineup(Map<FantasyPlayer, double> points, Set<String> starterIds) {
   final starters = <String>{};
   var total = 0.0;
   points.forEach((player, pts) {
@@ -450,7 +463,10 @@ Map<String, double> effectiveTotalsForRound({
     final points = {
       for (final p in players)
         p: scorePlayer(
-            stats[p.id] ?? const PlayerMatchStats(), p.position, scoring)
+          stats[p.id] ?? const PlayerMatchStats(),
+          p.position,
+          scoring,
+        ),
     };
     out[m.userId] = effectiveLineup(points, rosterConfig, manual).total;
   }
@@ -465,8 +481,10 @@ int rosterCountOf(String managerId, List<RosterEntry> roster) =>
 /// ([RosterConfig.squadSize]). Über dem Limit gibt es keine Punkte, bis genug
 /// Spieler abgegeben wurden.
 bool isRosterOverLimit(
-        String managerId, List<RosterEntry> roster, RosterConfig config) =>
-    rosterCountOf(managerId, roster) > config.squadSize;
+  String managerId,
+  List<RosterEntry> roster,
+  RosterConfig config,
+) => rosterCountOf(managerId, roster) > config.squadSize;
 
 /// Punkte für die Anzeige. Die Wertung kennt Bruchteile (1,5 je Key Pass,
 /// −0,4 je Foul), die meisten Summen sind aber glatt — deshalb ganze Zahlen

@@ -158,12 +158,12 @@ PlayoffBracket buildPlayoffBracket({
   final byRound = <int, List<BracketMatch>>{};
 
   String roundName(int size) => switch (size) {
-        2 => 'Finale',
-        4 => 'Halbfinale',
-        8 => 'Viertelfinale',
-        16 => 'Achtelfinale',
-        _ => 'Runde',
-      };
+    2 => 'Finale',
+    4 => 'Halbfinale',
+    8 => 'Viertelfinale',
+    16 => 'Achtelfinale',
+    _ => 'Runde',
+  };
 
   // Label einer Partie, die im Teilbaum der Plätze [placeLo … placeLo+size-1]
   // liegt. Das Blatt (size 2) benennt den konkreten Platz.
@@ -172,14 +172,20 @@ PlayoffBracket buildPlayoffBracket({
       return placeLo == 1 ? 'Finale' : 'Spiel um Platz $placeLo';
     }
     final name = roundName(size);
-    return placeLo == 1 ? name : '$name · Plätze $placeLo–${placeLo + size - 1}';
+    return placeLo == 1
+        ? name
+        : '$name · Plätze $placeLo–${placeLo + size - 1}';
   }
 
   /// Rekursives Placement: [entrants] (nach Setzung geordnet, ggf. mit Byes)
   /// spielen die Plätze [placeLo … placeLo+entrants.length-1] aus. Sieger in den
   /// oberen, Verlierer in den unteren Halbbaum. Liefert die Teilnehmer in
   /// Endplatz-Reihenfolge (undecided/bye bleiben als Platzhalter erhalten).
-  List<BracketSlot> place(List<BracketSlot> entrants, int roundIndex, int placeLo) {
+  List<BracketSlot> place(
+    List<BracketSlot> entrants,
+    int roundIndex,
+    int placeLo,
+  ) {
     final m = entrants.length;
     if (m <= 1) return entrants;
 
@@ -205,18 +211,20 @@ PlayoffBracket buildPlayoffBracket({
 
       // Vorrunde noch offen → Partie steht noch nicht.
       if (home.isTbd || away.isTbd) {
-        (byRound[roundIndex] ??= []).add(BracketMatch(
-          round: roundIndex,
-          label: labelFor(m, placeLo),
-          home: home,
-          away: away,
-          homePoints: 0,
-          awayPoints: 0,
-          decided: false,
-          winnerId: null,
-          startMatchday: startMd,
-          weeks: weeksPerRound,
-        ));
+        (byRound[roundIndex] ??= []).add(
+          BracketMatch(
+            round: roundIndex,
+            label: labelFor(m, placeLo),
+            home: home,
+            away: away,
+            homePoints: 0,
+            awayPoints: 0,
+            decided: false,
+            winnerId: null,
+            startMatchday: startMd,
+            weeks: weeksPerRound,
+          ),
+        );
         winners.add(const BracketSlot());
         losers.add(const BracketSlot());
         continue;
@@ -230,18 +238,20 @@ PlayoffBracket buildPlayoffBracket({
       final winner = decided ? (homeWins ? home : away) : const BracketSlot();
       final loser = decided ? (homeWins ? away : home) : const BracketSlot();
 
-      (byRound[roundIndex] ??= []).add(BracketMatch(
-        round: roundIndex,
-        label: labelFor(m, placeLo),
-        home: home,
-        away: away,
-        homePoints: hp,
-        awayPoints: ap,
-        decided: decided,
-        winnerId: decided ? winner.managerId : null,
-        startMatchday: startMd,
-        weeks: weeksPerRound,
-      ));
+      (byRound[roundIndex] ??= []).add(
+        BracketMatch(
+          round: roundIndex,
+          label: labelFor(m, placeLo),
+          home: home,
+          away: away,
+          homePoints: hp,
+          awayPoints: ap,
+          decided: decided,
+          winnerId: decided ? winner.managerId : null,
+          startMatchday: startMd,
+          weeks: weeksPerRound,
+        ),
+      );
       winners.add(winner);
       losers.add(loser);
     }
@@ -289,7 +299,10 @@ PlayoffBracket buildPlayoffBracket({
     winnerOrder = place(entrantsFor(0, pt), 0, 1);
     winnerMap.addAll(byRound);
   } else {
-    winnerOrder = [for (var i = 0; i < pt; i++) BracketSlot(managerId: seeding[i], seed: i + 1)];
+    winnerOrder = [
+      for (var i = 0; i < pt; i++)
+        BracketSlot(managerId: seeding[i], seed: i + 1),
+    ];
   }
 
   // Loser-/Trost-Bracket.
@@ -300,7 +313,10 @@ PlayoffBracket buildPlayoffBracket({
     consoOrder = place(entrantsFor(pt, n), 0, pt + 1);
     consoMap.addAll(byRound);
   } else {
-    consoOrder = [for (var i = pt; i < n; i++) BracketSlot(managerId: seeding[i], seed: i + 1)];
+    consoOrder = [
+      for (var i = pt; i < n; i++)
+        BracketSlot(managerId: seeding[i], seed: i + 1),
+    ];
   }
 
   // Endtabelle: reale Slots in Platz-Reihenfolge (Byes verworfen).

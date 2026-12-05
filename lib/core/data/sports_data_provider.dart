@@ -18,7 +18,11 @@ abstract class SportsDataProvider {
   Future<List<RoundInfo>> getRounds(LeagueInfo league, int season);
 
   /// Alle Spiele einer Runde.
-  Future<List<Fixture>> getRoundFixtures(LeagueInfo league, int season, int round);
+  Future<List<Fixture>> getRoundFixtures(
+    LeagueInfo league,
+    int season,
+    int round,
+  );
 
   /// Alle Spiele einer Saison (für Punkteberechnung über die ganze Saison).
   Future<List<Fixture>> getSeasonFixtures(LeagueInfo league, int season);

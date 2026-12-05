@@ -18,9 +18,9 @@ class FrozenOdds {
   final double awayWin;
 
   factory FrozenOdds.fromJson(Map<String, dynamic> json) => FrozenOdds(
-        fixtureId: json['fixture_id'] as String,
-        homeWin: (json['home_win'] as num).toDouble(),
-        draw: (json['draw'] as num).toDouble(),
-        awayWin: (json['away_win'] as num).toDouble(),
-      );
+    fixtureId: json['fixture_id'] as String,
+    homeWin: (json['home_win'] as num).toDouble(),
+    draw: (json['draw'] as num).toDouble(),
+    awayWin: (json['away_win'] as num).toDouble(),
+  );
 }

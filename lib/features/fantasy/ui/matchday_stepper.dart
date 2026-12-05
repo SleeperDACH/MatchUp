@@ -31,24 +31,32 @@ class MatchdayStepper extends StatelessWidget {
           // Schaltfläche" links und rechts von „Spieltag 7" sagte nicht,
           // welcher Spieltag hinter welchem Pfeil liegt.
           tooltip: round > 1 ? 'Zurück zu Spieltag ${round - 1}' : 'Zurück',
-          icon: Icon(Icons.chevron_left,
-              color: kompakt && round > 1 ? scheme.primary : null),
+          icon: Icon(
+            Icons.chevron_left,
+            color: kompakt && round > 1 ? scheme.primary : null,
+          ),
           visualDensity: kompakt ? VisualDensity.compact : null,
           onPressed: round > 1 ? () => onChanged(round - 1) : null,
         ),
         SizedBox(
           width: kompakt ? 92 : 130,
-          child: Text('Spieltag $round',
-              textAlign: TextAlign.center,
-              style: kompakt
-                  ? Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: scheme.primary, fontWeight: FontWeight.w800)
-                  : Theme.of(context).textTheme.titleMedium),
+          child: Text(
+            'Spieltag $round',
+            textAlign: TextAlign.center,
+            style: kompakt
+                ? Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w800,
+                  )
+                : Theme.of(context).textTheme.titleMedium,
+          ),
         ),
         IconButton(
           tooltip: round < max ? 'Weiter zu Spieltag ${round + 1}' : 'Weiter',
-          icon: Icon(Icons.chevron_right,
-              color: kompakt && round < max ? scheme.primary : null),
+          icon: Icon(
+            Icons.chevron_right,
+            color: kompakt && round < max ? scheme.primary : null,
+          ),
           visualDensity: kompakt ? VisualDensity.compact : null,
           onPressed: round < max ? () => onChanged(round + 1) : null,
         ),

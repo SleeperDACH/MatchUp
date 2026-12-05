@@ -134,7 +134,8 @@ abstract final class AppConfig {
   static bool get hasGoogleSignIn {
     if (kIsWeb) return googleWebClientId.isNotEmpty;
     return switch (defaultTargetPlatform) {
-      TargetPlatform.iOS || TargetPlatform.macOS => googleIosClientId.isNotEmpty,
+      TargetPlatform.iOS ||
+      TargetPlatform.macOS => googleIosClientId.isNotEmpty,
       TargetPlatform.android => googleWebClientId.isNotEmpty,
       _ => false,
     };

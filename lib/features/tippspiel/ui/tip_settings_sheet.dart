@@ -353,9 +353,7 @@ class _TipSettingsScreen extends ConsumerWidget {
           trailing: Icon(
             Icons.content_copy,
             size: 18,
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           onTap: () async {
             await Clipboard.setData(ClipboardData(text: round.inviteCode));
@@ -605,12 +603,7 @@ class _Zeile extends StatelessWidget {
     return ListTile(
       leading:
           leading ??
-          Icon(
-            icon,
-            color: gefahr
-                ? scheme.error
-                : scheme.onSurfaceVariant.withValues(alpha: 0.9),
-          ),
+          Icon(icon, color: gefahr ? scheme.error : scheme.onSurfaceVariant),
       title: Text(
         titel,
         style: TextStyle(fontWeight: FontWeight.w600, color: farbe),
@@ -623,11 +616,7 @@ class _Zeile extends StatelessWidget {
       ),
       trailing:
           trailing ??
-          Icon(
-            Icons.chevron_right,
-            size: 20,
-            color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-          ),
+          Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant),
       onTap: onTap,
     );
   }

@@ -101,7 +101,7 @@ class FormSection extends StatelessWidget {
             Text(
               hinweis!,
               style: TextStyle(
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
+                color: scheme.onSurfaceVariant,
                 fontSize: 11,
                 height: 1.3,
               ),

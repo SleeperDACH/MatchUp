@@ -63,7 +63,8 @@ Map<String, int> totalPointsByMember({
         : 0;
     final solo = rules.solo > 0
         ? soloBonus(
-            isExact: tip.homeGoals == fixture.homeScore &&
+            isExact:
+                tip.homeGoals == fixture.homeScore &&
                 tip.awayGoals == fixture.awayScore,
             exactHittersOnFixture: exactHitters[tip.fixtureId] ?? 0,
             points: rules.solo,
@@ -81,7 +82,8 @@ Map<String, int> ranksByPoints(
   List<RoundMember> members,
   Map<String, int> totals,
 ) {
-  final sorted = [...members]..sort((a, b) {
+  final sorted = [...members]
+    ..sort((a, b) {
       final byPoints = (totals[b.userId] ?? 0) - (totals[a.userId] ?? 0);
       return byPoints != 0
           ? byPoints
@@ -90,8 +92,8 @@ Map<String, int> ranksByPoints(
   final ranks = <String, int>{};
   for (var i = 0; i < sorted.length; i++) {
     final id = sorted[i].userId;
-    final samePointsAsPrev = i > 0 &&
-        (totals[id] ?? 0) == (totals[sorted[i - 1].userId] ?? 0);
+    final samePointsAsPrev =
+        i > 0 && (totals[id] ?? 0) == (totals[sorted[i - 1].userId] ?? 0);
     ranks[id] = samePointsAsPrev ? ranks[sorted[i - 1].userId]! : i + 1;
   }
   return ranks;

@@ -39,32 +39,32 @@ class ZonenRang extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 30,
-        child: Row(
-          children: [
-            Container(
-              width: 3,
-              height: 18,
-              decoration: BoxDecoration(
-                color: zone == null
-                    ? Colors.transparent
-                    : zonenFarbe(context, zone!),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                '$rang',
-                style: TextStyle(
-                  fontWeight: fett ? FontWeight.bold : FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-          ],
+    width: 30,
+    child: Row(
+      children: [
+        Container(
+          width: 3,
+          height: 18,
+          decoration: BoxDecoration(
+            color: zone == null
+                ? Colors.transparent
+                : zonenFarbe(context, zone!),
+            borderRadius: BorderRadius.circular(2),
+          ),
         ),
-      );
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            '$rang',
+            style: TextStyle(
+              fontWeight: fett ? FontWeight.bold : FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Die Legende unter einer Tabelle: je Zone ein Punkt und das Wort.
@@ -92,12 +92,16 @@ class ZonenLegende extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration:
-                      BoxDecoration(color: zonenFarbe(context, z), shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: zonenFarbe(context, z),
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 const SizedBox(width: 6),
-                Text(z.name,
-                    style: TextStyle(fontSize: Schrift.label, color: grau)),
+                Text(
+                  z.name,
+                  style: TextStyle(fontSize: Schrift.label, color: grau),
+                ),
               ],
             ),
         ],

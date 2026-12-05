@@ -20,11 +20,11 @@ class PushEinstellungenScreen extends ConsumerWidget {
   const PushEinstellungenScreen({super.key});
 
   static IconData symbol(PushBereich b) => switch (b) {
-        PushBereich.fantasy => Icons.sports_soccer_outlined,
-        PushBereich.tippspiel => Icons.edit_note_outlined,
-        PushBereich.live => Icons.bolt_outlined,
-        PushBereich.allgemein => Icons.notifications_none_outlined,
-      };
+    PushBereich.fantasy => Icons.sports_soccer_outlined,
+    PushBereich.tippspiel => Icons.edit_note_outlined,
+    PushBereich.live => Icons.bolt_outlined,
+    PushBereich.allgemein => Icons.notifications_none_outlined,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +37,8 @@ class PushEinstellungenScreen extends ConsumerWidget {
         actions: const [
           InfoKnopf(
             titel: 'Systemeinstellungen',
-            text: 'Ob dein Gerät Benachrichtigungen überhaupt anzeigt, '
+            text:
+                'Ob dein Gerät Benachrichtigungen überhaupt anzeigt, '
                 'entscheidest du in den Systemeinstellungen. Hier legst du '
                 'fest, wofür MatchUp sie schickt.',
           ),
@@ -52,9 +53,10 @@ class PushEinstellungenScreen extends ConsumerWidget {
             for (final (i, b) in PushBereich.values.indexed) ...[
               if (i > 0)
                 Divider(
-                    height: 1,
-                    indent: 56,
-                    color: scheme.onSurface.withValues(alpha: 0.07)),
+                  height: 1,
+                  indent: 56,
+                  color: scheme.onSurface.withValues(alpha: 0.07),
+                ),
               _BereichZeile(bereich: b, stand: stand),
             ],
           ],
@@ -80,20 +82,23 @@ class _BereichZeile extends StatelessWidget {
     final zusammenfassung = an == sorten.length
         ? 'Alle an'
         : an == 0
-            ? 'Aus'
-            : '$an von ${sorten.length} an';
+        ? 'Aus'
+        : '$an von ${sorten.length} an';
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      leading: Icon(PushEinstellungenScreen.symbol(bereich),
-          color: scheme.onSurfaceVariant),
-      title: Text(bereich.titel,
-          style: const TextStyle(fontWeight: FontWeight.bold)),
+      leading: Icon(
+        PushEinstellungenScreen.symbol(bereich),
+        color: scheme.onSurfaceVariant,
+      ),
+      title: Text(
+        bereich.titel,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       subtitle: Text(zusammenfassung),
-      trailing:
-          Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => PushBereichScreen(bereich: bereich),
-      )),
+      trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => PushBereichScreen(bereich: bereich)),
+      ),
     );
   }
 }
@@ -119,7 +124,8 @@ class _PushBereichScreenState extends ConsumerState<PushBereichScreen> {
   bool _speichert = false;
 
   Future<void> _umschalten(String schluessel, bool wert) async {
-    final vorher = _stand ??
+    final vorher =
+        _stand ??
         ref.read(pushEinstellungenProvider).valueOrNull ??
         const PushEinstellungen.allesAn();
     final nachher = vorher.kopieMit(schluessel, wert);
@@ -134,7 +140,8 @@ class _PushBereichScreenState extends ConsumerState<PushBereichScreen> {
       if (!mounted) return;
       setState(() => _stand = vorher);
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Konnte nicht gespeichert werden: $e')));
+        SnackBar(content: Text('Konnte nicht gespeichert werden: $e')),
+      );
     } finally {
       if (mounted) setState(() => _speichert = false);
     }
@@ -163,33 +170,44 @@ class _PushBereichScreenState extends ConsumerState<PushBereichScreen> {
               if (b == PushBereich.live) ...[
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                  leading: Icon(Icons.shield_outlined,
-                      color: scheme.onSurfaceVariant),
-                  title: const Text('Vereine & Ligen',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  leading: Icon(
+                    Icons.shield_outlined,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  title: const Text(
+                    'Vereine & Ligen',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   subtitle: Text(
-                      ref.watch(liveAbosProvider).valueOrNull?.zusammenfassung ??
-                          'Favoriten und Abos'),
+                    ref.watch(liveAbosProvider).valueOrNull?.zusammenfassung ??
+                        'Favoriten und Abos',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const LiveAbosScreen())),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LiveAbosScreen()),
+                  ),
                 ),
                 Divider(
-                    height: 1,
-                    color: scheme.onSurface.withValues(alpha: 0.07)),
+                  height: 1,
+                  color: scheme.onSurface.withValues(alpha: 0.07),
+                ),
               ],
               for (final (i, k) in PushKategorie.imBereich(b).indexed) ...[
                 if (i > 0)
                   Divider(
-                      height: 1,
-                      color: scheme.onSurface.withValues(alpha: 0.07)),
+                    height: 1,
+                    color: scheme.onSurface.withValues(alpha: 0.07),
+                  ),
                 SwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   value: stand.an(k.schluessel),
-                  onChanged:
-                      _speichert ? null : (v) => _umschalten(k.schluessel, v),
-                  title: Text(k.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  onChanged: _speichert
+                      ? null
+                      : (v) => _umschalten(k.schluessel, v),
+                  title: Text(
+                    k.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   subtitle: Text(k.hinweis),
                 ),
                 // **Wann erinnert wird, stellt man selbst ein**
@@ -199,13 +217,16 @@ class _PushBereichScreenState extends ConsumerState<PushBereichScreen> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                     title: const Text('Individuell einstellen'),
                     subtitle: Text(
-                        PushEinstellungen.zeitenText(stand.tippZeitenWirksam)),
+                      PushEinstellungen.zeitenText(stand.tippZeitenWirksam),
+                    ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () async {
                       final neu = await Navigator.of(context)
-                          .push<PushEinstellungen>(MaterialPageRoute(
-                        builder: (_) => TippZeitenScreen(stand: stand),
-                      ));
+                          .push<PushEinstellungen>(
+                            MaterialPageRoute(
+                              builder: (_) => TippZeitenScreen(stand: stand),
+                            ),
+                          );
                       if (neu != null && mounted) {
                         setState(() => _stand = neu);
                       }
@@ -227,10 +248,12 @@ class _Fehler extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text('Einstellungen konnten nicht geladen werden.\n$fehler',
-              textAlign: TextAlign.center),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(
+        'Einstellungen konnten nicht geladen werden.\n$fehler',
+        textAlign: TextAlign.center,
+      ),
+    ),
+  );
 }

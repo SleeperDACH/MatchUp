@@ -46,9 +46,9 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
     if (widget.chatOeffnen && !r.isFantasyLinked && !r.istGlobal) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => TipRundenChat(round: r)),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => TipRundenChat(round: r)));
       });
     }
   }
@@ -58,8 +58,9 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
     // Aktive Runde beobachten, damit Einstellungsänderungen (Wertung/Modi)
     // sofort durchschlagen; sonst die übergebene Runde.
     final active = ref.watch(activeRoundProvider);
-    final round =
-        (active != null && active.id == widget.round.id) ? active : widget.round;
+    final round = (active != null && active.id == widget.round.id)
+        ? active
+        : widget.round;
     final league = ref.watch(selectedLeagueProvider);
 
     // Im Head-to-Head-Modus kommt ein vierter Reiter „Duelle" dazu.
@@ -94,11 +95,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
               onPressed: () => showTipSettings(context, round),
             ),
           ],
-          bottom: LeiseReiter(
-            titel: titel,
-            horizontal: 12,
-            versalien: true,
-          ),
+          bottom: LeiseReiter(titel: titel, horizontal: 12, versalien: true),
         ),
         body: TabBarView(
           children: [

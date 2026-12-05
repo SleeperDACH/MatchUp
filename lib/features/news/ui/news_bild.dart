@@ -22,6 +22,7 @@ class NewsBild extends StatelessWidget {
   });
 
   final String? url;
+
   /// Feste Maße für die Zeilenform; ohne Angabe füllt die Kachel, was sie
   /// bekommt (Kartenform mit `AspectRatio` darüber).
   final double breite;
@@ -35,9 +36,11 @@ class NewsBild extends StatelessWidget {
     final ersatz = ColoredBox(
       color: context.farben.blau.withValues(alpha: 0.14),
       child: Center(
-        child: Icon(Icons.newspaper_outlined,
-            size: hoehe.isFinite ? hoehe * 0.32 : 34,
-            color: context.farben.blau.withValues(alpha: 0.75)),
+        child: Icon(
+          Icons.newspaper_outlined,
+          size: hoehe.isFinite ? hoehe * 0.32 : 34,
+          color: context.farben.blau.withValues(alpha: 0.75),
+        ),
       ),
     );
     return ClipRRect(

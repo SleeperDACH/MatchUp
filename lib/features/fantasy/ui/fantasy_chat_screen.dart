@@ -24,32 +24,39 @@ class FantasyChatScreen extends ConsumerWidget {
     // **Kaderbewegungen zwischen den Nachrichten** (17.10.2026) — aus dem
     // Kaderprotokoll, nach Zeit einsortiert. Fehlt das Protokoll noch, steht
     // der Chat ohne sie da, statt zu warten.
-    final moves = ref.watch(rosterMovesProvider(league.id)).valueOrNull ??
+    final moves =
+        ref.watch(rosterMovesProvider(league.id)).valueOrNull ??
         const <RosterMove>[];
     final meldungen = kaderMeldungen(moves);
-    final messages = nachrichten.whenData((ms) => [
-          ...ms,
-          for (final m in meldungen.values) m.nachricht,
-        ]..sort((a, b) => a.createdAt.compareTo(b.createdAt)));
-    final pool = ref.watch(playerPoolProvider).valueOrNull ??
-        const <FantasyPlayer>[];
+    final messages = nachrichten.whenData(
+      (ms) =>
+          [...ms, for (final m in meldungen.values) m.nachricht]
+            ..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
+    );
+    final pool =
+        ref.watch(playerPoolProvider).valueOrNull ?? const <FantasyPlayer>[];
     final spieler = {for (final p in pool) p.id: p};
     final clubIcons =
         ref.watch(clubIconsProvider).valueOrNull ?? const <String, String?>{};
     final besitzer = {
-      for (final r in ref.watch(leagueRosterProvider(league.id)).valueOrNull ??
-          const <RosterEntry>[])
+      for (final r
+          in ref.watch(leagueRosterProvider(league.id)).valueOrNull ??
+              const <RosterEntry>[])
         r.playerId: r.managerId,
     };
     final managers =
         ref.watch(fantasyManagersProvider(league.id)).valueOrNull ??
-            const <FantasyManager>[];
+        const <FantasyManager>[];
     final myId = ref.watch(currentUserProvider)?.id;
 
     final names = {for (final m in managers) m.userId: m.display};
     final avatars = {
       for (final m in managers)
-        m.userId: (url: m.avatarUrl, emoji: m.avatarEmoji, color: m.avatarColor)
+        m.userId: (
+          url: m.avatarUrl,
+          emoji: m.avatarEmoji,
+          color: m.avatarColor,
+        ),
     };
 
     return Scaffold(
@@ -58,11 +65,12 @@ class FantasyChatScreen extends ConsumerWidget {
         title: Column(
           children: [
             const Text('Liga-Chat'),
-            Text(league.name,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(color: scheme.onSurfaceVariant)),
+            Text(
+              league.name,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ],
         ),
       ),

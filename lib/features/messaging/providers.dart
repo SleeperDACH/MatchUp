@@ -7,7 +7,8 @@ import 'data/messaging_repository.dart';
 import 'models/direct_message.dart';
 
 final messagingRepositoryProvider = Provider<MessagingRepository>(
-    (ref) => MessagingRepository(Supabase.instance.client));
+  (ref) => MessagingRepository(Supabase.instance.client),
+);
 
 /// Alle eigenen Direktnachrichten (Echtzeit, älteste zuerst).
 final directMessagesProvider = StreamProvider<List<DirectMessage>>((ref) {
@@ -37,9 +38,8 @@ final conversationsProvider = Provider<List<Conversation>>((ref) {
   }
   final list = [
     for (final e in latest.entries)
-      Conversation(partnerId: e.key, lastMessage: e.value)
-  ]..sort((a, b) =>
-      b.lastMessage.createdAt.compareTo(a.lastMessage.createdAt));
+      Conversation(partnerId: e.key, lastMessage: e.value),
+  ]..sort((a, b) => b.lastMessage.createdAt.compareTo(a.lastMessage.createdAt));
   return list;
 });
 
@@ -51,8 +51,9 @@ final conversationNamesProvider = FutureProvider<Map<String, String>>((ref) {
 });
 
 /// Profilbilder aller Konversationspartner (für die Liste & den Chatkopf).
-final conversationAvatarsProvider =
-    FutureProvider<Map<String, AvatarInfo>>((ref) {
+final conversationAvatarsProvider = FutureProvider<Map<String, AvatarInfo>>((
+  ref,
+) {
   final convos = ref.watch(conversationsProvider);
   final ids = {for (final c in convos) c.partnerId};
   return ref.watch(messagingRepositoryProvider).avatarsFor(ids);
@@ -61,7 +62,8 @@ final conversationAvatarsProvider =
 /// „Gelesen bis"-Marke je Gesprächspartner (lokal pro Gerät).
 final dmLastReadProvider =
     StateNotifierProvider.family<DmReadNotifier, DateTime?, String>(
-        (ref, partnerId) => DmReadNotifier(partnerId));
+      (ref, partnerId) => DmReadNotifier(partnerId),
+    );
 
 class DmReadNotifier extends StateNotifier<DateTime?> {
   DmReadNotifier(this.partnerId) : super(null) {
@@ -131,7 +133,8 @@ final hasUnreadDmsProvider = Provider<bool>((ref) {
   for (final m in msgs) {
     if (m.senderId == me) continue;
     final t = latestReceived[m.senderId];
-    if (t == null || m.createdAt.isAfter(t)) latestReceived[m.senderId] = m.createdAt;
+    if (t == null || m.createdAt.isAfter(t))
+      latestReceived[m.senderId] = m.createdAt;
   }
   for (final e in latestReceived.entries) {
     final lastRead = ref.watch(dmLastReadProvider(e.key));

@@ -21,16 +21,16 @@ final sportmonksBuendel = AbfrageBuendel();
 /// 30 Sekunden nachladen und dabei die Spielstände mitnehmen — eine längere
 /// Geltung hielte den Spieltag „live", nachdem er beendet ist.
 Duration _gueltig(String kind) => switch (kind) {
-      'fixture' => const Duration(seconds: 10),
-      // Der Live-Tab fragt alle 10 s; die Function merkt sich `live` 8 s.
-      'live' => const Duration(seconds: 5),
-      'seasonFixtures' => const Duration(seconds: 20),
-      'teamFixtures' => const Duration(seconds: 30),
-      'standings' => const Duration(seconds: 30),
-      'topscorers' => const Duration(minutes: 2),
-      'squad' => const Duration(minutes: 10),
-      _ => const Duration(seconds: 30),
-    };
+  'fixture' => const Duration(seconds: 10),
+  // Der Live-Tab fragt alle 10 s; die Function merkt sich `live` 8 s.
+  'live' => const Duration(seconds: 5),
+  'seasonFixtures' => const Duration(seconds: 20),
+  'teamFixtures' => const Duration(seconds: 30),
+  'standings' => const Duration(seconds: 30),
+  'topscorers' => const Duration(minutes: 2),
+  'squad' => const Duration(minutes: 10),
+  _ => const Duration(seconds: 30),
+};
 
 /// Daten-Adapter für die **Sportmonks Football API** — über die Edge Function
 /// `sportmonks` (Key bleibt serverseitig). Deckt die fünf deutschen Ligen des
@@ -48,26 +48,35 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
   @override
   String get id => 'sportmonks';
 
-  Future<Map<String, dynamic>> _call(String kind,
-      {String? leagueKey, String? fixtureId, String? teamId}) {
+  Future<Map<String, dynamic>> _call(
+    String kind, {
+    String? leagueKey,
+    String? fixtureId,
+    String? teamId,
+  }) {
     // Der Schlüssel ist die Frage selbst. Zwei Schirme, die im selben Moment
     // dasselbe wissen wollen, teilen sich damit **eine** Verbindung.
-    final schluessel = '$kind|${leagueKey ?? ''}|${fixtureId ?? ''}|'
+    final schluessel =
+        '$kind|${leagueKey ?? ''}|${fixtureId ?? ''}|'
         '${teamId ?? ''}';
     return sportmonksBuendel.hole(schluessel, _gueltig(kind), () async {
-      final res = await _client.functions.invoke('sportmonks', body: {
-        'kind': kind,
-        'leagueKey': ?leagueKey,
-        'fixtureId': ?fixtureId,
-        'teamId': ?teamId,
-      });
+      final res = await _client.functions.invoke(
+        'sportmonks',
+        body: {
+          'kind': kind,
+          'leagueKey': ?leagueKey,
+          'fixtureId': ?fixtureId,
+          'teamId': ?teamId,
+        },
+      );
       final data = res.data;
       if (data is Map && data['error'] != null) {
         throw SportmonksException(data['error'].toString());
       }
       if (data is! Map<String, dynamic>) {
         throw SportmonksException(
-            'Unerwartete Antwort der Sportmonks-Function.');
+          'Unerwartete Antwort der Sportmonks-Function.',
+        );
       }
       return data;
     });
@@ -75,7 +84,10 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
 
   @override
   Future<List<Fixture>> getSeasonFixtures(LeagueInfo league, int season) async {
-    final data = await _call('seasonFixtures', leagueKey: league.sportmonksKey!);
+    final data = await _call(
+      'seasonFixtures',
+      leagueKey: league.sportmonksKey!,
+    );
     final list = (data['fixtures'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
     return [for (final f in list) fixtureFromJson(f, league, season)]
@@ -94,8 +106,9 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
     final out = <String, Fixture>{};
     for (final j in list) {
       final key = j['league_key']?.toString();
-      final league =
-          Leagues.all.where((l) => l.sportmonksKey == key).firstOrNull;
+      final league = Leagues.all
+          .where((l) => l.sportmonksKey == key)
+          .firstOrNull;
       if (league == null) continue;
       final f = fixtureFromJson(j, league, league.seasonFor(now));
       out[f.id] = f;
@@ -105,9 +118,15 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
 
   @override
   Future<List<Fixture>> getRoundFixtures(
-      LeagueInfo league, int season, int round) async {
+    LeagueInfo league,
+    int season,
+    int round,
+  ) async {
     final all = await getSeasonFixtures(league, season);
-    return [for (final f in all) if (f.round == round) f];
+    return [
+      for (final f in all)
+        if (f.round == round) f,
+    ];
   }
 
   @override
@@ -118,7 +137,7 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
       byNumber[f.round] = f.roundName;
     }
     final rounds = [
-      for (final e in byNumber.entries) RoundInfo(number: e.key, name: e.value)
+      for (final e in byNumber.entries) RoundInfo(number: e.key, name: e.value),
     ]..sort((a, b) => a.number.compareTo(b.number));
     return rounds;
   }
@@ -140,15 +159,18 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
   @override
   Future<List<StandingRow>> getTable(LeagueInfo league, int season) async {
     final data = await _call('standings', leagueKey: league.sportmonksKey!);
-    final rows = (data['standings'] as List? ?? const [])
-        .cast<Map<String, dynamic>>()
-        .where((r) => r['team'] != null)
-        .map((r) => (
-              position: (r['position'] as num?)?.toInt() ?? 0,
-              row: standingFromJson(r),
-            ))
-        .toList()
-      ..sort((a, b) => a.position.compareTo(b.position));
+    final rows =
+        (data['standings'] as List? ?? const [])
+            .cast<Map<String, dynamic>>()
+            .where((r) => r['team'] != null)
+            .map(
+              (r) => (
+                position: (r['position'] as num?)?.toInt() ?? 0,
+                row: standingFromJson(r),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.position.compareTo(b.position));
     return [for (final r in rows) r.row];
   }
 
@@ -163,8 +185,8 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
   /// [teamId] ist die reine Sportmonks-Team-ID (ohne `sportmonks:`-Präfix).
   Future<List<TeamFixture>> getTeamFixtures(String teamId) async {
     final data = await _call('teamFixtures', teamId: teamId);
-    final list =
-        (data['fixtures'] as List? ?? const []).cast<Map<String, dynamic>>();
+    final list = (data['fixtures'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
     return [for (final f in list) _teamFixtureFromJson(f)]
       ..sort((a, b) => a.kickoff.compareTo(b.kickoff));
   }
@@ -172,8 +194,8 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
   /// Kader eines Vereins — [teamId] ist die reine Sportmonks-Team-ID.
   Future<List<SquadMember>> getSquad(String teamId) async {
     final data = await _call('squad', teamId: teamId);
-    final list =
-        (data['squad'] as List? ?? const []).cast<Map<String, dynamic>>();
+    final list = (data['squad'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
     return [for (final m in list) SquadMember.fromJson(m)];
   }
 
@@ -198,8 +220,8 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
   /// Torjägerliste (Tore) der Liga — aktuelle Saison, sonst letzte mit Daten.
   Future<TopScorersResult> getTopScorers(LeagueInfo league) async {
     final data = await _call('topscorers', leagueKey: league.sportmonksKey!);
-    final list =
-        (data['scorers'] as List? ?? const []).cast<Map<String, dynamic>>();
+    final list = (data['scorers'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
     return TopScorersResult(
       current: data['current'] == true,
       seasonName: data['season_name'] as String?,
@@ -231,25 +253,23 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
   }
 
   static TeamRef _team(Map<String, dynamic> t) => TeamRef(
-        id: 'sportmonks:${t['id']}',
-        name: (t['name'] as String?) ?? '',
-        shortName: (t['short'] as String?)?.isNotEmpty == true
-            ? t['short'] as String
-            : (t['name'] as String?) ?? '',
-        iconUrl: t['img'] as String?,
-      );
+    id: 'sportmonks:${t['id']}',
+    name: (t['name'] as String?) ?? '',
+    shortName: (t['short'] as String?)?.isNotEmpty == true
+        ? t['short'] as String
+        : (t['name'] as String?) ?? '',
+    iconUrl: t['img'] as String?,
+  );
 
   static Fixture fixtureFromJson(
-      Map<String, dynamic> j, LeagueInfo league, int season) {
+    Map<String, dynamic> j,
+    LeagueInfo league,
+    int season,
+  ) {
     final status = statusFrom(j['state'] as String? ?? 'NS');
     final home = j['home'] as Map<String, dynamic>?;
     final away = j['away'] as Map<String, dynamic>?;
-    final placeholder = {
-      'id': 0,
-      'name': 'TBD',
-      'short': 'TBD',
-      'img': null,
-    };
+    final placeholder = {'id': 0, 'name': 'TBD', 'short': 'TBD', 'img': null};
     return Fixture(
       id: 'sportmonks:${j['id']}',
       leagueId: league.id,
@@ -286,34 +306,38 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
     final status = statusFrom(j['state'] as String? ?? 'NS');
     final phase = j['state'] as String?;
     final venue = j['venue'] as Map<String, dynamic>?;
-    final goalsRaw =
-        (j['goals'] as List? ?? const []).cast<Map<String, dynamic>>();
+    final goalsRaw = (j['goals'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
     var prevH = 0, prevA = 0;
     final goals = <MatchGoal>[];
     for (final g in goalsRaw) {
-      final h = (g['score_home'] as num?)?.toInt() ??
+      final h =
+          (g['score_home'] as num?)?.toInt() ??
           (g['for_home'] == true ? prevH + 1 : prevH);
-      final a = (g['score_away'] as num?)?.toInt() ??
+      final a =
+          (g['score_away'] as num?)?.toInt() ??
           (g['for_home'] == true ? prevA : prevA + 1);
-      goals.add(MatchGoal(
-        minute: (g['minute'] as num?)?.toInt(),
-        scorer: (g['scorer'] as String?)?.trim().isNotEmpty == true
-            ? g['scorer'] as String
-            : 'Tor',
-        scoreHome: h,
-        scoreAway: a,
-        forHomeTeam: g['for_home'] == true,
-        penalty: g['penalty'] == true,
-        ownGoal: g['own_goal'] == true,
-      ));
+      goals.add(
+        MatchGoal(
+          minute: (g['minute'] as num?)?.toInt(),
+          scorer: (g['scorer'] as String?)?.trim().isNotEmpty == true
+              ? g['scorer'] as String
+              : 'Tor',
+          scoreHome: h,
+          scoreAway: a,
+          forHomeTeam: g['for_home'] == true,
+          penalty: g['penalty'] == true,
+          ownGoal: g['own_goal'] == true,
+        ),
+      );
       prevH = h;
       prevA = a;
     }
     final home = j['home'] as Map<String, dynamic>?;
     final away = j['away'] as Map<String, dynamic>?;
     final lineups = [
-      for (final l in (j['lineups'] as List? ?? const [])
-          .cast<Map<String, dynamic>>())
+      for (final l
+          in (j['lineups'] as List? ?? const []).cast<Map<String, dynamic>>())
         () {
           final field = (l['field'] as String?)?.split(':');
           return LineupPlayer(
@@ -330,20 +354,20 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
                 ? int.tryParse(field[1])
                 : null,
           );
-        }()
+        }(),
     ];
     final stats = [
-      for (final s in (j['stats'] as List? ?? const [])
-          .cast<Map<String, dynamic>>())
+      for (final s
+          in (j['stats'] as List? ?? const []).cast<Map<String, dynamic>>())
         MatchStat(
           label: (s['label'] as String?) ?? '',
           home: (s['home'] as num?) ?? 0,
           away: (s['away'] as num?) ?? 0,
-        )
+        ),
     ];
     final events = [
-      for (final e in (j['events'] as List? ?? const [])
-          .cast<Map<String, dynamic>>())
+      for (final e
+          in (j['events'] as List? ?? const []).cast<Map<String, dynamic>>())
         MatchEvent(
           minute: (e['minute'] as num?)?.toInt() ?? 0,
           extra: (e['extra'] as num?)?.toInt(),
@@ -354,7 +378,7 @@ class SupabaseSportmonksProvider implements SportsDataProvider {
           related: e['related'] as String?,
           relatedPlayerId: (e['related_player_id'] as num?)?.toInt(),
           result: e['result'] as String?,
-        )
+        ),
     ];
     return MatchDetail(
       id: 'sportmonks:${j['id']}',

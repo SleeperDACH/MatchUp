@@ -46,10 +46,12 @@ class _DraftBoardScreenState extends ConsumerState<DraftBoardScreen> {
         ref.watch(draftPicksProvider(id)).valueOrNull ?? const <DraftPick>[];
     // **Zwei Drafts nach einem Reset** (0143): Umschalter, Standard ist der
     // jüngere. Ohne Reset-Picks gibt es nur einen und keinen Umschalter.
-    final mitReset = league.resetAktiv || allePicks.any((p) => p.phase == 'reset');
+    final mitReset =
+        league.resetAktiv || allePicks.any((p) => p.phase == 'reset');
     final phase = _phase ?? widget.phase ?? (mitReset ? 'reset' : 'startup');
     final picks = picksDerPhase(allePicks, phase);
-    final alleManager = ref.watch(fantasyManagersProvider(id)).valueOrNull ??
+    final alleManager =
+        ref.watch(fantasyManagersProvider(id)).valueOrNull ??
         const <FantasyManager>[];
 
     // **Reset-Draft vor der Festschreibung:** Spalten nach der aktuellen
@@ -58,8 +60,8 @@ class _DraftBoardScreenState extends ConsumerState<DraftBoardScreen> {
     final rechte = phase == 'reset'
         ? ref.watch(draftRechteProvider(id)).valueOrNull
         : null;
-    final vorschau = phase == 'reset' &&
-        !alleManager.any((m) => m.resetPosition != null);
+    final vorschau =
+        phase == 'reset' && !alleManager.any((m) => m.resetPosition != null);
     final List<FantasyManager> managers;
     if (vorschau) {
       final folge = ref.watch(resetReihenfolgeProvider(id)) ?? const [];
@@ -82,8 +84,8 @@ class _DraftBoardScreenState extends ConsumerState<DraftBoardScreen> {
     final rounds = phase == 'reset'
         ? league.rounds
         : picks.isEmpty
-            ? 0
-            : picks.map((p) => p.round).reduce((a, b) => a > b ? a : b);
+        ? 0
+        : picks.map((p) => p.round).reduce((a, b) => a > b ? a : b);
     final leer = phase == 'reset' ? managers.isEmpty : picks.isEmpty;
 
     return Scaffold(
@@ -137,7 +139,8 @@ class _DraftBoardScreenState extends ConsumerState<DraftBoardScreen> {
                     myId: myId,
                     showPlaceholders: false,
                     rechte: rechte,
-                    clubIcons: ref.watch(clubIconsProvider).valueOrNull ??
+                    clubIcons:
+                        ref.watch(clubIconsProvider).valueOrNull ??
                         const <String, String?>{},
                   ),
                 ),

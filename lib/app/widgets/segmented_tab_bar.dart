@@ -1,7 +1,6 @@
 import '../farben.dart';
 import 'package:flutter/material.dart';
 
-
 /// Tab-Leiste als Segment-Steuerung: der aktive Reiter sitzt in einer weich
 /// gefüllten Pille, die übrigen sind nur gedämpfter Text.
 ///
@@ -66,12 +65,12 @@ class SegmentedTabBar extends StatelessWidget implements PreferredSizeWidget {
         dividerHeight: 0,
         labelColor: Theme.of(context).colorScheme.onSurface,
         unselectedLabelColor: scheme.onSurfaceVariant,
-        labelStyle:
-            const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-        unselectedLabelStyle:
-            const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-        labelPadding:
-            EdgeInsets.symmetric(horizontal: _hasIcons ? 6 : 14),
+        labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
+        labelPadding: EdgeInsets.symmetric(horizontal: _hasIcons ? 6 : 14),
         // Kein grauer Wisch beim Antippen — die Pille ist Rückmeldung genug.
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         splashFactory: NoSplash.splashFactory,

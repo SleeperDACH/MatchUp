@@ -86,13 +86,13 @@ class SupabaseTipStore implements TipStore {
   }
 
   Future<void> _upsert(Tip tip) => _client.from('tips').upsert({
-        'round_id': roundId,
-        'user_id': _userId,
-        'fixture_id': tip.fixtureId,
-        'home_goals': tip.homeGoals,
-        'away_goals': tip.awayGoals,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      });
+    'round_id': roundId,
+    'user_id': _userId,
+    'fixture_id': tip.fixtureId,
+    'home_goals': tip.homeGoals,
+    'away_goals': tip.awayGoals,
+    'updated_at': DateTime.now().toUtc().toIso8601String(),
+  });
 
   /// Steht das Spiel schon in der gespiegelten `fixtures`-Tabelle? Wenn nicht,
   /// ist ein Fehlschlag vermutlich nur eine Sync-Lücke, kein echtes Aus.
@@ -111,17 +111,19 @@ class SupabaseTipStore implements TipStore {
   Future<void> _triggerSync() async {
     try {
       await _client.functions.invoke('sync-fixtures');
-    } catch (_) {/* Retry meldet das Ergebnis */}
+    } catch (_) {
+      /* Retry meldet das Ergebnis */
+    }
   }
 
   // 42501 = RLS-Verstoß: Tippfrist abgelaufen oder kein Mitglied.
   // 23503 = Fixture (noch) nicht in der Datenbank gespiegelt.
   TipRejected _rejected(PostgrestException e) => TipRejected(switch (e.code) {
-        '42501' => 'Tippfrist abgelaufen — das Spiel hat schon begonnen.',
-        '23503' =>
-          'Dieses Spiel ist noch nicht synchronisiert. Versuch es gleich nochmal.',
-        _ => 'Tipp konnte nicht gespeichert werden: ${e.message}',
-      });
+    '42501' => 'Tippfrist abgelaufen — das Spiel hat schon begonnen.',
+    '23503' =>
+      'Dieses Spiel ist noch nicht synchronisiert. Versuch es gleich nochmal.',
+    _ => 'Tipp konnte nicht gespeichert werden: ${e.message}',
+  });
 
   @override
   Future<void> remove(String fixtureId) async {

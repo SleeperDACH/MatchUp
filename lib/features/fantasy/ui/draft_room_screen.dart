@@ -1246,11 +1246,7 @@ class _QueueTab extends StatelessWidget {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text(
-            'Noch keine Spieler in der Queue.\nFüge sie im Tab „Verfügbar" '
-            'mit dem Lesezeichen hinzu — auch schon vor dem Draft.',
-            textAlign: TextAlign.center,
-          ),
+          child: Text('Queue leer', textAlign: TextAlign.center),
         ),
       );
     }
@@ -1413,14 +1409,6 @@ class _MyTeamTab extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Feste Startelf 4-3-3 · überzählige Spieler kommen auf die Bank',
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           _bench(context),
         ],
@@ -2091,7 +2079,7 @@ class DraftBoard extends StatelessWidget {
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.3,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -2173,7 +2161,7 @@ class DraftBoard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontStyle: FontStyle.italic,
-                      color: scheme.onSurfaceVariant.withValues(alpha: 0.9),
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
               ],

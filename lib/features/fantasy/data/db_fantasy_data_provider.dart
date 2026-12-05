@@ -25,6 +25,5 @@ class DbFantasyDataProvider implements FantasyDataProvider {
     required String playerId,
     required int season,
     required int round,
-  }) async =>
-      null;
+  }) async => null;
 }

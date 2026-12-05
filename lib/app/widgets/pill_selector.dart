@@ -1,7 +1,6 @@
 import '../farben.dart';
 import 'package:flutter/material.dart';
 
-
 /// Auswahl-Pille in der Sprache der [SegmentedTabBar]: aktiv eine weich
 /// gefüllte grüne Pille mit grüner Schrift, inaktiv nur gedämpfter Text.
 ///
@@ -64,9 +63,7 @@ class PillChip extends StatelessWidget {
     // waren für einen Filter zu viel. Der Kontrast kommt jetzt aus Helligkeit,
     // wie beim gefüllten Knopf und in der Navigationsleiste.
     return Material(
-      color: selected
-          ? context.farben.auswahlFlaeche
-          : Colors.transparent,
+      color: selected ? context.farben.auswahlFlaeche : Colors.transparent,
       // Entweder `shape` **oder** `borderRadius` — `Material` verbietet
       // beides zusammen per Assertion.
       borderRadius: outlined ? null : BorderRadius.circular(11),

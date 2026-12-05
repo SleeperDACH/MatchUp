@@ -79,8 +79,9 @@ class SocialAuthService {
     final idToken = konto.authentication.idToken;
     if (idToken == null) {
       throw const AuthFailure(
-          'Google hat kein Anmelde-Token geliefert. Bitte versuche es erneut '
-          'oder melde dich mit E-Mail und Passwort an.');
+        'Google hat kein Anmelde-Token geliefert. Bitte versuche es erneut '
+        'oder melde dich mit E-Mail und Passwort an.',
+      );
     }
 
     await _anSupabase(
@@ -123,14 +124,15 @@ class SocialAuthService {
     final idToken = zugang.identityToken;
     if (idToken == null) {
       throw const AuthFailure(
-          'Apple hat kein Anmelde-Token geliefert. Bitte versuche es erneut '
-          'oder melde dich mit E-Mail und Passwort an.');
+        'Apple hat kein Anmelde-Token geliefert. Bitte versuche es erneut '
+        'oder melde dich mit E-Mail und Passwort an.',
+      );
     }
 
-    final name = [zugang.givenName, zugang.familyName]
-        .whereType<String>()
-        .where((t) => t.trim().isNotEmpty)
-        .join(' ');
+    final name = [
+      zugang.givenName,
+      zugang.familyName,
+    ].whereType<String>().where((t) => t.trim().isNotEmpty).join(' ');
 
     await _anSupabase(
       provider: OAuthProvider.apple,
@@ -165,9 +167,9 @@ class SocialAuthService {
         _ => 'Anmeldung fehlgeschlagen: ${e.message}',
       });
     }
-    await AuthRepository(_client).ensureProfileFromIdentity(
-      bevorzugterName: anzeigename,
-    );
+    await AuthRepository(
+      _client,
+    ).ensureProfileFromIdentity(bevorzugterName: anzeigename);
   }
 
   /// Öffnet den Anbieter im Browser. Rückgabe: wurde das Fenster geöffnet?
@@ -194,8 +196,7 @@ class SocialAuthService {
     if (!GoogleSignIn.instance.supportsAuthenticate()) return false;
     return switch (defaultTargetPlatform) {
       TargetPlatform.iOS ||
-      TargetPlatform.macOS =>
-        AppConfig.googleIosClientId.isNotEmpty,
+      TargetPlatform.macOS => AppConfig.googleIosClientId.isNotEmpty,
       TargetPlatform.android => AppConfig.googleWebClientId.isNotEmpty,
       _ => false,
     };
@@ -212,15 +213,13 @@ class SocialAuthService {
     return SignInWithApple.isAvailable();
   }
 
-  String _googleMeldung(GoogleSignInException e) =>
-      switch (e.code) {
-        GoogleSignInExceptionCode.canceled ||
-        GoogleSignInExceptionCode.interrupted =>
-          'Die Anmeldung wurde abgebrochen.',
-        GoogleSignInExceptionCode.clientConfigurationError =>
-          'Die Google-Anmeldung ist für diese App nicht richtig eingerichtet.',
-        GoogleSignInExceptionCode.providerConfigurationError =>
-          'Google-Anmeldung steht auf diesem Gerät nicht zur Verfügung.',
-        _ => 'Anmeldung mit Google fehlgeschlagen: ${e.description ?? e.code}',
-      };
+  String _googleMeldung(GoogleSignInException e) => switch (e.code) {
+    GoogleSignInExceptionCode.canceled ||
+    GoogleSignInExceptionCode.interrupted => 'Die Anmeldung wurde abgebrochen.',
+    GoogleSignInExceptionCode.clientConfigurationError =>
+      'Die Google-Anmeldung ist für diese App nicht richtig eingerichtet.',
+    GoogleSignInExceptionCode.providerConfigurationError =>
+      'Google-Anmeldung steht auf diesem Gerät nicht zur Verfügung.',
+    _ => 'Anmeldung mit Google fehlgeschlagen: ${e.description ?? e.code}',
+  };
 }

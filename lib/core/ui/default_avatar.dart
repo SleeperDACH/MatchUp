@@ -79,7 +79,9 @@ class _FacePainter extends CustomPainter {
       canvas.drawOval(rect, bgPaint);
     } else {
       canvas.drawRRect(
-          RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius!)), bgPaint);
+        RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius!)),
+        bgPaint,
+      );
     }
 
     // Gesichtszüge hell auf dunklem Grund, dunkel auf hellem Grund.

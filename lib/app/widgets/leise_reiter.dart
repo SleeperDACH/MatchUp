@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
 import '../typografie.dart';
 
 /// Reiterleiste als **leise Textumschaltung**.
@@ -158,7 +159,9 @@ class _Reiter extends StatelessWidget {
   Widget build(BuildContext context) {
     final farbe = aktiv
         ? scheme.onSurface
-        : scheme.onSurfaceVariant.withValues(alpha: 0.65);
+        : MatchUpColors.gedaempft(
+            Theme.of(context).brightness == Brightness.dark,
+          );
     return Semantics(
       button: true,
       selected: aktiv,
@@ -194,30 +197,36 @@ class _Reiter extends StatelessWidget {
                           // fielen stumm auf Roboto zurück statt der
                           // App-Schrift zu benutzen. Dieselbe Falle wie bei
                           // `ListTileThemeData` in den Fantasy-Einstellungen.
-                          style: (Theme.of(context).textTheme.titleSmall ??
-                                  const TextStyle())
-                              .copyWith(
-                            // Versalien laufen breiter; eine Stufe kleiner
-                            // und gesperrt, wie bei den Kapitelmarken.
-                            fontSize:
-                                versalien ? Schrift.text : Schrift.text,
-                            letterSpacing: versalien ? 0.8 : null,
-                            // Das Gewicht trägt die Auskunft mit; die Marke
-                            // allein wäre bei vier Reitern zu wenig.
-                            // **Versalien kursiv wie die Überschriften**
-                            // (31.10.2026, auf Ansage). Kursiv liegt nur als
-                            // ExtraBold-Schnitt bei; ruhende Reiter trennt
-                            // dann allein die gedämpfte Farbe.
-                            fontWeight: versalien
-                                ? Schrift.ueberschriftGewicht
-                                : (aktiv ? FontWeight.w800 : FontWeight.w600),
-                            fontStyle:
-                                versalien ? Schrift.ueberschriftStil : null,
-                            color: farbe,
-                          ),
+                          style:
+                              (Theme.of(context).textTheme.titleSmall ??
+                                      const TextStyle())
+                                  .copyWith(
+                                    // Versalien laufen breiter; eine Stufe kleiner
+                                    // und gesperrt, wie bei den Kapitelmarken.
+                                    fontSize: versalien
+                                        ? Schrift.text
+                                        : Schrift.text,
+                                    letterSpacing: versalien ? 0.8 : null,
+                                    // Das Gewicht trägt die Auskunft mit; die Marke
+                                    // allein wäre bei vier Reitern zu wenig.
+                                    // **Versalien kursiv wie die Überschriften**
+                                    // (31.10.2026, auf Ansage). Kursiv liegt nur als
+                                    // ExtraBold-Schnitt bei; ruhende Reiter trennt
+                                    // dann allein die gedämpfte Farbe.
+                                    fontWeight: versalien
+                                        ? Schrift.ueberschriftGewicht
+                                        : (aktiv
+                                              ? FontWeight.w800
+                                              : FontWeight.w600),
+                                    fontStyle: versalien
+                                        ? Schrift.ueberschriftStil
+                                        : null,
+                                    color: farbe,
+                                  ),
                           child: Text(
-                              versalien ? text.toUpperCase() : text,
-                              maxLines: 1),
+                            versalien ? text.toUpperCase() : text,
+                            maxLines: 1,
+                          ),
                         ),
                       ),
               ),

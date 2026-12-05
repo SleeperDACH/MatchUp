@@ -1,7 +1,6 @@
 import '../../app/farben.dart';
 import 'package:flutter/material.dart';
 
-
 /// Eine auswählbare Option mit Symbol, Titel und einer Zeile Begründung.
 ///
 /// Für Entscheidungen, bei denen die Wahl erklärt gehört — Liga-Modus,
@@ -50,21 +49,31 @@ class OptionTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon,
-                  size: 20, color: selected ? ton : scheme.onSurfaceVariant),
+              Icon(
+                icon,
+                size: 20,
+                color: selected ? ton : scheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(titel,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14)),
-                    Text(untertitel,
-                        style: TextStyle(
-                            color: scheme.onSurfaceVariant,
-                            fontSize: 11,
-                            height: 1.25)),
+                    Text(
+                      titel,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      untertitel,
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 11,
+                        height: 1.25,
+                      ),
+                    ),
                   ],
                 ),
               ),

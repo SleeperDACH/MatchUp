@@ -53,34 +53,32 @@ class NaechstesSpiel {
 /// **Kein Spiel gefunden ist kein Fehler.** Ein Kader kann Spieler enthalten,
 /// deren Verein an diesem Spieltag frei hat oder gar nicht in der Liga
 /// spielt; für sie gibt es weder Punkte noch einen Anstoß.
-NaechstesSpiel? naechstesSpiel(
-  List<Fixture> spiele,
-  int runde,
-  String verein,
-) {
+NaechstesSpiel? naechstesSpiel(List<Fixture> spiele, int runde, String verein) {
   for (final f in spiele) {
     if (f.round != runde) continue;
     if (vereinKanonisch(f.home.name) == vereinKanonisch(verein)) {
       return NaechstesSpiel(
-          gegner: f.away.name,
-          gegnerTeam: f.away,
-          anpfiff: f.kickoff.toLocal(),
-          heim: true,
-          status: f.status,
-          eigeneTore: f.homeScore,
-          gegnerTore: f.awayScore,
-          minute: f.minute);
+        gegner: f.away.name,
+        gegnerTeam: f.away,
+        anpfiff: f.kickoff.toLocal(),
+        heim: true,
+        status: f.status,
+        eigeneTore: f.homeScore,
+        gegnerTore: f.awayScore,
+        minute: f.minute,
+      );
     }
     if (vereinKanonisch(f.away.name) == vereinKanonisch(verein)) {
       return NaechstesSpiel(
-          gegner: f.home.name,
-          gegnerTeam: f.home,
-          anpfiff: f.kickoff.toLocal(),
-          heim: false,
-          status: f.status,
-          eigeneTore: f.awayScore,
-          gegnerTore: f.homeScore,
-          minute: f.minute);
+        gegner: f.home.name,
+        gegnerTeam: f.home,
+        anpfiff: f.kickoff.toLocal(),
+        heim: false,
+        status: f.status,
+        eigeneTore: f.awayScore,
+        gegnerTore: f.homeScore,
+        minute: f.minute,
+      );
     }
   }
   return null;

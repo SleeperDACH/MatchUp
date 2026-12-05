@@ -521,13 +521,16 @@ bool elfDurch({
   for (final p in seite.starters) {
     final verein = vereinKanonisch(p.club);
     final spiel = spiele
-        .where((f) =>
-            f.round == round &&
-            (vereinKanonisch(f.home.name) == verein ||
-                vereinKanonisch(f.away.name) == verein))
+        .where(
+          (f) =>
+              f.round == round &&
+              (vereinKanonisch(f.home.name) == verein ||
+                  vereinKanonisch(f.away.name) == verein),
+        )
         .firstOrNull;
     if (spiel == null) continue;
-    final durch = spiel.status == FixtureStatus.finished ||
+    final durch =
+        spiel.status == FixtureStatus.finished ||
         jetzt.isAfter(spiel.kickoff.add(spielDauerSicher));
     if (!durch) return false;
   }
@@ -573,7 +576,8 @@ DuellPrognose duellPrognose({
     round: round,
     jetzt: jetzt,
   );
-  final gastFertig = gast != null &&
+  final gastFertig =
+      gast != null &&
       elfDurch(seite: gast, spiele: spiele, round: round, jetzt: jetzt);
   final nichts = (
     heimErwartet: null,

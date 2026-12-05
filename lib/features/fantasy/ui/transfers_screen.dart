@@ -38,13 +38,18 @@ class TransfersScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Text('Transfers'),
-              Text(league.name,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              Text(
+                league.name,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
           bottom: const LeiseReiter(
-              titel: ['Meine Transfers', 'Liga'], horizontal: 12),
+            titel: ['Meine Transfers', 'Liga'],
+            horizontal: 12,
+          ),
         ),
         body: TabBarView(
           children: [
@@ -78,20 +83,20 @@ class _MeineSeite extends ConsumerWidget {
 
     final eingehend = [
       for (final t in trades)
-        if (t.toManager == myId && t.status.isPending) t
+        if (t.toManager == myId && t.status.isPending) t,
     ];
     final gestellt = [
       for (final t in trades)
-        if (t.fromManager == myId && t.status.isPending) t
+        if (t.fromManager == myId && t.status.isPending) t,
     ];
     final vorgemerkt = ref.watch(vorgemerkteTradesProvider(league.id));
     final offeneAntraege = [
       for (final c in claims)
-        if (c.status.isPending) c
+        if (c.status.isPending) c,
     ]..sort((a, b) => a.rank.compareTo(b.rank));
     final meineBewegungen = [
       for (final m in moves)
-        if (m.managerId == myId) m
+        if (m.managerId == myId) m,
     ];
 
     if (eingehend.isEmpty &&
@@ -100,7 +105,8 @@ class _MeineSeite extends ConsumerWidget {
         offeneAntraege.isEmpty &&
         meineBewegungen.isEmpty) {
       return const _Leer(
-          'Noch keine Transfers.\nAngebote, Anträge und Wechsel stehen hier.');
+        'Noch keine Transfers.\nAngebote, Anträge und Wechsel stehen hier.',
+      );
     }
 
     return ListView(
@@ -109,7 +115,11 @@ class _MeineSeite extends ConsumerWidget {
         if (eingehend.isNotEmpty) ...[
           // Nur hier ist wirklich etwas von mir gewollt — deshalb trägt allein
           // diese Marke eine Zahl.
-          _Marke('Wartet auf dich', zahl: eingehend.length, farbe: context.farben.rot),
+          _Marke(
+            'Wartet auf dich',
+            zahl: eingehend.length,
+            farbe: context.farben.rot,
+          ),
           for (final t in eingehend) TradeCard(tradeId: t.id, inList: true),
         ],
         if (offeneAntraege.isNotEmpty) ...[
@@ -153,7 +163,9 @@ class _AntragKarte extends ConsumerWidget {
     final fenster = ref.watch(waiverWindowProvider).valueOrNull;
 
     final rein = nachId[claim.addPlayerId];
-    final raus = claim.dropPlayerId == null ? null : nachId[claim.dropPlayerId!];
+    final raus = claim.dropPlayerId == null
+        ? null
+        : nachId[claim.dropPlayerId!];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
@@ -169,13 +181,19 @@ class _AntragKarte extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.schedule_outlined, size: 16, color: context.farben.gold),
+                Icon(
+                  Icons.schedule_outlined,
+                  size: 16,
+                  color: context.farben.gold,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Antrag ${claim.rank}',
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 14),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 if (fenster?.deadline != null)
@@ -185,7 +203,9 @@ class _AntragKarte extends ConsumerWidget {
                     // dieser Antrag entschieden wird.
                     'Vergabe ${DateFormat('E, d. MMM, HH:mm', 'de_DE').format(fenster!.deadline!)}',
                     style: TextStyle(
-                        fontSize: 11, color: scheme.onSurfaceVariant),
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
               ],
             ),
@@ -202,28 +222,35 @@ class _AntragKarte extends ConsumerWidget {
                     hoehe: 46,
                     breite: 152,
                     mitHaken: false,
-                    onTap: () => showPlayerProfile(context,
-                        league: league,
-                        player: rein,
-                        clubIcon: icons[rein.club],
-                        isMine: false),
+                    onTap: () => showPlayerProfile(
+                      context,
+                      league: league,
+                      player: rein,
+                      clubIcon: icons[rein.club],
+                      isMine: false,
+                    ),
                   )
                 else
                   _Unbekannt(claim.addPlayerId),
                 if (raus != null) ...[
-                  Icon(Icons.swap_horiz,
-                      size: 18, color: scheme.onSurfaceVariant),
+                  Icon(
+                    Icons.swap_horiz,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   SpielerKachel(
                     spieler: raus,
                     iconUrl: icons[raus.club],
                     hoehe: 46,
                     breite: 152,
                     mitHaken: false,
-                    onTap: () => showPlayerProfile(context,
-                        league: league,
-                        player: raus,
-                        clubIcon: icons[raus.club],
-                        isMine: true),
+                    onTap: () => showPlayerProfile(
+                      context,
+                      league: league,
+                      player: raus,
+                      clubIcon: icons[raus.club],
+                      isMine: true,
+                    ),
                   ),
                 ],
               ],
@@ -237,7 +264,9 @@ class _AntragKarte extends ConsumerWidget {
                         ? 'Ohne Abgang — bei vollem Kader wird er ungültig.'
                         : 'Wird beim nächsten Waiver-Fenster entschieden.',
                     style: TextStyle(
-                        fontSize: 11, color: scheme.onSurfaceVariant),
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 TextButton(
@@ -259,8 +288,9 @@ class _AntragKarte extends ConsumerWidget {
           .read(fantasyLeagueRepositoryProvider)
           .cancelWaiverClaim(claim.id);
       ref.invalidate(myWaiverClaimsProvider(league.id));
-      messenger
-          .showSnackBar(const SnackBar(content: Text('Antrag zurückgezogen.')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Antrag zurückgezogen.')),
+      );
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Fehlgeschlagen: $e')));
     }
@@ -288,11 +318,12 @@ class _LigaSeite extends ConsumerWidget {
         // darunter begraben; wer den Draft sehen will, hat dafür das Board.
         final vorgaenge = [
           for (final v in ereignisseAus(moves))
-            if (v.weg != 'draft') v
+            if (v.weg != 'draft') v,
         ];
         if (vorgaenge.isEmpty) {
           return const _Leer(
-              'Noch keine Wechsel.\nHier stehen alle Zu- und Abgänge der Liga.');
+            'Noch keine Wechsel.\nHier stehen alle Zu- und Abgänge der Liga.',
+          );
         }
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(0, 8, 0, 20),
@@ -306,8 +337,7 @@ class _LigaSeite extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (neuerTag) _Marke(_tag(v.passiertAm)),
-                _VorgangsKarte(
-                    league: league, ereignis: v, mitManager: true),
+                _VorgangsKarte(league: league, ereignis: v, mitManager: true),
               ],
             );
           },
@@ -371,11 +401,13 @@ class _VorgangsKarte extends ConsumerWidget {
         hoehe: 42,
         breite: 124,
         mitHaken: false,
-        onTap: () => showPlayerProfile(context,
-            league: league,
-            player: p,
-            clubIcon: icons[p.club],
-            isMine: false),
+        onTap: () => showPlayerProfile(
+          context,
+          league: league,
+          player: p,
+          clubIcon: icons[p.club],
+          isMine: false,
+        ),
       );
     }
 
@@ -411,29 +443,35 @@ class _VorgangsKarte extends ConsumerWidget {
             Row(
               children: [
                 Icon(
-                    ereignis.istTrade
-                        ? Icons.swap_horiz
-                        : (erste.nurAbgang
-                            ? Icons.north_east
-                            : Icons.south_west),
-                    size: 15,
-                    color: ereignis.istTrade
-                        ? scheme.onSurfaceVariant
-                        : (erste.nurAbgang ? context.farben.rot : context.farben.gruen)),
+                  ereignis.istTrade
+                      ? Icons.swap_horiz
+                      : (erste.nurAbgang ? Icons.north_east : Icons.south_west),
+                  size: 15,
+                  color: ereignis.istTrade
+                      ? scheme.onSurfaceVariant
+                      : (erste.nurAbgang
+                            ? context.farben.rot
+                            : context.farben.gruen),
+                ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(kopf,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    kopf,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 Text(
                   DateFormat('HH:mm', 'de_DE').format(ereignis.passiertAm),
                   style: TextStyle(
-                      fontSize: 11,
-                      color: scheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()]),
+                    fontSize: 11,
+                    color: scheme.onSurfaceVariant,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ],
             ),
@@ -450,14 +488,21 @@ class _VorgangsKarte extends ConsumerWidget {
                     children: [
                       SizedBox(
                         width: 92,
-                        child: Text(namen[v.managerId] ?? '?',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: scheme.onSurfaceVariant)),
+                        child: Text(
+                          namen[v.managerId] ?? '?',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                      Icon(Icons.south_west, size: 13, color: context.farben.gruen),
+                      Icon(
+                        Icons.south_west,
+                        size: 13,
+                        color: context.farben.gruen,
+                      ),
                       const SizedBox(width: 6),
                       Wrap(
                         spacing: 6,
@@ -475,8 +520,11 @@ class _VorgangsKarte extends ConsumerWidget {
                 children: [
                   for (final m in erste.rein) kachel(m),
                   if (erste.rein.isNotEmpty && erste.raus.isNotEmpty)
-                    Icon(Icons.swap_horiz,
-                        size: 18, color: scheme.onSurfaceVariant),
+                    Icon(
+                      Icons.swap_horiz,
+                      size: 18,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   for (final m in erste.raus) kachel(m),
                 ],
               ),
@@ -488,7 +536,6 @@ class _VorgangsKarte extends ConsumerWidget {
 }
 
 // ---------------------------------------------------------------------------
-
 
 /// Kapitelmarke wie überall sonst: farbiger Strich, Wort, Haarlinie bis an den
 /// Rand. Eine Zahl trägt sie nur, wo etwas wartet.
@@ -509,23 +556,31 @@ class _Marke extends StatelessWidget {
         children: [
           Container(width: 3, height: 13, color: f),
           const SizedBox(width: 8),
-          Text(text.toUpperCase(),
-              style: TextStyle(
-                  fontSize: 11,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.w700,
-                  color: farbe ?? scheme.onSurfaceVariant)),
+          Text(
+            text.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11,
+              letterSpacing: 0.8,
+              fontWeight: FontWeight.w700,
+              color: farbe ?? scheme.onSurfaceVariant,
+            ),
+          ),
           if (zahl != null) ...[
             const SizedBox(width: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(
-                  color: f, borderRadius: BorderRadius.circular(8)),
-              child: Text('$zahl',
-                  style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white)),
+                color: f,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '$zahl',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ],
           const SizedBox(width: 10),
@@ -543,10 +598,13 @@ class _Unbekannt extends StatelessWidget {
   final String id;
 
   @override
-  Widget build(BuildContext context) => Text(id,
-      style: TextStyle(
-          fontStyle: FontStyle.italic,
-          color: Theme.of(context).colorScheme.onSurfaceVariant));
+  Widget build(BuildContext context) => Text(
+    id,
+    style: TextStyle(
+      fontStyle: FontStyle.italic,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
+  );
 }
 
 class _Leer extends StatelessWidget {
@@ -555,13 +613,16 @@ class _Leer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Text(text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  height: 1.4,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    child: Padding(
+      padding: const EdgeInsets.all(28),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          height: 1.4,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-      );
+      ),
+    ),
+  );
 }

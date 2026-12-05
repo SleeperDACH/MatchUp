@@ -25,7 +25,7 @@ class BonusTipsTableScreen extends ConsumerWidget {
     final answersAsync = ref.watch(bonusAnswersProvider(round.id));
     final fixtures =
         ref.watch(leagueSeasonFixturesProvider(round.leagueId)).valueOrNull ??
-            const <Fixture>[];
+        const <Fixture>[];
     final myId = ref.watch(currentUserProvider)?.id;
 
     final teamsById = <String, TeamRef>{};
@@ -44,87 +44,102 @@ class BonusTipsTableScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Bonustipp-Tabelle')),
       // Nur wenn nichts dasteht, siehe die übrigen Tabellen.
-      body: (membersAsync.valueOrNull == null || answersAsync.valueOrNull == null)
+      body:
+          (membersAsync.valueOrNull == null || answersAsync.valueOrNull == null)
           ? const Skelett()
-          : Builder(builder: (context) {
-              final members = membersAsync.valueOrNull ?? const [];
-              final answers = answersAsync.valueOrNull ?? const [];
-              // userId → question → Teams.
-              final byUserQ = <String, Map<String, List<TeamRef>>>{};
-              for (final a in answers) {
-                final team = teamsById[a.teamId] ??
-                    TeamRef(id: a.teamId, name: a.teamName, shortName: a.teamName);
-                byUserQ
-                    .putIfAbsent(a.userId, () => {})
-                    .putIfAbsent(a.question, () => [])
-                    .add(team);
-              }
+          : Builder(
+              builder: (context) {
+                final members = membersAsync.valueOrNull ?? const [];
+                final answers = answersAsync.valueOrNull ?? const [];
+                // userId → question → Teams.
+                final byUserQ = <String, Map<String, List<TeamRef>>>{};
+                for (final a in answers) {
+                  final team =
+                      teamsById[a.teamId] ??
+                      TeamRef(
+                        id: a.teamId,
+                        name: a.teamName,
+                        shortName: a.teamName,
+                      );
+                  byUserQ
+                      .putIfAbsent(a.userId, () => {})
+                      .putIfAbsent(a.question, () => [])
+                      .add(team);
+                }
 
-              return Column(
-                children: [
-                  if (!revealed)
-                    Container(
-                      width: double.infinity,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.10),
-                      padding: const EdgeInsets.all(10),
-                      child: Text(
-                        'Die Tipps der anderen werden erst zum ersten Spieltag '
-                        'sichtbar. Punkte: ${round.scoring.bonusPoints} je '
-                        'richtiger Frage.',
-                        style: Theme.of(context).textTheme.bodySmall,
+                return Column(
+                  children: [
+                    if (!revealed)
+                      Container(
+                        width: double.infinity,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.10),
+                        padding: const EdgeInsets.all(10),
+                        child: Text(
+                          'Die Tipps der anderen werden erst zum ersten Spieltag '
+                          'sichtbar. Punkte: ${round.scoring.bonusPoints} je '
+                          'richtiger Frage.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ),
-                    ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
+                    Expanded(
                       child: SingleChildScrollView(
-                        child: DataTable(
-                          columnSpacing: 18,
-                          columns: [
-                            const DataColumn(label: Text('Mitglied')),
-                            for (final q in questions)
-                              DataColumn(label: Text(bonusTipLabel(q))),
-                          ],
-                          rows: [
-                            for (final m in members)
-                              DataRow(cells: [
-                                DataCell(Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    AppAvatar(
-                                      imageUrl: m.avatarUrl,
-                                      emoji: m.avatarEmoji,
-                                      colorHex: m.avatarColor,
-                                      fallbackText: m.display,
-                                      size: 24,
+                        scrollDirection: Axis.horizontal,
+                        child: SingleChildScrollView(
+                          child: DataTable(
+                            columnSpacing: 18,
+                            columns: [
+                              const DataColumn(label: Text('Mitglied')),
+                              for (final q in questions)
+                                DataColumn(label: Text(bonusTipLabel(q))),
+                            ],
+                            rows: [
+                              for (final m in members)
+                                DataRow(
+                                  cells: [
+                                    DataCell(
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          AppAvatar(
+                                            imageUrl: m.avatarUrl,
+                                            emoji: m.avatarEmoji,
+                                            colorHex: m.avatarColor,
+                                            fallbackText: m.display,
+                                            size: 24,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            m.display,
+                                            style: m.userId == myId
+                                                ? const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                  )
+                                                : null,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      m.display,
-                                      style: m.userId == myId
-                                          ? const TextStyle(
-                                              fontWeight: FontWeight.bold)
-                                          : null,
-                                    ),
+                                    for (final q in questions)
+                                      DataCell(
+                                        _cell(
+                                          teams:
+                                              byUserQ[m.userId]?[q] ?? const [],
+                                          hidden: !revealed && m.userId != myId,
+                                        ),
+                                      ),
                                   ],
-                                )),
-                                for (final q in questions)
-                                  DataCell(_cell(
-                                    teams: byUserQ[m.userId]?[q] ?? const [],
-                                    hidden: !revealed && m.userId != myId,
-                                  )),
-                              ]),
-                          ],
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            }),
+                  ],
+                );
+              },
+            ),
     );
   }
 

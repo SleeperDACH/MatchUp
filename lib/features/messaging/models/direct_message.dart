@@ -32,15 +32,15 @@ class DirectMessage {
   String partnerOf(String me) => senderId == me ? recipientId : senderId;
 
   factory DirectMessage.fromJson(Map<String, dynamic> json) => DirectMessage(
-        id: json['id'] as String,
-        senderId: json['sender_id'] as String,
-        recipientId: json['recipient_id'] as String,
-        body: json['body'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        tradeId: json['trade_id'] as String?,
-        inviteLeagueId: json['invite_league_id'] as String?,
-        inviteCode: json['invite_code'] as String?,
-      );
+    id: json['id'] as String,
+    senderId: json['sender_id'] as String,
+    recipientId: json['recipient_id'] as String,
+    body: json['body'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    tradeId: json['trade_id'] as String?,
+    inviteLeagueId: json['invite_league_id'] as String?,
+    inviteCode: json['invite_code'] as String?,
+  );
 }
 
 /// Kurzreferenz auf einen Nutzer (Profil) — für Suche und Namensauflösung.
@@ -50,8 +50,6 @@ class UserRef {
   final String id;
   final String username;
 
-  factory UserRef.fromJson(Map<String, dynamic> json) => UserRef(
-        id: json['id'] as String,
-        username: json['username'] as String,
-      );
+  factory UserRef.fromJson(Map<String, dynamic> json) =>
+      UserRef(id: json['id'] as String, username: json['username'] as String);
 }

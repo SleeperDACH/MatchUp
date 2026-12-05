@@ -53,33 +53,45 @@ class JoinRequestsList extends ConsumerWidget {
 
         final children = <Widget>[];
         if (title != null) {
-          children.add(Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(title!,
-                style: Theme.of(context).textTheme.titleMedium),
-          ));
+          children.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                title!,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+          );
         }
         if (reqs.isEmpty) {
-          children.add(Text(emptyNote!,
+          children.add(
+            Text(
+              emptyNote!,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant)));
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          );
         } else {
-          final idsCsv =
-              (reqs.map((r) => r.userId).toList()..sort()).join(',');
+          final idsCsv = (reqs.map((r) => r.userId).toList()..sort()).join(',');
           final profiles = ref.watch(joinRequestProfilesProvider(idsCsv));
           for (final r in reqs) {
-            children.add(_JoinRequestRow(
-              kind: kind,
-              id: id,
-              leagueName: leagueName,
-              request: r,
-              name: profiles.valueOrNull?.names[r.userId] ?? '…',
-              avatar: profiles.valueOrNull?.avatars[r.userId],
-            ));
+            children.add(
+              _JoinRequestRow(
+                kind: kind,
+                id: id,
+                leagueName: leagueName,
+                request: r,
+                name: profiles.valueOrNull?.names[r.userId] ?? '…',
+                avatar: profiles.valueOrNull?.avatars[r.userId],
+              ),
+            );
           }
         }
         return Column(
-            crossAxisAlignment: CrossAxisAlignment.start, children: children);
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        );
       },
     );
   }
@@ -135,8 +147,9 @@ class _JoinRequestRowState extends ConsumerState<_JoinRequestRow> {
       } catch (_) {
         // Nachricht optional — ignorieren.
       }
-      messenger.showSnackBar(SnackBar(
-          content: Text(accept ? 'Aufgenommen.' : 'Anfrage abgelehnt.')));
+      messenger.showSnackBar(
+        SnackBar(content: Text(accept ? 'Aufgenommen.' : 'Anfrage abgelehnt.')),
+      );
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Fehlgeschlagen: $e')));
       if (mounted) setState(() => _busy = false);
@@ -159,20 +172,25 @@ class _JoinRequestRowState extends ConsumerState<_JoinRequestRow> {
           ? const SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2))
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   tooltip: 'Annehmen',
-                  icon: Icon(Icons.check_circle,
-                      color: Theme.of(context).colorScheme.primary),
+                  icon: Icon(
+                    Icons.check_circle,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   onPressed: () => _respond(true),
                 ),
                 IconButton(
                   tooltip: 'Ablehnen',
-                  icon: Icon(Icons.cancel_outlined,
-                      color: Theme.of(context).colorScheme.error),
+                  icon: Icon(
+                    Icons.cancel_outlined,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   onPressed: () => _respond(false),
                 ),
               ],

@@ -99,8 +99,9 @@ class PitchLinesPainter extends CustomPainter {
     // Außenlinie (oben = Mittellinie, unten = Torlinie).
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          Rect.fromLTRB(inset, top, w - inset, bottom),
-          const Radius.circular(8)),
+        Rect.fromLTRB(inset, top, w - inset, bottom),
+        const Radius.circular(8),
+      ),
       line,
     );
 
@@ -136,7 +137,8 @@ class PitchLinesPainter extends CustomPainter {
     final penSpotY = bottom - paH * 0.62;
     canvas.drawCircle(Offset(cx, penSpotY), 2.5, dot);
     final arcR = w * 0.15;
-    final boxTopOffset = penSpotY - (bottom - paH); // Abstand Punkt→Strafraumkante
+    final boxTopOffset =
+        penSpotY - (bottom - paH); // Abstand Punkt→Strafraumkante
     final a = math.asin((boxTopOffset / arcR).clamp(-1.0, 1.0));
     canvas.drawArc(
       Rect.fromCircle(center: Offset(cx, penSpotY), radius: arcR),

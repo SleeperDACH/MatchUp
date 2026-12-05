@@ -76,7 +76,9 @@ class _ChevronPainter extends CustomPainter {
     canvas.restore();
     // Rechte Hälfte rot.
     canvas.save();
-    canvas.clipRect(Rect.fromLTWH(centerX, 0, size.width - centerX, size.height));
+    canvas.clipRect(
+      Rect.fromLTWH(centerX, 0, size.width - centerX, size.height),
+    );
     canvas.drawPath(path, paint..color = MatchUpColors.red);
     canvas.restore();
   }

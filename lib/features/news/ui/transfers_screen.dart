@@ -34,15 +34,19 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Transfers'),
-          bottom: const SegmentedTabBar(tabs: [
-            Tab(text: 'Zugänge'),
-            Tab(text: 'Abgänge'),
-          ]),
+          bottom: const SegmentedTabBar(
+            tabs: [
+              Tab(text: 'Zugänge'),
+              Tab(text: 'Abgänge'),
+            ],
+          ),
         ),
         body: async.when(
           loading: () => const Skelett(),
-          error: (e, _) => _centered('Transfers konnten nicht geladen '
-              'werden.\n$e'),
+          error: (e, _) => _centered(
+            'Transfers konnten nicht geladen '
+            'werden.\n$e',
+          ),
           data: (deals) {
             // Filter-Vereine der gewählten Liga (Bundesliga-Seite) inkl. Wappen.
             final clubs = <String, String?>{};
@@ -57,16 +61,20 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
             final clubList = clubs.keys.toList()..sort();
 
             final zugaenge = deals
-                .where((d) =>
-                    d.toBundesliga &&
-                    d.toDivision == _division &&
-                    (_club == null || d.toTeam == _club))
+                .where(
+                  (d) =>
+                      d.toBundesliga &&
+                      d.toDivision == _division &&
+                      (_club == null || d.toTeam == _club),
+                )
                 .toList();
             final abgaenge = deals
-                .where((d) =>
-                    d.fromBundesliga &&
-                    d.fromDivision == _division &&
-                    (_club == null || d.fromTeam == _club))
+                .where(
+                  (d) =>
+                      d.fromBundesliga &&
+                      d.fromDivision == _division &&
+                      (_club == null || d.fromTeam == _club),
+                )
                 .toList();
 
             return Column(
@@ -89,13 +97,15 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
                   child: TabBarView(
                     children: [
                       _DealList(
-                          deals: zugaenge,
-                          incoming: true,
-                          empty: 'Keine Zugänge für diese Auswahl.'),
+                        deals: zugaenge,
+                        incoming: true,
+                        empty: 'Keine Zugänge für diese Auswahl.',
+                      ),
                       _DealList(
-                          deals: abgaenge,
-                          incoming: false,
-                          empty: 'Keine Abgänge für diese Auswahl.'),
+                        deals: abgaenge,
+                        incoming: false,
+                        empty: 'Keine Abgänge für diese Auswahl.',
+                      ),
                     ],
                   ),
                 ),
@@ -108,14 +118,15 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
   }
 
   Widget _centered(String text) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+    ),
+  );
 }
 
 /// Umschalter zwischen 1. und 2. Bundesliga.
@@ -147,15 +158,25 @@ class ClubCrest extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Icon(Icons.shield_outlined,
-        size: size * 0.8, color: Theme.of(context).colorScheme.onSurfaceVariant);
-    if (url == null || url!.isEmpty) return SizedBox(width: size, height: size, child: Center(child: fallback));
+    final fallback = Icon(
+      Icons.shield_outlined,
+      size: size * 0.8,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    if (url == null || url!.isEmpty)
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Center(child: fallback),
+      );
     return SizedBox(
       width: size,
       height: size,
-      child: Image.network(url!,
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => Center(child: fallback)),
+      child: Image.network(
+        url!,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => Center(child: fallback),
+      ),
     );
   }
 }
@@ -205,7 +226,9 @@ class _ClubFilterBar extends StatelessWidget {
                         : Colors.transparent,
                     border: Border.all(
                       color: selected == c
-                          ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75)
+                          ? Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.75)
                           : Colors.transparent,
                       width: 2,
                     ),
@@ -223,8 +246,11 @@ class _ClubFilterBar extends StatelessWidget {
 }
 
 class _DealList extends ConsumerWidget {
-  const _DealList(
-      {required this.deals, required this.incoming, required this.empty});
+  const _DealList({
+    required this.deals,
+    required this.incoming,
+    required this.empty,
+  });
 
   final List<TransferDeal> deals;
   final bool incoming;
@@ -236,9 +262,12 @@ class _DealList extends ConsumerWidget {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(empty,
-              style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          child: Text(
+            empty,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
       );
     }
@@ -262,7 +291,6 @@ class _DealTile extends StatelessWidget {
   final TransferDeal deal;
   final bool incoming;
 
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -283,27 +311,35 @@ class _DealTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(deal.player,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(
+                  deal.player,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    Icon(incoming ? Icons.south_west : Icons.north_east,
-                        size: 13, color: accent),
+                    Icon(
+                      incoming ? Icons.south_west : Icons.north_east,
+                      size: 13,
+                      color: accent,
+                    ),
                     const SizedBox(width: 4),
                     ClubCrest(url: otherLogo, size: 16),
                     const SizedBox(width: 5),
                     Flexible(
-                      child: Text(otherName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: scheme.onSurfaceVariant)),
+                      child: Text(
+                        otherName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -314,14 +350,21 @@ class _DealTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(deal.amountLabel,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 14)),
+              Text(
+                deal.amountLabel,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
               if (deal.date != null) ...[
                 const SizedBox(height: 2),
-                Text(_date(deal.date!),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant)),
+                Text(
+                  _date(deal.date!),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ],
           ),

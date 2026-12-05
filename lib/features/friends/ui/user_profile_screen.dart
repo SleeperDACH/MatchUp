@@ -39,11 +39,12 @@ class UserProfileScreen extends ConsumerWidget {
                   size: 96,
                 ),
                 const SizedBox(height: 14),
-                Text(name,
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold)),
+                Text(
+                  name,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
           ),
@@ -53,9 +54,14 @@ class UserProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Center(
               child: OutlinedButton(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
                     builder: (_) => ConversationScreen(
-                        partnerId: userId, partnerName: name))),
+                      partnerId: userId,
+                      partnerName: name,
+                    ),
+                  ),
+                ),
                 child: const Text('Nachricht schreiben'),
               ),
             ),

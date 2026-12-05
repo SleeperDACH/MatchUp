@@ -53,12 +53,14 @@ class RoundSelector extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
-            tooltip: previous == null ? 'Zurück' : 'Zurück zu ${ziel(previous)}',
+            tooltip: previous == null
+                ? 'Zurück'
+                : 'Zurück zu ${ziel(previous)}',
             icon: const Icon(Icons.chevron_left),
             onPressed: previous == null
                 ? null
                 : () =>
-                    ref.read(selectedRoundProvider.notifier).state = previous,
+                      ref.read(selectedRoundProvider.notifier).state = previous,
           ),
           SizedBox(
             width: 180,

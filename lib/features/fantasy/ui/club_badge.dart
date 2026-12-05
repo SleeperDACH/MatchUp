@@ -13,14 +13,15 @@ import '../models/fantasy_models.dart';
 /// Angabe die dunkle — richtig für das **Spielfeld**, das in beiden Modi ein
 /// dunkler Rasen bleibt. Auf einer hellen Fläche muss die helle Fassung
 /// übergeben werden, sonst steht dort Gelb auf Weiß.
-Color positionColor(PlayerPosition pos,
-        [MatchUpFarben farben = MatchUpFarben.dunkel]) =>
-    switch (pos) {
-      PlayerPosition.gk => farben.blau,
-      PlayerPosition.def => farben.gold,
-      PlayerPosition.mid => farben.gruen,
-      PlayerPosition.fwd => farben.rot,
-    };
+Color positionColor(
+  PlayerPosition pos, [
+  MatchUpFarben farben = MatchUpFarben.dunkel,
+]) => switch (pos) {
+  PlayerPosition.gk => farben.blau,
+  PlayerPosition.def => farben.gold,
+  PlayerPosition.mid => farben.gruen,
+  PlayerPosition.fwd => farben.rot,
+};
 
 /// Vereinslogo als flächenfüllender Hintergrund (BoxFit.cover). Ohne Logo
 /// bleibt der Bereich leer (der darunterliegende Karten-Hintergrund zeigt sich).
@@ -67,7 +68,10 @@ class ClubLogoBackground extends StatelessWidget {
     return ClipRect(
       child: ImageFiltered(
         imageFilter: ui.ImageFilter.blur(
-            sigmaX: blurSigma, sigmaY: blurSigma, tileMode: TileMode.clamp),
+          sigmaX: blurSigma,
+          sigmaY: blurSigma,
+          tileMode: TileMode.clamp,
+        ),
         child: Transform.scale(scale: 1.2, child: logo),
       ),
     );
@@ -181,9 +185,10 @@ class ClubBadge extends StatelessWidget {
       child: Text(
         _abbrev(club),
         style: TextStyle(
-            fontSize: size * 0.3,
-            color: scheme.primary,
-            fontWeight: FontWeight.w700),
+          fontSize: size * 0.3,
+          color: scheme.primary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

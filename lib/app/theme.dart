@@ -45,6 +45,10 @@ class MatchUpColors {
   /// sich der alte Ton (`#A6ACBA`) als kühles Grau-Blau.
   static const _mutedText = Color(0xFFAAAAAA);
 
+  /// Der gedämpfte Ton für **Zustände**, nicht für Text (seit 05.12.2026):
+  /// Platzhalter, gesperrte Knöpfe, nicht gewählte Reiter.
+  static Color gedaempft(bool dark) => dark ? _mutedText : _lightMuted;
+
   // **Heller Modus (seit 29.10.2026): reines Apple-Weiß als Grund.** Die
   // Leiter steigt von dort in neutralen Grautönen *nach unten* — Karten
   // liegen als `#F2F2F7` (Apples `secondarySystemBackground`) auf Weiß, nicht
@@ -72,11 +76,15 @@ class MatchUpColors {
 ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
   final dark = brightness == Brightness.dark;
   final bg = dark ? MatchUpColors.base : MatchUpColors._lightBg;
-  final cardColor = dark ? MatchUpColors._surfaceCard : MatchUpColors._lightCard;
+  final cardColor = dark
+      ? MatchUpColors._surfaceCard
+      : MatchUpColors._lightCard;
   // Glasige Karten-Tönung: die Flächenfarbe leicht durchscheinend, damit der
   // Grund durchschimmert und ein feiner Licht-Rand die Kante fasst.
-  final glassCard = (dark ? MatchUpColors._surfaceCard : MatchUpColors._lightCard)
-      .withValues(alpha: dark ? 0.72 : 0.80);
+  final glassCard =
+      (dark ? MatchUpColors._surfaceCard : MatchUpColors._lightCard).withValues(
+        alpha: dark ? 0.72 : 0.80,
+      );
   final glassBorder = dark
       ? Colors.white.withValues(alpha: 0.10)
       : MatchUpColors._lightDivider;
@@ -85,48 +93,65 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
   // gefüllten Knopf). Im Dunkeln Snow auf Schwarz, im Hellen umgekehrt.
   final text = dark ? MatchUpColors.snow : MatchUpColors._lightText;
 
-  final scheme = ColorScheme.fromSeed(
-    seedColor: MatchUpColors.green,
-    brightness: brightness,
-  ).copyWith(
-    // Auf Weiß ist das Markengrün als Schrift unlesbar (1,8:1) — `primary`
-    // wird dort als Text und Symbol benutzt, also die dunklere Fassung.
-    primary: farben.gruen,
-    onPrimary: dark ? MatchUpColors.base : Colors.white,
-    surface: bg,
-    onSurface: text,
-    onSurfaceVariant: dark ? MatchUpColors._mutedText : MatchUpColors._lightMuted,
-    // **Die ganze Flächenleiter neutral halten, nicht nur die oberste Stufe.**
-    //
-    // `ColorScheme.fromSeed` mischt die Seed-Farbe in *jede*
-    // `surfaceContainer*`-Stufe. Überschrieben war nur `surfaceContainerHighest`
-    // — die übrigen vier kamen grün gestochen heraus, gemessen:
-    // `surfaceContainerLow` = `#181D18` (Grünkanal am höchsten), während der
-    // App-Grund `#12141C` blaustichig ist.
-    //
-    // Sichtbar wurde das an den **Spielerprofilen**: `showModalBottomSheet`
-    // nimmt in Material 3 `surfaceContainerLow`, also lag das halbe Blatt auf
-    // einer grünen Fläche. Der Drawer hatte denselben Fehler und bekam damals
-    // eine eigene Fläche verpasst; das war die Behandlung eines Symptoms —
-    // hier steht die Ursache.
-    surfaceContainerLowest:
-        dark ? MatchUpColors._surfaceLowest : MatchUpColors._lightLowest,
-    surfaceContainerLow:
-        dark ? MatchUpColors._surfaceLow : MatchUpColors._lightLow,
-    surfaceContainer:
-        dark ? MatchUpColors._surfaceCard : MatchUpColors._lightCard,
-    surfaceContainerHigh:
-        dark ? MatchUpColors._surfaceMid : MatchUpColors._lightMid,
-    surfaceContainerHighest:
-        dark ? MatchUpColors._surfaceHigh : MatchUpColors._lightHigh,
-    // `surfaceDim` und `surfaceBright` gehören zur selben Leiter und wurden
-    // beim ersten Anlauf übersehen — der Wächtertest hat sie gefunden.
-    surfaceDim: dark ? MatchUpColors._surfaceLowest : MatchUpColors._lightDim,
-    surfaceBright: dark ? MatchUpColors._surfaceMid : MatchUpColors._lightBg,
-    error: farben.rot,
-    onError: dark ? MatchUpColors.snow : Colors.white,
-    outlineVariant: dark ? MatchUpColors._divider : MatchUpColors._lightDivider,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: MatchUpColors.green,
+        brightness: brightness,
+      ).copyWith(
+        // Auf Weiß ist das Markengrün als Schrift unlesbar (1,8:1) — `primary`
+        // wird dort als Text und Symbol benutzt, also die dunklere Fassung.
+        primary: farben.gruen,
+        onPrimary: dark ? MatchUpColors.base : Colors.white,
+        surface: bg,
+        onSurface: text,
+        // **Keine graue Schrift** (05.12.2026, auf Ansage: „in der gesamten App
+        // diese graue Schrift raus nehmen"). Nebenschrift steht in derselben
+        // Farbe wie der Haupttext; abgestuft wird über Größe, Gewicht und Schnitt.
+        // Gedämpft bleiben nur Zustände: Platzhalter im Eingabefeld, gesperrte
+        // Knöpfe und nicht gewählte Reiter (`gedaempft`).
+        onSurfaceVariant: text,
+        // **Die ganze Flächenleiter neutral halten, nicht nur die oberste Stufe.**
+        //
+        // `ColorScheme.fromSeed` mischt die Seed-Farbe in *jede*
+        // `surfaceContainer*`-Stufe. Überschrieben war nur `surfaceContainerHighest`
+        // — die übrigen vier kamen grün gestochen heraus, gemessen:
+        // `surfaceContainerLow` = `#181D18` (Grünkanal am höchsten), während der
+        // App-Grund `#12141C` blaustichig ist.
+        //
+        // Sichtbar wurde das an den **Spielerprofilen**: `showModalBottomSheet`
+        // nimmt in Material 3 `surfaceContainerLow`, also lag das halbe Blatt auf
+        // einer grünen Fläche. Der Drawer hatte denselben Fehler und bekam damals
+        // eine eigene Fläche verpasst; das war die Behandlung eines Symptoms —
+        // hier steht die Ursache.
+        surfaceContainerLowest: dark
+            ? MatchUpColors._surfaceLowest
+            : MatchUpColors._lightLowest,
+        surfaceContainerLow: dark
+            ? MatchUpColors._surfaceLow
+            : MatchUpColors._lightLow,
+        surfaceContainer: dark
+            ? MatchUpColors._surfaceCard
+            : MatchUpColors._lightCard,
+        surfaceContainerHigh: dark
+            ? MatchUpColors._surfaceMid
+            : MatchUpColors._lightMid,
+        surfaceContainerHighest: dark
+            ? MatchUpColors._surfaceHigh
+            : MatchUpColors._lightHigh,
+        // `surfaceDim` und `surfaceBright` gehören zur selben Leiter und wurden
+        // beim ersten Anlauf übersehen — der Wächtertest hat sie gefunden.
+        surfaceDim: dark
+            ? MatchUpColors._surfaceLowest
+            : MatchUpColors._lightDim,
+        surfaceBright: dark
+            ? MatchUpColors._surfaceMid
+            : MatchUpColors._lightBg,
+        error: farben.rot,
+        onError: dark ? MatchUpColors.snow : Colors.white,
+        outlineVariant: dark
+            ? MatchUpColors._divider
+            : MatchUpColors._lightDivider,
+      );
 
   return ThemeData(
     colorScheme: scheme,
@@ -138,9 +163,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
     // `Schrift` in `typografie.dart` trägt die Stufen; jeder Stil dort nennt
     // die Familie ausdrücklich, weil ein Theme-Stil den aufgelösten *ersetzt*.
     extensions: [farben],
-    textTheme: matchUpTextTheme(
-        text,
-        dark ? MatchUpColors._mutedText : MatchUpColors._lightMuted),
+    textTheme: matchUpTextTheme(text, text),
     scaffoldBackgroundColor: bg,
     dividerColor: scheme.outlineVariant,
     appBarTheme: AppBarTheme(
@@ -151,8 +174,9 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
       centerTitle: true,
       // Statusleiste passend zum Grund: helle Symbole auf Schwarz, dunkle auf
       // Weiß — sonst stehen Uhrzeit und Akku weiß auf weiß.
-      systemOverlayStyle:
-          dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      systemOverlayStyle: dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       // Auffälliger, „dicker" Titel in condensed Schrift — überall einheitlich
       // (wie die überarbeitete Liga-Kopfzeile, siehe VibrantLeagueTitle).
       titleTextStyle: TextStyle(
@@ -206,7 +230,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
         backgroundColor: text,
         foregroundColor: bg,
         disabledBackgroundColor: scheme.surfaceContainerHigh,
-        disabledForegroundColor: scheme.onSurfaceVariant,
+        disabledForegroundColor: MatchUpColors.gedaempft(dark),
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         // Die Familie muss auch hier stehen — dieselbe Falle wie beim
@@ -263,19 +287,25 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
       // Inter. Dritter Fall derselben Falle nach den
       // Fantasy-Einstellungen und den Reitern.
       labelStyle: const TextStyle(
-          fontFamily: Schrift.familie,
-          fontWeight: FontWeight.w600,
-          fontSize: Schrift.text),
+        fontFamily: Schrift.familie,
+        fontWeight: FontWeight.w600,
+        fontSize: Schrift.text,
+      ),
       secondaryLabelStyle: const TextStyle(
-          fontFamily: Schrift.familie,
-          color: MatchUpColors.base,
-          fontWeight: FontWeight.w700,
-          fontSize: Schrift.text),
+        fontFamily: Schrift.familie,
+        color: MatchUpColors.base,
+        fontWeight: FontWeight.w700,
+        fontSize: Schrift.text,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: dark ? MatchUpColors.base : MatchUpColors._lightBg,
+      hintStyle: TextStyle(
+        fontFamily: Schrift.familie,
+        color: MatchUpColors.gedaempft(dark),
+      ),
       contentPadding: EdgeInsets.zero,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),

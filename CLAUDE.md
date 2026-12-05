@@ -235,7 +235,7 @@ gelten:
    Ladekreis saß, steht er jetzt über `MitLadekreis` vor dem Wort.
    Ausnahme: die Anmeldeknöpfe mit Google- und Apple-Logo.
 
-## Keine graue Schrift (seit 05.12.2026, Umbau läuft Schirm für Schirm)
+## Keine graue Schrift (seit 05.12.2026)
 
 Auf Ansage: *„In der gesamten App diese graue Schrift raus nehmen. Entferne
 alles, was unnötig oder zu viel Text ist, und lass dir für die wichtigen
@@ -254,9 +254,24 @@ und danach**, nicht in einem Durchgang. Die Mittel:
 - **Bewusst noch grau:** nicht gewählte Reiter (`LeiseReiter`) — dort ist das
   Grau der Zustand „nicht ausgewählt", keine Nebenschrift.
 
-Erledigt: Favoriten-Tab samt `SpielplanAnsicht`/`fixturesWithDateHeaders`
-(wirkt auch auf Vereinsseite, Liga-Spieltag und Spielerprofil). Offen: der
-Rest der App.
+**Umgesetzt app-weit über das Theme:** `onSurfaceVariant` ist seit
+05.12.2026 **dieselbe Farbe wie `onSurface`** (dunkel Snow, hell Schwarz),
+ebenso die „leise" Stufe im `textTheme`. Damit ist das Grau an allen ~430
+Stellen auf einmal weg; **wer Nebenschrift absetzen will, nimmt Größe,
+Gewicht oder Schnitt, nicht Farbe.** Gedämpft bleibt nur, was einen
+**Zustand** zeigt: `MatchUpColors.gedaempft(dark)` (#AAAAAA / #6E6E73) für
+Platzhalter im Eingabefeld (`hintStyle`), gesperrte Knöpfe und nicht gewählte
+Reiter (`LeiseReiter`); dazu bestehende Zustands-Alphas (noch nicht gespielt
+im MatchUp, Live-Tage, Draft-Zellen). Kurze Erklärsätze auf Schirmen sind
+gekürzt oder weg (Liga verlassen/löschen, Kader-Limits, Reset zur
+Winterpause, Draft-Queue, Spielerprofil-Elf, Profil-Tipps);
+Bestätigungsdialoge behalten ihren Text.
+
+Favoriten-Tab: Vereinskopf **ohne Kästen** (auf Ansage, die Marken-Boxen
+gefielen dort nicht) — Platzzahl groß in Gold mit „PLATZ", Strich, Liga
+schräg in Versalien. Spielköpfe mit Tag („SA 13.12.", „HEUTE") und Zeit als
+Marke, „VS"-Marke statt Strich — die Boxen für Uhrzeit und VS sind
+ausdrücklich gewollt.
 
 ## Live-Spieler im MatchUp: Hauch & Uhr (10.11.2026)
 

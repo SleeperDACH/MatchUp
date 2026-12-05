@@ -38,14 +38,16 @@ class _TippZeitenScreenState extends ConsumerState<TippZeitenScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      final neu =
-          widget.stand.mitTippZeiten(_istStandard ? null : _wahl.toList());
+      final neu = widget.stand.mitTippZeiten(
+        _istStandard ? null : _wahl.toList(),
+      );
       await ref.read(pushEinstellungenRepositoryProvider).speichern(neu);
       ref.invalidate(pushEinstellungenProvider);
       navigator.pop(neu);
     } catch (e) {
       messenger.showSnackBar(
-          SnackBar(content: Text('Konnte nicht gespeichert werden: $e')));
+        SnackBar(content: Text('Konnte nicht gespeichert werden: $e')),
+      );
     } finally {
       if (mounted) setState(() => _speichert = false);
     }
@@ -54,30 +56,34 @@ class _TippZeitenScreenState extends ConsumerState<TippZeitenScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final kurz = [for (final m in PushEinstellungen.tippZeitenWahl) if (m <= 60) m];
+    final kurz = [
+      for (final m in PushEinstellungen.tippZeitenWahl)
+        if (m <= 60) m,
+    ];
     final stunden = [
-      for (final m in PushEinstellungen.tippZeitenWahl) if (m > 60) m
+      for (final m in PushEinstellungen.tippZeitenWahl)
+        if (m > 60) m,
     ];
     Widget chips(List<int> werte) => Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final m in werte)
-              PillChip(
-                label: _label(m),
-                selected: _wahl.contains(m),
-                onTap: () => setState(() {
-                  if (_wahl.contains(m)) {
-                    // Mindestens einer bleibt — sonst gäbe es keine
-                    // Erinnerung, obwohl der Schalter an ist.
-                    if (_wahl.length > 1) _wahl.remove(m);
-                  } else {
-                    _wahl.add(m);
-                  }
-                }),
-              ),
-          ],
-        );
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final m in werte)
+          PillChip(
+            label: _label(m),
+            selected: _wahl.contains(m),
+            onTap: () => setState(() {
+              if (_wahl.contains(m)) {
+                // Mindestens einer bleibt — sonst gäbe es keine
+                // Erinnerung, obwohl der Schalter an ist.
+                if (_wahl.length > 1) _wahl.remove(m);
+              } else {
+                _wahl.add(m);
+              }
+            }),
+          ),
+      ],
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Tipp-Erinnerung')),
@@ -107,8 +113,10 @@ class _TippZeitenScreenState extends ConsumerState<TippZeitenScreen> {
                     ..clear()
                     ..addAll(PushEinstellungen.tippZeitenStandard);
                 }),
-                child: const Text('Auf Standard zurücksetzen '
-                    '(2 Std. und 30 Min.)'),
+                child: const Text(
+                  'Auf Standard zurücksetzen '
+                  '(2 Std. und 30 Min.)',
+                ),
               ),
             ),
         ],
@@ -121,7 +129,9 @@ class _TippZeitenScreenState extends ConsumerState<TippZeitenScreen> {
             child: FilledButton(
               onPressed: _speichert ? null : _speichern,
               child: MitLadekreis(
-                  laedt: _speichert, child: const Text('Speichern')),
+                laedt: _speichert,
+                child: const Text('Speichern'),
+              ),
             ),
           ),
         ),

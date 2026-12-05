@@ -58,8 +58,8 @@ class SquadMember {
 /// Gruppierung des Kaders für die Anzeige: Sportmonks-Position → deutsche
 /// Bezeichnung. Unbekanntes landet unter „Sonstige", damit niemand aus der
 /// Liste fällt.
-String squadGroupLabel(String? sportmonksPosition) => switch (
-        sportmonksPosition) {
+String squadGroupLabel(String? sportmonksPosition) =>
+    switch (sportmonksPosition) {
       'Goalkeeper' => 'Torwart',
       'Defender' => 'Abwehr',
       'Midfielder' => 'Mittelfeld',
@@ -68,4 +68,10 @@ String squadGroupLabel(String? sportmonksPosition) => switch (
     };
 
 /// Reihenfolge der Gruppen auf dem Bildschirm.
-const squadGroupOrder = ['Torwart', 'Abwehr', 'Mittelfeld', 'Sturm', 'Sonstige'];
+const squadGroupOrder = [
+  'Torwart',
+  'Abwehr',
+  'Mittelfeld',
+  'Sturm',
+  'Sonstige',
+];

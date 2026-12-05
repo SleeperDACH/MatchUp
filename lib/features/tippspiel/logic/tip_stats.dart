@@ -63,7 +63,8 @@ TipStats computeTipStats({
       // Persönliche Bilanz: Basispunkte + (falls aktiv) Quoten-Bonus. Der
       // Alleinstellungs-Bonus braucht den ligaweiten Vergleich und steckt
       // daher nur in der Tabelle (round_table.dart), nicht in dieser Solo-Sicht.
-      final p = scoreTip(
+      final p =
+          scoreTip(
             tipHome: tip.homeGoals,
             tipAway: tip.awayGoals,
             resultHome: rh,

@@ -465,7 +465,7 @@ class _OddChip extends StatelessWidget {
               fontSize: 9,
               height: 1.1,
               fontWeight: FontWeight.w500,
-              color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+              color: scheme.onSurfaceVariant,
             ),
           ),
           TextSpan(

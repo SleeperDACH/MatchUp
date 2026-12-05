@@ -90,16 +90,20 @@ abstract final class Abstand {
 /// Projekt dreimal passiert: in den Fantasy-Einstellungen, in den Reitern und
 /// zuletzt in `chipTheme`, wo jeder Material-Chip in Roboto stand.
 TextTheme matchUpTextTheme(Color aufFlaeche, Color leise) {
-  TextStyle s(double groesse, FontWeight gewicht,
-          {Color? farbe, double? hoehe, double? sperrung}) =>
-      TextStyle(
-        fontFamily: Schrift.familie,
-        fontSize: groesse,
-        fontWeight: gewicht,
-        height: hoehe,
-        letterSpacing: sperrung,
-        color: farbe ?? aufFlaeche,
-      );
+  TextStyle s(
+    double groesse,
+    FontWeight gewicht, {
+    Color? farbe,
+    double? hoehe,
+    double? sperrung,
+  }) => TextStyle(
+    fontFamily: Schrift.familie,
+    fontSize: groesse,
+    fontWeight: gewicht,
+    height: hoehe,
+    letterSpacing: sperrung,
+    color: farbe ?? aufFlaeche,
+  );
 
   return TextTheme(
     displayLarge: s(Schrift.anzeige, FontWeight.w800, hoehe: 1.05),
@@ -112,11 +116,9 @@ TextTheme matchUpTextTheme(Color aufFlaeche, Color leise) {
     titleSmall: s(Schrift.text, FontWeight.w700),
     bodyLarge: s(Schrift.titel, FontWeight.w400, hoehe: 1.3),
     bodyMedium: s(Schrift.text, FontWeight.w400, hoehe: 1.3),
-    bodySmall: s(Schrift.text, FontWeight.w400,
-        farbe: leise, hoehe: 1.35),
+    bodySmall: s(Schrift.text, FontWeight.w400, farbe: leise, hoehe: 1.35),
     labelLarge: s(Schrift.text, FontWeight.w700),
     labelMedium: s(Schrift.label, FontWeight.w700, sperrung: 0.3),
-    labelSmall: s(Schrift.label, FontWeight.w700,
-        farbe: leise, sperrung: 0.6),
+    labelSmall: s(Schrift.label, FontWeight.w700, farbe: leise, sperrung: 0.6),
   );
 }

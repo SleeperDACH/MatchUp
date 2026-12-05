@@ -524,8 +524,7 @@ class _StatsSection extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 12),
         child: Text(
-          'Noch keine gewerteten Tipps — tritt einer Tipprunde bei und '
-          'tippe los.',
+          'Noch keine Tipps gewertet',
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
@@ -777,7 +776,7 @@ class _RechtlichesLink extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: Schrift.label,
-            color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+            color: scheme.onSurfaceVariant,
           ),
         ),
       ),

@@ -78,11 +78,18 @@ class AppAvatar extends StatelessWidget {
         cornerRadius == null &&
         faceSeed != null &&
         faceSeed.isNotEmpty) {
-      return DefaultAvatar(seed: faceSeed, size: size, cornerRadius: cornerRadius);
+      return DefaultAvatar(
+        seed: faceSeed,
+        size: size,
+        cornerRadius: cornerRadius,
+      );
     }
 
-    final bg = parseColor(colorHex) ??
-        (_hasEmoji ? scheme.surfaceContainerHighest : scheme.primary.withValues(alpha: 0.12));
+    final bg =
+        parseColor(colorHex) ??
+        (_hasEmoji
+            ? scheme.surfaceContainerHighest
+            : scheme.primary.withValues(alpha: 0.12));
     final Widget child;
     if (_hasEmoji) {
       child = Text(alsEmoji(emoji!), style: TextStyle(fontSize: size * 0.5));
@@ -96,8 +103,11 @@ class AppAvatar extends StatelessWidget {
         ),
       );
     } else {
-      child = Icon(fallbackIcon ?? Icons.emoji_events_outlined,
-          size: size * 0.5, color: scheme.primary);
+      child = Icon(
+        fallbackIcon ?? Icons.emoji_events_outlined,
+        size: size * 0.5,
+        color: scheme.primary,
+      );
     }
     return Container(
       width: size,
@@ -137,8 +147,16 @@ Color? parseColor(String? hex) {
 
 /// Auswahl an Hintergrundfarben für den Emoji-Modus.
 const List<String> kAvatarColors = [
-  '#4ADE6A', '#4FC3A1', '#5B9DF9', '#8B7CF6', '#F472B6',
-  '#F23030', '#FF8A3D', '#FFC83D', '#94A3B8', '#12141C',
+  '#4ADE6A',
+  '#4FC3A1',
+  '#5B9DF9',
+  '#8B7CF6',
+  '#F472B6',
+  '#F23030',
+  '#FF8A3D',
+  '#FFC83D',
+  '#94A3B8',
+  '#12141C',
 ];
 
 /// Hängt den Emoji-Selektor (U+FE0F) an Zeichen, die es auch als Text gibt.
@@ -157,18 +175,45 @@ String alsEmoji(String e) {
 
 /// Auswahl an Emojis (sport-/team-lastig) für den Emoji-Modus.
 const List<String> kAvatarEmojis = [
-  '⚽', '🏆', '🥇', '🔥', '⭐', '🐐', '🦁', '🐉', '🚀', '💪',
-  '👑', '🎯', '🛡️', '🎮', '😎', '🤖', '🐺', '🦅', '🐻', '🦈',
-  '🌍', '🏈', '🏀', '⚡',
+  '⚽',
+  '🏆',
+  '🥇',
+  '🔥',
+  '⭐',
+  '🐐',
+  '🦁',
+  '🐉',
+  '🚀',
+  '💪',
+  '👑',
+  '🎯',
+  '🛡️',
+  '🎮',
+  '😎',
+  '🤖',
+  '🐺',
+  '🦅',
+  '🐻',
+  '🦈',
+  '🌍',
+  '🏈',
+  '🏀',
+  '⚡',
 ];
 
 /// Lädt Bytes in den `avatars`-Bucket und gibt eine cache-sichere öffentliche
 /// URL zurück (Zeitstempel-Query, weil der Pfad je Entität stabil bleibt).
 Future<String> uploadAvatarBytes(
-    String path, Uint8List bytes, String contentType) async {
+  String path,
+  Uint8List bytes,
+  String contentType,
+) async {
   final storage = Supabase.instance.client.storage.from('avatars');
-  await storage.uploadBinary(path, bytes,
-      fileOptions: FileOptions(upsert: true, contentType: contentType));
+  await storage.uploadBinary(
+    path,
+    bytes,
+    fileOptions: FileOptions(upsert: true, contentType: contentType),
+  );
   final base = storage.getPublicUrl(path);
   return '$base?v=${DateTime.now().millisecondsSinceEpoch}';
 }
@@ -239,13 +284,17 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
       setState(() => _uploading = true);
       final bytes = await picked.readAsBytes();
       final url = await uploadAvatarBytes(
-          widget.storagePath, bytes, picked.mimeType ?? 'image/jpeg');
+        widget.storagePath,
+        bytes,
+        picked.mimeType ?? 'image/jpeg',
+      );
       if (!mounted) return;
       Navigator.of(context).pop(AvatarValue(url: url));
     } catch (e) {
       if (mounted) setState(() => _uploading = false);
       messenger.showSnackBar(
-          SnackBar(content: Text('Upload fehlgeschlagen: $e')));
+        SnackBar(content: Text('Upload fehlgeschlagen: $e')),
+      );
     }
   }
 
@@ -256,14 +305,20 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-            16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+          16,
+          0,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
-              child: Text(widget.title,
-                  style: Theme.of(context).textTheme.titleMedium),
+              child: Text(
+                widget.title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
             const SizedBox(height: 16),
             // Vorschau der aktuellen Emoji-/Farb-Wahl.
@@ -285,14 +340,16 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
               ),
             ),
             const SizedBox(height: 18),
-            Row(children: [
-              Expanded(child: Divider(color: scheme.outlineVariant)),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text('oder Emoji + Farbe'),
-              ),
-              Expanded(child: Divider(color: scheme.outlineVariant)),
-            ]),
+            Row(
+              children: [
+                Expanded(child: Divider(color: scheme.outlineVariant)),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Text('oder Emoji + Farbe'),
+                ),
+                Expanded(child: Divider(color: scheme.outlineVariant)),
+              ],
+            ),
             const SizedBox(height: 12),
             // Emoji-Auswahl.
             Wrap(
@@ -310,11 +367,16 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
                         color: scheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: _emoji == e ? scheme.primary : Colors.transparent,
+                          color: _emoji == e
+                              ? scheme.primary
+                              : Colors.transparent,
                           width: 2,
                         ),
                       ),
-                      child: Text(alsEmoji(e), style: const TextStyle(fontSize: 17)),
+                      child: Text(
+                        alsEmoji(e),
+                        style: const TextStyle(fontSize: 17),
+                      ),
                     ),
                   ),
               ],
@@ -335,12 +397,18 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
                         color: parseColor(c),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: _color == c ? scheme.onSurface : Colors.transparent,
+                          color: _color == c
+                              ? scheme.onSurface
+                              : Colors.transparent,
                           width: 2,
                         ),
                       ),
                       child: _color == c
-                          ? const Icon(Icons.check, size: 18, color: Colors.white)
+                          ? const Icon(
+                              Icons.check,
+                              size: 18,
+                              color: Colors.white,
+                            )
                           : null,
                     ),
                   ),
@@ -355,8 +423,8 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
                     child: OutlinedButton(
                       onPressed: _uploading
                           ? null
-                          : () => Navigator.of(context)
-                              .pop(const AvatarValue()),
+                          : () =>
+                                Navigator.of(context).pop(const AvatarValue()),
                       child: const Text('Entfernen'),
                     ),
                   ),
@@ -366,8 +434,9 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
                   child: FilledButton(
                     onPressed: _emoji == null || _uploading
                         ? null
-                        : () => Navigator.of(context)
-                            .pop(AvatarValue(emoji: _emoji, color: _color)),
+                        : () => Navigator.of(
+                            context,
+                          ).pop(AvatarValue(emoji: _emoji, color: _color)),
                     child: const Text('Speichern'),
                   ),
                 ),

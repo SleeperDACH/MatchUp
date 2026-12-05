@@ -93,8 +93,18 @@ class MatchUpFarben extends ThemeExtension<MatchUpFarben> {
     // Exakt die Werte, die vorher als `withValues(alpha: …)` im Code standen —
     // als Hexwert gerundet wichen sie um eine Stufe ab, und der dunkle Modus
     // soll sich um keinen Pixel ändern.
-    auswahlFlaeche: Color.from(alpha: 0.14, red: 237 / 255, green: 239 / 255, blue: 244 / 255),
-    auswahlKante: Color.from(alpha: 0.55, red: 237 / 255, green: 239 / 255, blue: 244 / 255),
+    auswahlFlaeche: Color.from(
+      alpha: 0.14,
+      red: 237 / 255,
+      green: 239 / 255,
+      blue: 244 / 255,
+    ),
+    auswahlKante: Color.from(
+      alpha: 0.55,
+      red: 237 / 255,
+      green: 239 / 255,
+      blue: 244 / 255,
+    ),
     // 88 % wie im hellen Modus (10.11.2026): Bei 58 % schien das helle Foto
     // der ersten News-Karte durch die Leiste und wirkte wie ein weißes
     // Leuchten am unteren Rand.

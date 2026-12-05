@@ -26,7 +26,7 @@ import '../models/fantasy_models.dart';
 /// lässt sich der tatsächliche Einsatz nicht prüfen).
 class RoundScoringService {
   RoundScoringService({http.Client? client, this.leagueKey = 'bl1'})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   final String leagueKey;
@@ -38,13 +38,14 @@ class RoundScoringService {
     required int season,
     required int round,
   }) async {
-    final res = await _client
-        .get(Uri.parse('$_baseUrl/getmatchdata/$leagueKey/$season/$round'));
+    final res = await _client.get(
+      Uri.parse('$_baseUrl/getmatchdata/$leagueKey/$season/$round'),
+    );
     if (res.statusCode != 200) {
       throw Exception('OpenLigaDB HTTP ${res.statusCode}');
     }
-    final matches =
-        (jsonDecode(utf8.decode(res.bodyBytes)) as List).cast<Map<String, dynamic>>();
+    final matches = (jsonDecode(utf8.decode(res.bodyBytes)) as List)
+        .cast<Map<String, dynamic>>();
     return computeStats(pool: pool, matches: matches);
   }
 
@@ -60,18 +61,17 @@ class RoundScoringService {
       if (m['matchIsFinished'] != true) continue;
       final t1 = (m['team1']?['teamName'] as String?) ?? '';
       final t2 = (m['team2']?['teamName'] as String?) ?? '';
-      final results = (m['matchResults'] as List?)?.cast<Map<String, dynamic>>();
-      final end = results
-          ?.where((r) => r['resultTypeID'] == 2)
-          .firstOrNull;
+      final results = (m['matchResults'] as List?)
+          ?.cast<Map<String, dynamic>>();
+      final end = results?.where((r) => r['resultTypeID'] == 2).firstOrNull;
       if (end != null) {
         final s1 = end['pointsTeam1'] as int? ?? 0;
         final s2 = end['pointsTeam2'] as int? ?? 0;
         if (s2 == 0) cleanSheetClubs.add(_core(t1));
         if (s1 == 0) cleanSheetClubs.add(_core(t2));
       }
-      for (final g in (m['goals'] as List? ?? const [])
-          .cast<Map<String, dynamic>>()) {
+      for (final g
+          in (m['goals'] as List? ?? const []).cast<Map<String, dynamic>>()) {
         final name = g['goalGetterName'] as String?;
         final own = g['isOwnGoal'] as bool? ?? false;
         if (name == null || name.isEmpty || own) continue;
@@ -84,7 +84,8 @@ class RoundScoringService {
     final result = <String, PlayerMatchStats>{};
     for (final p in pool) {
       final goals = goalsByLastName[_lastName(p.name)] ?? 0;
-      final cs = (p.position == PlayerPosition.gk ||
+      final cs =
+          (p.position == PlayerPosition.gk ||
               p.position == PlayerPosition.def) &&
           cleanSheetClubs.contains(_core(p.club));
       if (goals == 0 && !cs) continue; // keine Daten -> kein Eintrag

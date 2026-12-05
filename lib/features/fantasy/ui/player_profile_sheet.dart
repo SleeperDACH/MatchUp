@@ -1239,9 +1239,7 @@ class _FortschreibungHinweis extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   [
-                    'Die voraussichtliche Aufstellung kommt ein bis zwei Tage '
-                        'vor Anpfiff. Bis dahin steht hier die zuletzt '
-                        'gemeldete Elf.',
+                    'Zuletzt gemeldete Elf',
                     if (zusatz.isNotEmpty) zusatz,
                   ].join(' '),
                   style: TextStyle(

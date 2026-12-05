@@ -30,9 +30,11 @@ import '../../../core/models/team_fixture.dart';
   var bis = heute.add(Duration(days: bisMontag)).add(const Duration(hours: 15));
   // Der Montag ist schon vorbei: dann gilt der übernächste.
   if (!bis.isAfter(jetzt)) bis = bis.add(const Duration(days: 7));
-  final von = DateTime(bis.year, bis.month, bis.day).subtract(
-    const Duration(days: 3),
-  );
+  final von = DateTime(
+    bis.year,
+    bis.month,
+    bis.day,
+  ).subtract(const Duration(days: 3));
   return (von: von, bis: bis);
 }
 
@@ -53,7 +55,8 @@ import '../../../core/models/team_fixture.dart';
 }) {
   final w = fussballWoche(jetzt);
   final unterDerWoche = w.bis.subtract(const Duration(days: 7));
-  final englisch = jetzt.isBefore(w.von) &&
+  final englisch =
+      jetzt.isBefore(w.von) &&
       fixtures.any((f) => _imFenster(f, unterDerWoche, w.von));
   return englisch
       ? (von: unterDerWoche, bis: w.von, englisch: true)

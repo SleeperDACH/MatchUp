@@ -132,8 +132,7 @@ class _LeagueSearchScreenState extends ConsumerState<LeagueSearchScreen> {
                   label: 'Öffentlich',
                   selected: _onlyJoinable,
                   outlined: true,
-                  onTap: () =>
-                      setState(() => _onlyJoinable = !_onlyJoinable),
+                  onTap: () => setState(() => _onlyJoinable = !_onlyJoinable),
                 ),
               ],
             ),
@@ -141,39 +140,40 @@ class _LeagueSearchScreenState extends ConsumerState<LeagueSearchScreen> {
           const SizedBox(height: 4),
           Expanded(
             child: results.when(
-              loading: () =>
-                  const Skelett(),
+              loading: () => const Skelett(),
               error: (e, _) => _CenteredNote('Suche fehlgeschlagen: $e'),
               data: (all) {
                 final list = _filter(all);
                 return list.isEmpty
-                  // Beide Leerzustände nennen den Einladungscode: Wer hier
-                  // nichts findet, sucht oft eine private Liga — und die steht
-                  // in keiner Suche, egal wie genau der Name stimmt.
-                  ? _CenteredNote(all.isEmpty
-                      ? 'Aktuell gibt es keine öffentlichen Ligen oder '
-                          'Tipprunden zum Beitreten.\nHast du einen '
-                          'Einladungscode, kommst du damit auch in eine private '
-                          'Liga.\nOder stelle eine eigene Liga in den '
-                          'Einstellungen auf „öffentlich", damit andere sie '
-                          'hier finden.'
-                      : 'Keine Treffer mit diesen Filtern.\nPrivate Ligen '
-                          'tauchen hier nicht auf — für die brauchst du einen '
-                          'Einladungscode.')
-                  : RefreshIndicator(
-                      onRefresh: () async =>
-                          ref.invalidate(publicLeagueSearchProvider(_query)),
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
-                        itemCount: list.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (context, i) => _ResultCard(
-                          result: list[i],
-                          busy: _busy,
-                          onAction: () => _act(list[i]),
+                    // Beide Leerzustände nennen den Einladungscode: Wer hier
+                    // nichts findet, sucht oft eine private Liga — und die steht
+                    // in keiner Suche, egal wie genau der Name stimmt.
+                    ? _CenteredNote(
+                        all.isEmpty
+                            ? 'Aktuell gibt es keine öffentlichen Ligen oder '
+                                  'Tipprunden zum Beitreten.\nHast du einen '
+                                  'Einladungscode, kommst du damit auch in eine private '
+                                  'Liga.\nOder stelle eine eigene Liga in den '
+                                  'Einstellungen auf „öffentlich", damit andere sie '
+                                  'hier finden.'
+                            : 'Keine Treffer mit diesen Filtern.\nPrivate Ligen '
+                                  'tauchen hier nicht auf — für die brauchst du einen '
+                                  'Einladungscode.',
+                      )
+                    : RefreshIndicator(
+                        onRefresh: () async =>
+                            ref.invalidate(publicLeagueSearchProvider(_query)),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+                          itemCount: list.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, i) => _ResultCard(
+                            result: list[i],
+                            busy: _busy,
+                            onAction: () => _act(list[i]),
+                          ),
                         ),
-                      ),
-                    );
+                      );
               },
             ),
           ),
@@ -202,38 +202,43 @@ class _LeagueSearchScreenState extends ConsumerState<LeagueSearchScreen> {
 
   Future<void> _open(PublicLeagueResult r) async {
     if (r.isFantasy) {
-      final league =
-          await ref.read(fantasyLeagueRepositoryProvider).fetchLeague(r.id);
+      final league = await ref
+          .read(fantasyLeagueRepositoryProvider)
+          .fetchLeague(r.id);
       if (!mounted) return;
-      Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => FantasyLeagueScreen(league: league)));
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => FantasyLeagueScreen(league: league)),
+      );
     } else {
       final round = await ref.read(tipRoundRepositoryProvider).fetchRound(r.id);
       if (!mounted) return;
       activateRound(ref, round);
-      Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => LeagueScreen(round: round)));
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => LeagueScreen(round: round)));
     }
   }
 
   Future<void> _join(PublicLeagueResult r) async {
     if (r.isFantasy) {
-      final league =
-          await ref.read(fantasyLeagueRepositoryProvider).joinPublic(r.id);
+      final league = await ref
+          .read(fantasyLeagueRepositoryProvider)
+          .joinPublic(r.id);
       ref.invalidate(myFantasyLeaguesProvider);
       ref.invalidate(publicLeagueSearchProvider);
       if (!mounted) return;
-      Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => FantasyLeagueScreen(league: league)));
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => FantasyLeagueScreen(league: league)),
+      );
     } else {
-      final round =
-          await ref.read(tipRoundRepositoryProvider).joinPublic(r.id);
+      final round = await ref.read(tipRoundRepositoryProvider).joinPublic(r.id);
       ref.invalidate(myRoundsProvider);
       ref.invalidate(publicLeagueSearchProvider);
       if (!mounted) return;
       activateRound(ref, round);
-      Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => LeagueScreen(round: round)));
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => LeagueScreen(round: round)));
     }
   }
 
@@ -247,13 +252,16 @@ class _LeagueSearchScreenState extends ConsumerState<LeagueSearchScreen> {
     if (mounted) _snack('Beitritt angefragt — der Admin entscheidet.');
   }
 
-  void _snack(String msg) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(msg)));
+  void _snack(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 }
 
 class _ResultCard extends StatelessWidget {
-  const _ResultCard(
-      {required this.result, required this.busy, required this.onAction});
+  const _ResultCard({
+    required this.result,
+    required this.busy,
+    required this.onAction,
+  });
 
   final PublicLeagueResult result;
   final bool busy;
@@ -289,15 +297,18 @@ class _ResultCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r.name,
-                      style: Theme.of(context).textTheme.titleSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    r.name,
+                    style: Theme.of(context).textTheme.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     '$kindLabel · $members Teilnehmer · Saison $seasonLabel',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant),
+                      color: scheme.onSurfaceVariant,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -314,8 +325,11 @@ class _ResultCard extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton(
-      {required this.result, required this.busy, required this.onAction});
+  const _ActionButton({
+    required this.result,
+    required this.busy,
+    required this.onAction,
+  });
 
   final PublicLeagueResult result;
   final bool busy;
@@ -331,10 +345,7 @@ class _ActionButton extends StatelessWidget {
       );
     }
     if (r.joinable && r.isFull) {
-      return const OutlinedButton(
-        onPressed: null,
-        child: Text('Voll'),
-      );
+      return const OutlinedButton(onPressed: null, child: Text('Voll'));
     }
     if (r.joinable) {
       return FilledButton(
@@ -344,10 +355,7 @@ class _ActionButton extends StatelessWidget {
     }
     // „auf Einladung"
     if (r.requested) {
-      return const OutlinedButton(
-        onPressed: null,
-        child: Text('Angefragt'),
-      );
+      return const OutlinedButton(onPressed: null, child: Text('Angefragt'));
     }
     return FilledButton.tonal(
       onPressed: busy ? null : onAction,
@@ -365,10 +373,13 @@ class _CenteredNote extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Text(text,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       ),
     );
   }

@@ -14,15 +14,14 @@ class CompetitionEmblem extends StatelessWidget {
   final double size;
 
   _Glyph get _glyph => switch (leagueId) {
-        'wm2026' => _Glyph.globe,
-        'bundesliga' ||
-        'bundesliga2' ||
-        'liga3' ||
-        'dfb_pokal' ||
-        'frauen_bundesliga' =>
-          _Glyph.football,
-        _ => _Glyph.chevron,
-      };
+    'wm2026' => _Glyph.globe,
+    'bundesliga' ||
+    'bundesliga2' ||
+    'liga3' ||
+    'dfb_pokal' ||
+    'frauen_bundesliga' => _Glyph.football,
+    _ => _Glyph.chevron,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -74,19 +73,24 @@ class _EmblemPainter extends CustomPainter {
     // Globus: Kreis, Äquator und ein Meridian (vertikale Ellipse).
     canvas.drawCircle(c, r, line);
     canvas.drawLine(Offset(c.dx - r, c.dy), Offset(c.dx + r, c.dy), line);
-    canvas.drawOval(
-        Rect.fromCenter(center: c, width: r, height: 2 * r), line);
+    canvas.drawOval(Rect.fromCenter(center: c, width: r, height: 2 * r), line);
     // Snow-Breitenkreis oberhalb des Äquators.
     final thin = Paint()
       ..color = MatchUpColors.snow.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.03
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(c.dx - r * 0.82, c.dy - r * 0.52),
-        Offset(c.dx + r * 0.82, c.dy - r * 0.52), thin);
+    canvas.drawLine(
+      Offset(c.dx - r * 0.82, c.dy - r * 0.52),
+      Offset(c.dx + r * 0.82, c.dy - r * 0.52),
+      thin,
+    );
     // Roter Akzent als „Ball im Orbit".
-    canvas.drawCircle(Offset(c.dx + r * 0.95, c.dy - r * 0.95), s * 0.055,
-        Paint()..color = MatchUpColors.red);
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.95, c.dy - r * 0.95),
+      s * 0.055,
+      Paint()..color = MatchUpColors.red,
+    );
   }
 
   void _football(Canvas canvas, Offset c, double s) {
@@ -94,12 +98,13 @@ class _EmblemPainter extends CustomPainter {
     // Ball: heller Kreis mit grünem Rand.
     canvas.drawCircle(c, r, Paint()..color = MatchUpColors.snow);
     canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..color = MatchUpColors.green
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.04);
+      c,
+      r,
+      Paint()
+        ..color = MatchUpColors.green
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.04,
+    );
     // Mittiges Fünfeck.
     final rp = r * 0.45;
     final pent = <Offset>[

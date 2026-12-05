@@ -6,8 +6,9 @@ import '../models/fantasy_models.dart';
 /// Pick-Folge der ersten Runde: **der Tabellenletzte zuerst, der Erste
 /// zuletzt**, danach Snake wie immer. [standings] ist die Tabelle in der
 /// Reihenfolge, in der die App sie anzeigt (`h2hStandings`, Erster vorn).
-List<String> resetReihenfolge(List<H2HRecord> standings) =>
-    [for (final r in standings.reversed) r.managerId];
+List<String> resetReihenfolge(List<H2HRecord> standings) => [
+  for (final r in standings.reversed) r.managerId,
+];
 
 /// Die Manager, wie der Draft-Raum sie in dieser Phase sieht: in der
 /// Reset-Phase mit der Reset-Position als Draft-Position.
@@ -20,13 +21,12 @@ List<FantasyManager> managerFuerDraft(
   String phase,
 ) {
   if (phase != 'reset') return managers;
-  return [
-    for (final m in managers)
-      m.mitDraftPosition(m.resetPosition),
-  ];
+  return [for (final m in managers) m.mitDraftPosition(m.resetPosition)];
 }
 
 /// Nur die Picks der laufenden Phase — die Pick-Nummern beginnen je Phase
 /// wieder bei 1.
-List<DraftPick> picksDerPhase(List<DraftPick> picks, String phase) =>
-    [for (final p in picks) if (p.phase == phase) p];
+List<DraftPick> picksDerPhase(List<DraftPick> picks, String phase) => [
+  for (final p in picks)
+    if (p.phase == phase) p,
+];

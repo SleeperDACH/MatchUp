@@ -58,8 +58,9 @@ String vereinKanonisch(String name) => name
     .toLowerCase()
     .replaceAll(RegExp(r'[0-9.]'), '')
     .replaceAll(
-        RegExp(r'(^|\s)(fc|sv|sc|tsg|vfb|vfl|fsv|tsv|bsc|spvgg|msv|kfc)(\s|$)'),
-        ' ')
+      RegExp(r'(^|\s)(fc|sv|sc|tsg|vfb|vfl|fsv|tsv|bsc|spvgg|msv|kfc)(\s|$)'),
+      ' ',
+    )
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 

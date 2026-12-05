@@ -57,16 +57,18 @@ class AbfrageBuendel {
     final laeuft = _laufend[schluessel];
     if (laeuft != null) return laeuft.then((w) => w as T);
 
-    final future = abruf().then((wert) {
-      _fertig[schluessel] = (wert: wert, zeit: jetzt());
-      return wert;
-    }).whenComplete(() {
-      // **Klammern, kein Pfeil.** `Map.remove` liefert den gespeicherten Wert
-      // zurück — und der ist hier selbst ein `Future`. Ein `whenComplete`,
-      // dessen Rückruf ein Future zurückgibt, wartet darauf: Die Abfrage
-      // wartete damit auf sich selbst und wurde nie fertig.
-      _laufend.remove(schluessel);
-    });
+    final future = abruf()
+        .then((wert) {
+          _fertig[schluessel] = (wert: wert, zeit: jetzt());
+          return wert;
+        })
+        .whenComplete(() {
+          // **Klammern, kein Pfeil.** `Map.remove` liefert den gespeicherten Wert
+          // zurück — und der ist hier selbst ein `Future`. Ein `whenComplete`,
+          // dessen Rückruf ein Future zurückgibt, wartet darauf: Die Abfrage
+          // wartete damit auf sich selbst und wurde nie fertig.
+          _laufend.remove(schluessel);
+        });
     _laufend[schluessel] = future;
     // **Ein Fehler braucht immer einen Zuhörer.** Die Frager bekommen ihn
     // über ihre eigenen Futures; ohne diesen stillen Mithörer fiele er, wenn

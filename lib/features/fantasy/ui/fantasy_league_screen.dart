@@ -755,7 +755,6 @@ class _FokusKachel extends StatelessWidget {
 /// den halben Schirm einnimmt: 36 Punkte statt eines 44er-Kreises auf einer
 /// 100 Punkte hohen Karte. Die Farbe trägt das Symbol, nicht der Text.
 
-
 class _LeagueTipspielButton extends ConsumerWidget {
   const _LeagueTipspielButton({required this.league, required this.isAdmin});
 

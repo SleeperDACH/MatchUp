@@ -102,8 +102,11 @@ class ManagerSaisonTab extends ConsumerWidget {
     }
 
     final byId = {for (final m in managers) m.userId: m};
-    final standings = h2hStandings(grundlage.ids, grundlage.summen,
-        remisGrenze: grundlage.remis);
+    final standings = h2hStandings(
+      grundlage.ids,
+      grundlage.summen,
+      remisGrenze: grundlage.remis,
+    );
     final platzIndex = standings.indexWhere((r) => r.managerId == managerId);
     final record = platzIndex < 0 ? null : standings[platzIndex];
     final nochNichtsGewertet = standings.every((r) => r.played == 0);
@@ -222,10 +225,7 @@ class ManagerSaisonTab extends ConsumerWidget {
 
 /// Kopf des Reiters: Bilanz, Platz und erzielte Punkte in einer Leiste.
 class _Bilanz extends StatelessWidget {
-  const _Bilanz({
-    required this.record,
-    required this.platz,
-  });
+  const _Bilanz({required this.record, required this.platz});
 
   final H2HRecord? record;
   final int? platz;

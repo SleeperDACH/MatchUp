@@ -31,12 +31,12 @@ class ChatMessage {
   final String? replyTo;
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
-        id: json['id'] as String,
-        userId: json['user_id'] as String?,
-        body: json['body'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        isSystem: json['is_system'] as bool? ?? false,
-        tradeId: json['trade_id'] as String?,
-        replyTo: json['reply_to'] as String?,
-      );
+    id: json['id'] as String,
+    userId: json['user_id'] as String?,
+    body: json['body'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    isSystem: json['is_system'] as bool? ?? false,
+    tradeId: json['trade_id'] as String?,
+    replyTo: json['reply_to'] as String?,
+  );
 }

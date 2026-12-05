@@ -22,10 +22,10 @@ class DraftRecht {
   final String besitzer;
 
   factory DraftRecht.fromJson(Map<String, dynamic> json) => DraftRecht(
-        runde: (json['runde'] as num).toInt(),
-        ursprung: json['ursprung'] as String,
-        besitzer: json['besitzer'] as String,
-      );
+    runde: (json['runde'] as num).toInt(),
+    ursprung: json['ursprung'] as String,
+    besitzer: json['besitzer'] as String,
+  );
 }
 
 /// Ein Pick in einem Trade-Angebot (Zeile aus `fantasy_trade_picks`):
@@ -44,11 +44,11 @@ class TradePick {
   final String ursprung;
 
   factory TradePick.fromJson(Map<String, dynamic> json) => TradePick(
-        tradeId: json['trade_id'] as String,
-        giver: json['giver'] as String,
-        runde: (json['runde'] as num).toInt(),
-        ursprung: json['ursprung'] as String,
-      );
+    tradeId: json['trade_id'] as String,
+    giver: json['giver'] as String,
+    runde: (json['runde'] as num).toInt(),
+    ursprung: json['ursprung'] as String,
+  );
 
   PickKey get key => (runde: runde, ursprung: ursprung);
 }
@@ -58,8 +58,8 @@ typedef PickKey = ({int runde, String ursprung});
 
 /// Gehandelte Picks als Nachschlagetabelle.
 Map<PickKey, String> rechteKarte(Iterable<DraftRecht> rechte) => {
-      for (final r in rechte) (runde: r.runde, ursprung: r.ursprung): r.besitzer,
-    };
+  for (final r in rechte) (runde: r.runde, ursprung: r.ursprung): r.besitzer,
+};
 
 /// Wem gehört Runde [runde] von [ursprung]?
 String besitzerVon(Map<PickKey, String> rechte, int runde, String ursprung) =>
@@ -116,16 +116,21 @@ List<PickSlot> resetPicks({
           runde: r,
           nummerInRunde: i + 1,
           ursprung: reihenfolge[r.isOdd ? i : n - 1 - i],
-          besitzer:
-              besitzerVon(rechte, r, reihenfolge[r.isOdd ? i : n - 1 - i]),
+          besitzer: besitzerVon(
+            rechte,
+            r,
+            reihenfolge[r.isOdd ? i : n - 1 - i],
+          ),
           fest: fest,
         ),
   ];
 }
 
 /// Die Picks, die [managerId] besitzt — in Draft-Reihenfolge.
-List<PickSlot> picksVon(List<PickSlot> alle, String managerId) =>
-    [for (final p in alle) if (p.besitzer == managerId) p];
+List<PickSlot> picksVon(List<PickSlot> alle, String managerId) => [
+  for (final p in alle)
+    if (p.besitzer == managerId) p,
+];
 
 /// Wer im Reset-Draft am Zug ist: der **Besitzer** des Picks. [managers]
 /// tragen die Reset-Position als Draft-Position (`managerFuerDraft`). Ist der

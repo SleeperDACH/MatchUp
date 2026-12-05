@@ -102,8 +102,7 @@ SpielerSchnitt spielerSchnitt({
     einsaetze: einsaetze,
     minutenJeSpieltag: spieltage == 0 ? 0 : minuten / spieltage,
     punkteJeSpieltag: spieltage == 0 ? 0 : punkte / spieltage,
-    minutenJeEinsatz:
-        einsaetze == 0 ? null : minutenMitEinsatz / einsaetze,
+    minutenJeEinsatz: einsaetze == 0 ? null : minutenMitEinsatz / einsaetze,
     punkteJeEinsatz: einsaetze == 0 ? null : punkteMitEinsatz / einsaetze,
   );
 }

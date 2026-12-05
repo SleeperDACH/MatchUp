@@ -29,17 +29,20 @@ Fixture? spielFuerPrognose(List<Fixture> spiele, String verein) {
   if (runde == null) return null;
 
   // Sein Spiel dieser Runde, gespielt oder nicht.
-  final inRunde =
-      _fuerVerein(spiele, verein).where((f) => f.round == runde).toList();
+  final inRunde = _fuerVerein(
+    spiele,
+    verein,
+  ).where((f) => f.round == runde).toList();
   if (inRunde.isNotEmpty) return _frueheste(inRunde);
 
   // Der Verein kann in der aktiven Runde spielfrei sein (Pokal-Wochenende,
   // verlegte Partie, ein Spieler aus einem Verein ohne Ansetzung). Dann gilt
   // sein nächstes Spiel — sonst stünde das Profil ohne Auskunft da, obwohl es
   // eine gibt.
-  final offen = _fuerVerein(spiele, verein)
-      .where((f) => f.status != FixtureStatus.finished)
-      .toList();
+  final offen = _fuerVerein(
+    spiele,
+    verein,
+  ).where((f) => f.status != FixtureStatus.finished).toList();
   return offen.isEmpty ? null : _frueheste(offen);
 }
 
@@ -65,18 +68,21 @@ int? aktiveRunde(List<Fixture> spiele) {
 /// also mehrere Tage, an denen die Frage „spielt er?" trotzdem gestellt wird.
 /// „Zuletzt stand er in der Startelf" ist darauf eine echte Antwort.
 Fixture? letztesGespieltes(List<Fixture> spiele, String verein) {
-  final fertig = _fuerVerein(spiele, verein)
-      .where((f) => f.status == FixtureStatus.finished)
-      .toList();
+  final fertig = _fuerVerein(
+    spiele,
+    verein,
+  ).where((f) => f.status == FixtureStatus.finished).toList();
   if (fertig.isEmpty) return null;
   fertig.sort((a, b) => b.kickoff.compareTo(a.kickoff));
   return fertig.first;
 }
 
 Iterable<Fixture> _fuerVerein(List<Fixture> spiele, String verein) =>
-    spiele.where((f) =>
-        vereinKanonisch(f.home.name) == vereinKanonisch(verein) ||
-        vereinKanonisch(f.away.name) == vereinKanonisch(verein));
+    spiele.where(
+      (f) =>
+          vereinKanonisch(f.home.name) == vereinKanonisch(verein) ||
+          vereinKanonisch(f.away.name) == vereinKanonisch(verein),
+    );
 
 Fixture _frueheste(List<Fixture> xs) {
   xs.sort((a, b) => a.kickoff.compareTo(b.kickoff));
@@ -172,11 +178,9 @@ class PrognoseElf {
 
   bool get fortgeschrieben => ausRunde != null;
 
-  bool enthaelt(String playerId) =>
-      elf.any((s) => s.playerId == playerId);
+  bool enthaelt(String playerId) => elf.any((s) => s.playerId == playerId);
 
-  bool aufBank(String playerId) =>
-      bank.any((s) => s.playerId == playerId);
+  bool aufBank(String playerId) => bank.any((s) => s.playerId == playerId);
 
   /// Die Elf in **Reihen**, von hinten nach vorn — Reihe 0 ist der Torwart.
   ///
@@ -194,15 +198,17 @@ class PrognoseElf {
       final schluessel = nach.keys.toList()..sort();
       return [
         for (final k in schluessel)
-          nach[k]!
-            ..sort((a, b) => (a.spalte ?? 99).compareTo(b.spalte ?? 99))
+          nach[k]!..sort((a, b) => (a.spalte ?? 99).compareTo(b.spalte ?? 99)),
       ];
     }
 
     final bloecke = _formationsBloecke(formation);
     if (bloecke == null) return [elf];
-    final sortiert = [...elf]..sort((a, b) =>
-        (a.formationsPosition ?? 99).compareTo(b.formationsPosition ?? 99));
+    final sortiert = [...elf]
+      ..sort(
+        (a, b) =>
+            (a.formationsPosition ?? 99).compareTo(b.formationsPosition ?? 99),
+      );
     final out = <List<PrognoseSpieler>>[];
     var i = 0;
     for (final n in bloecke) {
@@ -224,14 +230,14 @@ class PrognoseElf {
     if (rows.isEmpty) return null;
 
     PrognoseSpieler ausZeile(Map<String, dynamic> r) => PrognoseSpieler(
-          playerId: r['player_id'] as String,
-          name: (r['player_name'] as String?) ?? '',
-          nummer: (r['jersey_number'] as num?)?.toInt(),
-          formationsPosition: (r['formation_position'] as num?)?.toInt(),
-          reihe: _rasterTeil(r['formation_field'], 0),
-          spalte: _rasterTeil(r['formation_field'], 1),
-          bank: r['bank'] == true,
-        );
+      playerId: r['player_id'] as String,
+      name: (r['player_name'] as String?) ?? '',
+      nummer: (r['jersey_number'] as num?)?.toInt(),
+      formationsPosition: (r['formation_position'] as num?)?.toInt(),
+      reihe: _rasterTeil(r['formation_field'], 0),
+      spalte: _rasterTeil(r['formation_field'], 1),
+      bank: r['bank'] == true,
+    );
 
     int nachPosition(PrognoseSpieler a, PrognoseSpieler b) =>
         (a.formationsPosition ?? 99).compareTo(b.formationsPosition ?? 99);
@@ -279,9 +285,7 @@ int? _rasterTeil(Object? feld, int teil) {
 /// „3-4-2-1" → [1, 3, 4, 2, 1] — der Torwart kommt vorn dazu.
 List<int>? _formationsBloecke(String? formation) {
   if (formation == null || formation.isEmpty) return null;
-  final zahlen = [
-    for (final t in formation.split('-')) int.tryParse(t.trim())
-  ];
+  final zahlen = [for (final t in formation.split('-')) int.tryParse(t.trim())];
   if (zahlen.isEmpty || zahlen.any((z) => z == null)) return null;
   return [1, ...zahlen.cast<int>()];
 }

@@ -37,18 +37,23 @@ class MessagingRepository {
   /// jederzeit liefert. Ein zurückgesetztes Socket ist ein Grund, neu zu
   /// verbinden — keiner, den Verlauf wegzuwerfen.
   Stream<List<DirectMessage>> messagesStream() => liveMitRueckfall(
-        abfrage: messages,
-        strom: () => _client
-            .from('direct_messages')
-            .stream(primaryKey: ['id'])
-            // Älteste zuerst — neue Nachrichten erscheinen unten (wie im
-            // Liga-Chat).
-            .order('created_at', ascending: true)
-            .map((rows) => rows.map(DirectMessage.fromJson).toList()),
-      );
+    abfrage: messages,
+    strom: () => _client
+        .from('direct_messages')
+        .stream(primaryKey: ['id'])
+        // Älteste zuerst — neue Nachrichten erscheinen unten (wie im
+        // Liga-Chat).
+        .order('created_at', ascending: true)
+        .map((rows) => rows.map(DirectMessage.fromJson).toList()),
+  );
 
-  Future<void> sendMessage(String recipientId, String body,
-      {String? tradeId, String? inviteLeagueId, String? inviteCode}) async {
+  Future<void> sendMessage(
+    String recipientId,
+    String body, {
+    String? tradeId,
+    String? inviteLeagueId,
+    String? inviteCode,
+  }) async {
     final uid = _uid;
     if (uid == null) throw StateError('Nicht angemeldet');
     await _client.from('direct_messages').insert({
@@ -82,9 +87,7 @@ class MessagingRepository {
         .from('profiles')
         .select('id, username')
         .inFilter('id', ids.toList());
-    return {
-      for (final r in rows) r['id'] as String: r['username'] as String,
-    };
+    return {for (final r in rows) r['id'] as String: r['username'] as String};
   }
 
   /// Profilbild-Infos (Bild oder Emoji+Farbe) für eine Menge von Nutzer-IDs.
@@ -99,7 +102,7 @@ class MessagingRepository {
         r['id'] as String: (
           url: r['avatar_url'] as String?,
           emoji: r['avatar_emoji'] as String?,
-          color: r['avatar_color'] as String?
+          color: r['avatar_color'] as String?,
         ),
     };
   }

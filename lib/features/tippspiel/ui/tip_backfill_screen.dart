@@ -35,10 +35,14 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
   /// Der Schlüssel trägt Mitglied **und** Spiel: Beim Wechsel des Mitglieds
   /// sind es andere Tipps, und ein stehen gebliebener Controller schriebe die
   /// Zahlen des Vorgängers in den nächsten Nachtrag.
-  final _felder = <String, ({TextEditingController heim, TextEditingController gast})>{};
+  final _felder =
+      <String, ({TextEditingController heim, TextEditingController gast})>{};
 
   ({TextEditingController heim, TextEditingController gast}) _feld(
-      String fixtureId, int? vorherHeim, int? vorherGast) {
+    String fixtureId,
+    int? vorherHeim,
+    int? vorherGast,
+  ) {
     final key = '$_memberId:$fixtureId';
     return _felder.putIfAbsent(
       key,
@@ -59,21 +63,25 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
   }
 
   /// Ein Speichern für den ganzen Spieltag.
-  Future<void> _speichern(List<Fixture> fixtures,
-      Map<String, MemberTip> memberTips) async {
+  Future<void> _speichern(
+    List<Fixture> fixtures,
+    Map<String, MemberTip> memberTips,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     final pruefung = pruefeNachtrag([
       for (final f in fixtures)
         NachtragZeile(
           fixtureId: f.id,
-          heim: _feld(f.id, memberTips[f.id]?.homeGoals,
-                  memberTips[f.id]?.awayGoals)
-              .heim
-              .text,
-          gast: _feld(f.id, memberTips[f.id]?.homeGoals,
-                  memberTips[f.id]?.awayGoals)
-              .gast
-              .text,
+          heim: _feld(
+            f.id,
+            memberTips[f.id]?.homeGoals,
+            memberTips[f.id]?.awayGoals,
+          ).heim.text,
+          gast: _feld(
+            f.id,
+            memberTips[f.id]?.homeGoals,
+            memberTips[f.id]?.awayGoals,
+          ).gast.text,
           vorherHeim: memberTips[f.id]?.homeGoals,
           vorherGast: memberTips[f.id]?.awayGoals,
         ),
@@ -83,32 +91,39 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
     // tippt und bei einem die zweite Zahl vergisst, bekäme sonst ein stilles
     // „gespeichert" und einen fehlenden Tipp.
     if (pruefung.hatFehler) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(pruefung.halbeZeilen.length == 1
-              ? 'Ein Spiel hat nur eine Zahl — bitte beide eintragen.'
-              : '${pruefung.halbeZeilen.length} Spiele haben nur eine Zahl '
-                  '— bitte beide eintragen.')));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            pruefung.halbeZeilen.length == 1
+                ? 'Ein Spiel hat nur eine Zahl — bitte beide eintragen.'
+                : '${pruefung.halbeZeilen.length} Spiele haben nur eine Zahl '
+                      '— bitte beide eintragen.',
+          ),
+        ),
+      );
       return;
     }
     if (!pruefung.gibtEsWasZuTun) {
-      messenger.showSnackBar(
-          const SnackBar(content: Text('Nichts geändert.')));
+      messenger.showSnackBar(const SnackBar(content: Text('Nichts geändert.')));
       return;
     }
 
     setState(() => _speichert = true);
     try {
-      final n = await ref.read(tipRoundRepositoryProvider).adminSetTips(
-          widget.round.id, _memberId!, pruefung.zuSpeichern);
+      final n = await ref
+          .read(tipRoundRepositoryProvider)
+          .adminSetTips(widget.round.id, _memberId!, pruefung.zuSpeichern);
       ref.invalidate(allRoundTipsProvider(widget.round.id));
-      messenger.showSnackBar(SnackBar(
-          content: Text(n == 1
-              ? 'Ein Tipp nachgetragen.'
-              : '$n Tipps nachgetragen.')));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            n == 1 ? 'Ein Tipp nachgetragen.' : '$n Tipps nachgetragen.',
+          ),
+        ),
+      );
     } catch (e) {
       // Der Server schreibt alles oder nichts — es steht also nichts halb da.
-      messenger.showSnackBar(
-          SnackBar(content: Text('Nichts gespeichert: $e')));
+      messenger.showSnackBar(SnackBar(content: Text('Nichts gespeichert: $e')));
     } finally {
       if (mounted) setState(() => _speichert = false);
     }
@@ -117,24 +132,28 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final members = ref.watch(roundMembersProvider(widget.round.id)).valueOrNull ??
+    final members =
+        ref.watch(roundMembersProvider(widget.round.id)).valueOrNull ??
         const <RoundMember>[];
     final current = ref.watch(currentRoundProvider).valueOrNull ?? 1;
-    final rounds = ref.watch(availableRoundsProvider).valueOrNull ??
-        const <RoundInfo>[];
-    final minRound =
-        rounds.isEmpty ? 1 : rounds.map((r) => r.number).reduce(math.min);
-    final maxRound =
-        rounds.isEmpty ? 34 : rounds.map((r) => r.number).reduce(math.max);
+    final rounds =
+        ref.watch(availableRoundsProvider).valueOrNull ?? const <RoundInfo>[];
+    final minRound = rounds.isEmpty
+        ? 1
+        : rounds.map((r) => r.number).reduce(math.min);
+    final maxRound = rounds.isEmpty
+        ? 34
+        : rounds.map((r) => r.number).reduce(math.max);
     final md = (_matchday ?? current).clamp(minRound, maxRound);
 
     final fixtures =
         ref.watch(roundFixturesProvider(md)).valueOrNull ?? const <Fixture>[];
-    final allTips = ref.watch(allRoundTipsProvider(widget.round.id)).valueOrNull ??
+    final allTips =
+        ref.watch(allRoundTipsProvider(widget.round.id)).valueOrNull ??
         const <MemberTip>[];
     final memberTips = {
       for (final t in allTips)
-        if (t.userId == _memberId) t.fixtureId: t
+        if (t.userId == _memberId) t.fixtureId: t,
     };
 
     return Scaffold(
@@ -145,10 +164,9 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
           Text(
             'Trage Tipps für ein Mitglied nach — auch nach Anstoß. Praktisch, '
             'wenn jemand das Tippen vergessen hat.',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: scheme.onSurfaceVariant),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
@@ -169,32 +187,39 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
           // Spieltag-Auswahl.
           Row(
             children: [
-              Text('Spieltag',
-                  style: Theme.of(context).textTheme.titleMedium),
+              Text('Spieltag', style: Theme.of(context).textTheme.titleMedium),
               const Spacer(),
               IconButton(
                 // Die „Spieltag"-Beschriftung steht links in der Zeile, die
                 // Zahl zwischen den Pfeilen — vorgelesen ergab das drei
                 // Stationen, von denen keine sagte, wohin ein Pfeil führt.
-                tooltip:
-                    md > minRound ? 'Zurück zu Spieltag ${md - 1}' : 'Zurück',
+                tooltip: md > minRound
+                    ? 'Zurück zu Spieltag ${md - 1}'
+                    : 'Zurück',
                 icon: const Icon(Icons.chevron_left),
-                onPressed:
-                    md > minRound ? () => setState(() => _matchday = md - 1) : null,
+                onPressed: md > minRound
+                    ? () => setState(() => _matchday = md - 1)
+                    : null,
               ),
               Container(
                 width: 44,
                 alignment: Alignment.center,
-                child: Text('$md',
-                    style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.bold)),
+                child: Text(
+                  '$md',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               IconButton(
-                tooltip:
-                    md < maxRound ? 'Weiter zu Spieltag ${md + 1}' : 'Weiter',
+                tooltip: md < maxRound
+                    ? 'Weiter zu Spieltag ${md + 1}'
+                    : 'Weiter',
                 icon: const Icon(Icons.chevron_right),
-                onPressed:
-                    md < maxRound ? () => setState(() => _matchday = md + 1) : null,
+                onPressed: md < maxRound
+                    ? () => setState(() => _matchday = md + 1)
+                    : null,
               ),
             ],
           ),
@@ -202,21 +227,23 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
           if (_memberId == null)
             Padding(
               padding: const EdgeInsets.all(24),
-              child: Text('Wähle oben ein Mitglied, um Tipps nachzutragen.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: scheme.onSurfaceVariant)),
+              child: Text(
+                'Wähle oben ein Mitglied, um Tipps nachzutragen.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
             )
           else if (fixtures.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Skelett(),
-            )
+            const Padding(padding: EdgeInsets.all(24), child: Skelett())
           else
             for (final f in fixtures)
               _BackfillRow(
                 fixture: f,
-                felder: _feld(f.id, memberTips[f.id]?.homeGoals,
-                    memberTips[f.id]?.awayGoals),
+                felder: _feld(
+                  f.id,
+                  memberTips[f.id]?.homeGoals,
+                  memberTips[f.id]?.awayGoals,
+                ),
               ),
         ],
       ),
@@ -232,9 +259,9 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
                   onPressed: _speichert
                       ? null
                       : () => _speichern(fixtures, memberTips),
-                  child: Text(_speichert
-                      ? 'Speichere …'
-                      : 'Spieltag $md speichern'),
+                  child: Text(
+                    _speichert ? 'Speichere …' : 'Spieltag $md speichern',
+                  ),
                 ),
               ),
             ),
@@ -269,10 +296,12 @@ class _BackfillRow extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(f.home.shortName,
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                child: Text(
+                  f.home.shortName,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               const SizedBox(width: 8),
               _numField(felder.heim),
@@ -283,19 +312,23 @@ class _BackfillRow extends StatelessWidget {
               _numField(felder.gast),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(f.away.shortName,
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  f.away.shortName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(info,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(color: scheme.onSurfaceVariant)),
+            child: Text(
+              info,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ),
           const Divider(height: 8),
         ],
@@ -304,19 +337,19 @@ class _BackfillRow extends StatelessWidget {
   }
 
   Widget _numField(TextEditingController c) => SizedBox(
-        width: 44,
-        child: TextField(
-          controller: c,
-          textAlign: TextAlign.center,
-          keyboardType: TextInputType.number,
-          maxLength: 2,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-            counterText: '',
-            contentPadding: EdgeInsets.symmetric(vertical: 8),
-          ),
-        ),
-      );
+    width: 44,
+    child: TextField(
+      controller: c,
+      textAlign: TextAlign.center,
+      keyboardType: TextInputType.number,
+      maxLength: 2,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      decoration: const InputDecoration(
+        counterText: '',
+        contentPadding: EdgeInsets.symmetric(vertical: 8),
+      ),
+    ),
+  );
 
   static String _kickoff(DateTime k) {
     final l = k.toLocal();

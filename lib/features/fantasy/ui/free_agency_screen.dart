@@ -364,9 +364,7 @@ class _FreeAgencyScreenState extends ConsumerState<FreeAgencyScreen> {
                         'Ø ${formatPoints(punkte[p.id]! / einsaetze[p.id]!)}',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],

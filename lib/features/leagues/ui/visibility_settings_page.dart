@@ -35,11 +35,14 @@ class RequestsBadgeChevron extends StatelessWidget {
             color: scheme.primary,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text('$pending',
-              style: TextStyle(
-                  color: scheme.onPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11)),
+          child: Text(
+            '$pending',
+            style: TextStyle(
+              color: scheme.onPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+            ),
+          ),
         ),
         const SizedBox(width: 4),
         const Icon(Icons.chevron_right),
@@ -89,22 +92,32 @@ class _VisibilitySettingsPageState
     final messenger = ScaffoldMessenger.of(context);
     try {
       if (_isFantasy) {
-        await ref.read(fantasyLeagueRepositoryProvider).updateVisibility(
-            widget.id,
-            visibility: _visibility,
-            joinPolicy: _joinPolicy);
+        await ref
+            .read(fantasyLeagueRepositoryProvider)
+            .updateVisibility(
+              widget.id,
+              visibility: _visibility,
+              joinPolicy: _joinPolicy,
+            );
         ref.invalidate(draftLeagueProvider(widget.id));
         ref.invalidate(myFantasyLeaguesProvider);
       } else {
-        await ref.read(tipRoundRepositoryProvider).updateVisibility(widget.id,
-            visibility: _visibility, joinPolicy: _joinPolicy);
+        await ref
+            .read(tipRoundRepositoryProvider)
+            .updateVisibility(
+              widget.id,
+              visibility: _visibility,
+              joinPolicy: _joinPolicy,
+            );
         ref.invalidate(myRoundsProvider);
       }
       messenger.showSnackBar(
-          const SnackBar(content: Text('Sichtbarkeit gespeichert.')));
+        const SnackBar(content: Text('Sichtbarkeit gespeichert.')),
+      );
     } catch (e) {
       messenger.showSnackBar(
-          SnackBar(content: Text('Speichern fehlgeschlagen: $e')));
+        SnackBar(content: Text('Speichern fehlgeschlagen: $e')),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -129,8 +142,7 @@ class _VisibilitySettingsPageState
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: MitLadekreis(
-                laedt: _saving, child: const Text('Speichern')),
+            child: MitLadekreis(laedt: _saving, child: const Text('Speichern')),
           ),
           if (showRequests) ...[
             const SizedBox(height: 28),

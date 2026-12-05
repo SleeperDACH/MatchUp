@@ -43,22 +43,24 @@ class LigaDuelleBand extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final managers =
-        ref.watch(fantasyManagersProvider(league.id)).valueOrNull;
+    final managers = ref.watch(fantasyManagersProvider(league.id)).valueOrNull;
     final pool = ref.watch(playerPoolProvider).valueOrNull;
     final round = ref.watch(fantasyCurrentRoundProvider).valueOrNull;
     if (managers == null || pool == null || round == null) {
       return const SizedBox.shrink();
     }
     if (managers.length < 2) return const SizedBox.shrink();
-    final roster = ref.watch(leagueRosterProvider(league.id)).valueOrNull ??
+    final roster =
+        ref.watch(leagueRosterProvider(league.id)).valueOrNull ??
         const <RosterEntry>[];
-    final lineups = ref.watch(leagueLineupsProvider(league.id)).valueOrNull ??
+    final lineups =
+        ref.watch(leagueLineupsProvider(league.id)).valueOrNull ??
         const <FantasyLineup>[];
     final weekStats =
         ref.watch(roundStatsProvider(round)).valueOrNull ?? const {};
     final seasonStats = ref.watch(seasonStatsProvider).valueOrNull ?? const {};
-    final allFx = ref.watch(fantasySeasonFixturesProvider).valueOrNull ??
+    final allFx =
+        ref.watch(fantasySeasonFixturesProvider).valueOrNull ??
         const <Fixture>[];
     final myId = ref.watch(currentUserProvider)?.id;
     final abgepfiffen = ref.watch(abgepfiffeneRundenProvider);
@@ -94,11 +96,12 @@ class LigaDuelleBand extends ConsumerWidget {
 
     final roundFx = [
       for (final f in allFx)
-        if (f.round == round) f
+        if (f.round == round) f,
     ];
     final jetzt = DateTime.now();
     final live = roundIsLive(roundFx, jetzt);
-    final started = live ||
+    final started =
+        live ||
         (roundFx.isNotEmpty &&
             roundFx.every((f) => f.status == FixtureStatus.finished));
     final beendet = started && !live;
@@ -114,14 +117,14 @@ class LigaDuelleBand extends ConsumerWidget {
     ];
 
     MatchupSideData seite(String id) => computeSideData(
-          league: league,
-          round: round,
-          managerId: id,
-          byId: playerById,
-          roster: roster,
-          lineups: lineups,
-          stats: weekStats,
-        );
+      league: league,
+      round: round,
+      managerId: id,
+      byId: playerById,
+      roster: roster,
+      lineups: lineups,
+      stats: weekStats,
+    );
 
     final karten = <Widget>[];
     for (final (i, p) in ordered.indexed) {
@@ -141,35 +144,48 @@ class LigaDuelleBand extends ConsumerWidget {
       );
       final chance = prognose.siegchanceHeim;
       final entschieden = prognose.heimFertig && prognose.gastFertig;
-      _DuellSeite daten(String id, double? erwartet, double? c, double gegner) =>
-          _DuellSeite(
-            manager: byId[id],
-            bilanz: bannerBilanz(grundlage, id),
-            punkte: totals[id] ?? 0,
-            gegnerPunkte: gegner,
-            erwartet: erwartet,
-            chance: c,
-            ich: id == myId,
-            remisGrenze: league.remisGrenze ?? 0,
-          );
-      karten.add(_DuellKarte(
-        heim: daten(hId, prognose.heimErwartet, chance, totals[aId] ?? 0),
-        gast: daten(aId, prognose.gastErwartet,
-            chance == null ? null : 1 - chance, totals[hId] ?? 0),
-        // Sind alle 22 durch, ist dieses Duell entschieden — auch wenn der
-        // Spieltag noch läuft (siehe `elfDurch`).
-        started: started,
-        beendet: beendet || (started && entschieden),
-        live: live && !entschieden,
-        onTap: () {
-          // Auf genau diese Paarung im MatchUp-Reiter: Seite merken, Sprung
-          // auslösen (setzt den Spieltag zurück auf den aktuellen), Reiter
-          // wechseln.
-          ref.read(matchupKarussellSeiteProvider(league.id).notifier).state = i;
-          ref.read(matchupSprungProvider(league.id).notifier).state++;
-          DefaultTabController.maybeOf(context)?.animateTo(LigaReiter.matchup);
-        },
-      ));
+      _DuellSeite daten(
+        String id,
+        double? erwartet,
+        double? c,
+        double gegner,
+      ) => _DuellSeite(
+        manager: byId[id],
+        bilanz: bannerBilanz(grundlage, id),
+        punkte: totals[id] ?? 0,
+        gegnerPunkte: gegner,
+        erwartet: erwartet,
+        chance: c,
+        ich: id == myId,
+        remisGrenze: league.remisGrenze ?? 0,
+      );
+      karten.add(
+        _DuellKarte(
+          heim: daten(hId, prognose.heimErwartet, chance, totals[aId] ?? 0),
+          gast: daten(
+            aId,
+            prognose.gastErwartet,
+            chance == null ? null : 1 - chance,
+            totals[hId] ?? 0,
+          ),
+          // Sind alle 22 durch, ist dieses Duell entschieden — auch wenn der
+          // Spieltag noch läuft (siehe `elfDurch`).
+          started: started,
+          beendet: beendet || (started && entschieden),
+          live: live && !entschieden,
+          onTap: () {
+            // Auf genau diese Paarung im MatchUp-Reiter: Seite merken, Sprung
+            // auslösen (setzt den Spieltag zurück auf den aktuellen), Reiter
+            // wechseln.
+            ref.read(matchupKarussellSeiteProvider(league.id).notifier).state =
+                i;
+            ref.read(matchupSprungProvider(league.id).notifier).state++;
+            DefaultTabController.maybeOf(
+              context,
+            )?.animateTo(LigaReiter.matchup);
+          },
+        ),
+      );
     }
     if (karten.isEmpty) return const SizedBox.shrink();
 
@@ -244,9 +260,11 @@ class _DuellKarte extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                    child: Divider(
-                        height: 1,
-                        color: scheme.onSurface.withValues(alpha: 0.08))),
+                  child: Divider(
+                    height: 1,
+                    color: scheme.onSurface.withValues(alpha: 0.08),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
@@ -262,9 +280,11 @@ class _DuellKarte extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                    child: Divider(
-                        height: 1,
-                        color: scheme.onSurface.withValues(alpha: 0.08))),
+                  child: Divider(
+                    height: 1,
+                    color: scheme.onSurface.withValues(alpha: 0.08),
+                  ),
+                ),
               ],
             ),
             _Zeile(seite: gast, started: started, beendet: beendet, live: live),
@@ -293,8 +313,11 @@ class _Zeile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final m = seite.manager;
-    final ausgang = duellErgebnis(seite.punkte, seite.gegnerPunkte,
-        remisGrenze: seite.remisGrenze);
+    final ausgang = duellErgebnis(
+      seite.punkte,
+      seite.gegnerPunkte,
+      remisGrenze: seite.remisGrenze,
+    );
     final verloren = beendet && ausgang < 0;
 
     // Groß: der Stand, vor dem Anpfiff die Prognose gedämpft, sonst ein
@@ -303,8 +326,8 @@ class _Zeile extends StatelessWidget {
     final grossFarbe = !started
         ? scheme.onSurface.withValues(alpha: 0.55)
         : verloren
-            ? scheme.onSurface.withValues(alpha: 0.6)
-            : scheme.onSurface;
+        ? scheme.onSurface.withValues(alpha: 0.6)
+        : scheme.onSurface;
 
     // Klein darunter: Ausgang, Chance oder nichts.
     final String? klein;
@@ -312,7 +335,9 @@ class _Zeile extends StatelessWidget {
     if (beendet) {
       final sieg = ausgang > 0;
       klein = sieg ? 'SIEG' : (verloren ? 'NIEDERLAGE' : 'REMIS');
-      kleinFarbe = sieg ? context.farben.gruen : (verloren ? context.farben.rot : context.farben.neutral);
+      kleinFarbe = sieg
+          ? context.farben.gruen
+          : (verloren ? context.farben.rot : context.farben.neutral);
     } else if (seite.chance != null) {
       final prozent = (seite.chance! * 100).round().clamp(0, 100);
       klein = '$prozent % SIEG';
@@ -358,17 +383,21 @@ class _Zeile extends StatelessWidget {
               ),
               if (seite.bilanz.zeile != null)
                 Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: seite.bilanz.zeile),
-                    if (serie != null) ...[
-                      const TextSpan(text: ' · '),
-                      TextSpan(
-                        text: '$pfeil${serie.anzahl}$buchstabe',
-                        style: TextStyle(
-                            color: serieFarbe, fontWeight: FontWeight.w800),
-                      ),
+                  TextSpan(
+                    children: [
+                      TextSpan(text: seite.bilanz.zeile),
+                      if (serie != null) ...[
+                        const TextSpan(text: ' · '),
+                        TextSpan(
+                          text: '$pfeil${serie.anzahl}$buchstabe',
+                          style: TextStyle(
+                            color: serieFarbe,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
                     ],
-                  ]),
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -386,11 +415,14 @@ class _Zeile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (gross == null)
-              Text('–',
-                  style: TextStyle(
-                      fontSize: Schrift.titel,
-                      fontWeight: FontWeight.w800,
-                      color: scheme.onSurfaceVariant))
+              Text(
+                '–',
+                style: TextStyle(
+                  fontSize: Schrift.titel,
+                  fontWeight: FontWeight.w800,
+                  color: scheme.onSurfaceVariant,
+                ),
+              )
             else
               Punktzahl(
                 gross,

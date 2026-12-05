@@ -137,7 +137,11 @@ class _EingabeBlattState extends State<EingabeBlatt> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 24, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+          20,
+          24,
+          20,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -174,8 +178,9 @@ class _EingabeBlattState extends State<EingabeBlatt> {
                   maxLength: f.maxLaenge,
                   textCapitalization: f.grossschreibung,
                   autocorrect: f.autokorrektur && !f.verdeckt,
-                  textInputAction:
-                      i == letztes ? TextInputAction.done : TextInputAction.next,
+                  textInputAction: i == letztes
+                      ? TextInputAction.done
+                      : TextInputAction.next,
                   decoration: InputDecoration(labelText: f.label),
                   onChanged: (_) {
                     if (_fehler != null) setState(() => _fehler = null);

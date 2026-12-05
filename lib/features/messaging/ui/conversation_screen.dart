@@ -62,7 +62,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     // Solange der Chat offen ist, gilt er als gelesen (roter Punkt verschwindet).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(dmLastReadProvider(partnerId).notifier).markRead(DateTime.now());
+        ref
+            .read(dmLastReadProvider(partnerId).notifier)
+            .markRead(DateTime.now());
       }
     });
     // Liga-Einladungen dieses Gesprächs (Nachricht-ID → Einladung) für die
@@ -71,19 +73,23 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       for (final m in ref.watch(directMessagesProvider).valueOrNull ?? const [])
         if ((m.senderId == partnerId || m.recipientId == partnerId) &&
             m.isLeagueInvite)
-          m.id: m
+          m.id: m,
     };
-    final messages = ref.watch(directMessagesProvider).whenData((all) => [
-          for (final m in all)
-            if (m.senderId == partnerId || m.recipientId == partnerId)
-              ChatMessage(
-                id: m.id,
-                userId: m.senderId,
-                body: m.body,
-                createdAt: m.createdAt,
-                tradeId: m.tradeId,
-              ),
-        ]);
+    final messages = ref
+        .watch(directMessagesProvider)
+        .whenData(
+          (all) => [
+            for (final m in all)
+              if (m.senderId == partnerId || m.recipientId == partnerId)
+                ChatMessage(
+                  id: m.id,
+                  userId: m.senderId,
+                  body: m.body,
+                  createdAt: m.createdAt,
+                  tradeId: m.tradeId,
+                ),
+          ],
+        );
 
     final partnerAvatars =
         ref.watch(conversationAvatarsProvider).valueOrNull ?? const {};
@@ -93,13 +99,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       appBar: AppBar(
         // Kopf antippen → Profil des Partners (mit „Freund hinzufügen").
         title: InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
               builder: (_) => UserProfileScreen(
-                    userId: partnerId,
-                    name: partnerName,
-                    avatar: partnerAvatar,
-                    showMessageButton: false,
-                  ))),
+                userId: partnerId,
+                name: partnerName,
+                avatar: partnerAvatar,
+                showMessageButton: false,
+              ),
+            ),
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -112,7 +121,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               ),
               const SizedBox(width: 10),
               Flexible(
-                  child: Text(partnerName, overflow: TextOverflow.ellipsis)),
+                child: Text(partnerName, overflow: TextOverflow.ellipsis),
+              ),
             ],
           ),
         ),
@@ -176,13 +186,15 @@ class _LeagueInviteCardState extends ConsumerState<_LeagueInviteCard> {
         _joining = false;
         _joined = true;
       });
-      messenger
-          .showSnackBar(const SnackBar(content: Text('Liga beigetreten 🎉')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Liga beigetreten 🎉')),
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _joining = false);
       messenger.showSnackBar(
-          SnackBar(content: Text('Beitreten fehlgeschlagen: $e')));
+        SnackBar(content: Text('Beitreten fehlgeschlagen: $e')),
+      );
     }
   }
 
@@ -201,7 +213,8 @@ class _LeagueInviteCardState extends ConsumerState<_LeagueInviteCard> {
             ? const SizedBox(
                 width: 16,
                 height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2))
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
             : const Text('Beitreten'),
       );
     }
@@ -217,8 +230,10 @@ class _LeagueInviteCardState extends ConsumerState<_LeagueInviteCard> {
           Icon(Icons.sports_esports_outlined, color: scheme.primary),
           const SizedBox(width: 10),
           const Expanded(
-            child: Text('Liga-Einladung',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              'Liga-Einladung',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
           const SizedBox(width: 8),
           action,

@@ -1088,7 +1088,7 @@ class _FavoritSpielZeile extends StatelessWidget {
                       Text(
                         tag,
                         style: TextStyle(
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                          color: scheme.onSurfaceVariant,
                           fontSize: Schrift.label,
                           fontWeight: FontWeight.w700,
                           height: 1.1,
@@ -2299,10 +2299,7 @@ class _InfoCard extends StatelessWidget {
                 technisch!,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11),
               ),
             ],
           ],

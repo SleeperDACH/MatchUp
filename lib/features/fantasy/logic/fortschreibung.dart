@@ -74,21 +74,22 @@ PrognoseElf? fortgeschriebeneElf({
   };
 
   FantasyPlayer? ersatzFuer(PlayerPosition pos) {
-    final frei = [
-      for (final p in vereinsKader)
-        if (p.position == pos &&
-            !p.abgewandert &&
-            !kannNicht.contains(p.id) &&
-            !belegt.contains(p.id))
-          p,
-    ]..sort((a, b) {
-        final ma = minuten[a.id] ?? 0;
-        final mb = minuten[b.id] ?? 0;
-        // Meiste Minuten zuerst; bei Gleichstand der Name, damit die Liste
-        // zwischen zwei Aufbauten nicht springt.
-        if (ma != mb) return mb.compareTo(ma);
-        return a.name.compareTo(b.name);
-      });
+    final frei =
+        [
+          for (final p in vereinsKader)
+            if (p.position == pos &&
+                !p.abgewandert &&
+                !kannNicht.contains(p.id) &&
+                !belegt.contains(p.id))
+              p,
+        ]..sort((a, b) {
+          final ma = minuten[a.id] ?? 0;
+          final mb = minuten[b.id] ?? 0;
+          // Meiste Minuten zuerst; bei Gleichstand der Name, damit die Liste
+          // zwischen zwei Aufbauten nicht springt.
+          if (ma != mb) return mb.compareTo(ma);
+          return a.name.compareTo(b.name);
+        });
     return frei.isEmpty ? null : frei.first;
   }
 
@@ -109,32 +110,36 @@ PrognoseElf? fortgeschriebeneElf({
       // **Ein offener Platz ist besser als ein falscher.** Lieber sichtbar
       // leer als ein Stürmer im Tor — dieselbe Regel wie beim unbesetzten
       // Torwart im Duell (0120).
-      neu.add(PrognoseSpieler(
-        playerId: '',
-        name: '',
-        formationsPosition: s.formationsPosition,
-        reihe: s.reihe,
-        spalte: s.spalte,
-        offen: true,
-        fuer: s.name,
-      ));
+      neu.add(
+        PrognoseSpieler(
+          playerId: '',
+          name: '',
+          formationsPosition: s.formationsPosition,
+          reihe: s.reihe,
+          spalte: s.spalte,
+          offen: true,
+          fuer: s.name,
+        ),
+      );
       continue;
     }
 
     belegt.add(ersatz.id);
-    neu.add(PrognoseSpieler(
-      playerId: ersatz.id,
-      name: ersatz.name,
-      nummer: nummerVon[ersatz.id],
-      // **Er erbt den Platz im Raster.** Die Formation der Vorwoche bleibt
-      // damit stehen; ohne das fiele die Elf beim ersten Ausfall in eine
-      // einzige Reihe zusammen.
-      formationsPosition: s.formationsPosition,
-      reihe: s.reihe,
-      spalte: s.spalte,
-      ersatz: true,
-      fuer: s.name,
-    ));
+    neu.add(
+      PrognoseSpieler(
+        playerId: ersatz.id,
+        name: ersatz.name,
+        nummer: nummerVon[ersatz.id],
+        // **Er erbt den Platz im Raster.** Die Formation der Vorwoche bleibt
+        // damit stehen; ohne das fiele die Elf beim ersten Ausfall in eine
+        // einzige Reihe zusammen.
+        formationsPosition: s.formationsPosition,
+        reihe: s.reihe,
+        spalte: s.spalte,
+        ersatz: true,
+        fuer: s.name,
+      ),
+    );
   }
 
   return PrognoseElf(

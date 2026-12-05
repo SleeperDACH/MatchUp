@@ -473,14 +473,13 @@ final allRoundTipsProvider = FutureProvider.family<List<MemberTip>, String>((
 
 /// Nur meine Tipps einer Runde — für Zählungen wie „3 Tipps offen", die
 /// keine fremden Tipps brauchen.
-final meineRundenTippsProvider =
-    FutureProvider.family<List<MemberTip>, String>((ref, roundId) {
-  final myId = ref.watch(currentUserProvider)?.id;
-  if (myId == null) return const <MemberTip>[];
-  return ref
-      .watch(tipRoundRepositoryProvider)
-      .allTips(roundId, nur: {myId});
-});
+final meineRundenTippsProvider = FutureProvider.family<List<MemberTip>, String>(
+  (ref, roundId) {
+    final myId = ref.watch(currentUserProvider)?.id;
+    if (myId == null) return const <MemberTip>[];
+    return ref.watch(tipRoundRepositoryProvider).allTips(roundId, nur: {myId});
+  },
+);
 
 /// Abgegebene Bonustipp-Antworten einer Runde (alle Mitglieder).
 final bonusAnswersProvider = FutureProvider.family<List<BonusAnswer>, String>((

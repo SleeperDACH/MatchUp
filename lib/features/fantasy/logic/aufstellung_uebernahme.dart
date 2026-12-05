@@ -30,14 +30,15 @@ Set<String>? uebernommeneElf(
   final diese = meine.where((l) => l.round == runde && l.playerIds.isNotEmpty);
   if (diese.isNotEmpty) return _gefiltert(diese.first.playerIds, kader);
 
-  final frueher = meine
-      .where((l) => l.round < runde && l.playerIds.isNotEmpty)
-      .toList()
-    ..sort((a, b) => b.round.compareTo(a.round));
+  final frueher =
+      meine.where((l) => l.round < runde && l.playerIds.isNotEmpty).toList()
+        ..sort((a, b) => b.round.compareTo(a.round));
   if (frueher.isEmpty) return null;
   final elf = _gefiltert(frueher.first.playerIds, kader);
   return elf.isEmpty ? null : elf;
 }
 
-Set<String> _gefiltert(Iterable<String> ids, Set<String> kader) =>
-    {for (final id in ids) if (kader.contains(id)) id};
+Set<String> _gefiltert(Iterable<String> ids, Set<String> kader) => {
+  for (final id in ids)
+    if (kader.contains(id)) id,
+};

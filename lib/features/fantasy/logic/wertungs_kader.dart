@@ -39,14 +39,14 @@ List<RosterEntry> kaderFuerRunde(List<RosterEntry> roster, int runde) =>
 
 /// Der Kader zum Reset-Zeitpunkt aus dem Protokoll.
 List<RosterEntry> kaderVorReset(List<RosterMove> moves) => [
-      for (final m in moves)
-        if (!m.zugang && m.weg == 'reset')
-          RosterEntry(
-            managerId: m.managerId,
-            playerId: m.playerId,
-            acquiredVia: 'draft',
-          ),
-    ];
+  for (final m in moves)
+    if (!m.zugang && m.weg == 'reset')
+      RosterEntry(
+        managerId: m.managerId,
+        playerId: m.playerId,
+        acquiredVia: 'draft',
+      ),
+];
 
 /// Die erste Runde, die nach dem Reset-Termin beginnt (Rückrunde), oder
 /// `null`, wenn der Spielplan keine kennt.
@@ -63,10 +63,9 @@ int? ersteRundeNachReset(List<Fixture> fixtures, DateTime termin) {
 /// Kader vor dem Reset plus erste Runde danach, verglichen nach Inhalt.
 class ResetKader {
   ResetKader(this.vorher, this.ersteRunde)
-      : _schluessel = ([
-          for (final r in vorher) '${r.managerId}:${r.playerId}'
-        ]..sort())
-            .join(',');
+    : _schluessel = ([
+        for (final r in vorher) '${r.managerId}:${r.playerId}',
+      ]..sort()).join(',');
 
   final List<RosterEntry> vorher;
   final int ersteRunde;

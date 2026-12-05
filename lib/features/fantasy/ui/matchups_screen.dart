@@ -47,8 +47,9 @@ class MatchupsScreen extends StatelessWidget {
 ///
 /// Zwei Merker fuer eine Sache waren der Fehler. Jetzt gibt es einen, und der
 /// ueberlebt auch einen Reiterwechsel.
-final matchupKarussellSeiteProvider =
-    StateProvider.family<int, String>((ref, ligaId) => 0);
+final matchupKarussellSeiteProvider = StateProvider.family<int, String>(
+  (ref, ligaId) => 0,
+);
 
 /// **Sprung aus der Liga-Übersicht:** Ein Tipp auf den MatchUp-Kasten dort
 /// zählt diesen Zähler hoch und wechselt in den Reiter. Der MatchUp-Tab hört
@@ -56,8 +57,9 @@ final matchupKarussellSeiteProvider =
 /// auch wenn man vorher weitergewischt oder eine andere Woche gewählt hatte.
 /// Ein Zähler statt eines Wahrheitswerts, damit zwei Sprünge hintereinander
 /// zweimal wirken.
-final matchupSprungProvider =
-    StateProvider.family<int, String>((ref, ligaId) => 0);
+final matchupSprungProvider = StateProvider.family<int, String>(
+  (ref, ligaId) => 0,
+);
 
 class MatchupsBody extends ConsumerStatefulWidget {
   const MatchupsBody({super.key, required this.league});
@@ -108,17 +110,16 @@ class _MatchupsBodyState extends ConsumerState<MatchupsBody> {
     required List<RosterEntry> roster,
     required Map<String, FantasyPlayer> playerById,
     required List<FantasyLineup> lineups,
-  }) =>
-      effectiveTotalsForRound(
-        stats: stats,
-        round: round,
-        managers: managers,
-        roster: roster,
-        playerById: playerById,
-        lineups: lineups,
-        scoring: widget.league.scoring,
-        rosterConfig: widget.league.roster,
-      );
+  }) => effectiveTotalsForRound(
+    stats: stats,
+    round: round,
+    managers: managers,
+    roster: roster,
+    playerById: playerById,
+    lineups: lineups,
+    scoring: widget.league.scoring,
+    rosterConfig: widget.league.roster,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +130,8 @@ class _MatchupsBodyState extends ConsumerState<MatchupsBody> {
       // Tabellen-Reiter springt auf eine beliebige Paarung (16.10.2026).
       if (_pageController.hasClients) {
         _pageController.jumpToPage(
-            _loopBase + ref.read(matchupKarussellSeiteProvider(league.id)));
+          _loopBase + ref.read(matchupKarussellSeiteProvider(league.id)),
+        );
       }
     });
     final current = ref.watch(fantasyCurrentRoundProvider).valueOrNull;
@@ -138,14 +140,18 @@ class _MatchupsBodyState extends ConsumerState<MatchupsBody> {
     final managersAsync = ref.watch(fantasyManagersProvider(league.id));
     final poolAsync = ref.watch(playerPoolProvider);
     ref.watch(poolVollstaendigProvider(league.id));
-    final roster = ref.watch(leagueRosterProvider(league.id)).valueOrNull ??
+    final roster =
+        ref.watch(leagueRosterProvider(league.id)).valueOrNull ??
         const <RosterEntry>[];
-    final lineups = ref.watch(leagueLineupsProvider(league.id)).valueOrNull ??
+    final lineups =
+        ref.watch(leagueLineupsProvider(league.id)).valueOrNull ??
         const <FantasyLineup>[];
-    final weekStats = ref.watch(roundStatsProvider(round)).valueOrNull ?? const {};
+    final weekStats =
+        ref.watch(roundStatsProvider(round)).valueOrNull ?? const {};
     final seasonStats = ref.watch(seasonStatsProvider).valueOrNull ?? const {};
     final allFx =
-        ref.watch(fantasySeasonFixturesProvider).valueOrNull ?? const <Fixture>[];
+        ref.watch(fantasySeasonFixturesProvider).valueOrNull ??
+        const <Fixture>[];
     final myId = ref.watch(currentUserProvider)?.id;
 
     // **Nur beim allerersten Laden ein Spinner, nicht bei jedem Nachladen.**
@@ -192,8 +198,10 @@ class _MatchupsBodyState extends ConsumerState<MatchupsBody> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Matchups konnten nicht geladen werden.',
-                  textAlign: TextAlign.center),
+              const Text(
+                'Matchups konnten nicht geladen werden.',
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () {
@@ -207,376 +215,394 @@ class _MatchupsBodyState extends ConsumerState<MatchupsBody> {
         ),
       );
     }
-    return Builder(builder: (context) {
-              // `valueOrNull` statt `requireValue`: Beim Nachladen über
-              // vorhandenen Daten liefert Riverpod den alten Stand mit, und
-              // genau den wollen wir weiterzeigen.
-              final managers = managersAsync.valueOrNull ?? const [];
-              final pool = poolAsync.valueOrNull ?? const <FantasyPlayer>[];
-              final playerById = {for (final p in pool) p.id: p};
-              final nameOf = {for (final m in managers) m.userId: m.display};
-              final avatarOf = {
-                for (final m in managers)
-                  m.userId: (
-                    url: m.avatarUrl,
-                    emoji: m.avatarEmoji,
-                    color: m.avatarColor
-                  )
-              };
+    return Builder(
+      builder: (context) {
+        // `valueOrNull` statt `requireValue`: Beim Nachladen über
+        // vorhandenen Daten liefert Riverpod den alten Stand mit, und
+        // genau den wollen wir weiterzeigen.
+        final managers = managersAsync.valueOrNull ?? const [];
+        final pool = poolAsync.valueOrNull ?? const <FantasyPlayer>[];
+        final playerById = {for (final p in pool) p.id: p};
+        final nameOf = {for (final m in managers) m.userId: m.display};
+        final avatarOf = {
+          for (final m in managers)
+            m.userId: (
+              url: m.avatarUrl,
+              emoji: m.avatarEmoji,
+              color: m.avatarColor,
+            ),
+        };
 
-              // Stabile Reihenfolge: Draft-Position, dann User-ID.
-              final ids = managers.map((m) => m.userId).toList()
-                ..sort((a, b) {
-                  final ma = managers.firstWhere((m) => m.userId == a);
-                  final mb = managers.firstWhere((m) => m.userId == b);
-                  final pa = ma.draftPosition ?? 1 << 30;
-                  final pb = mb.draftPosition ?? 1 << 30;
-                  return pa != pb ? pa.compareTo(pb) : a.compareTo(b);
-                });
+        // Stabile Reihenfolge: Draft-Position, dann User-ID.
+        final ids = managers.map((m) => m.userId).toList()
+          ..sort((a, b) {
+            final ma = managers.firstWhere((m) => m.userId == a);
+            final mb = managers.firstWhere((m) => m.userId == b);
+            final pa = ma.draftPosition ?? 1 << 30;
+            final pb = mb.draftPosition ?? 1 << 30;
+            return pa != pb ? pa.compareTo(pb) : a.compareTo(b);
+          });
 
-              if (ids.length < 2) {
-                // Noch keine Paarungen möglich — aber die Teamliste (du + freie
-                // Plätze bis zur Teilnehmerzahl) schon anzeigen.
-                return ListView(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                      child: Text(
-                        'Head-to-Head startet, sobald ein zweiter Spieler '
-                        'beitritt. Teile dazu den Einladungscode – neue Spieler '
-                        'füllen automatisch die freien Teams auf.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant),
+        if (ids.length < 2) {
+          // Noch keine Paarungen möglich — aber die Teamliste (du + freie
+          // Plätze bis zur Teilnehmerzahl) schon anzeigen.
+          return ListView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Text(
+                  'Head-to-Head startet, sobald ein zweiter Spieler '
+                  'beitritt. Teile dazu den Einladungscode – neue Spieler '
+                  'füllen automatisch die freien Teams auf.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text(
+                  'Teams',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              for (final id in ids)
+                ListTile(
+                  dense: true,
+                  leading: AppAvatar(
+                    imageUrl: avatarOf[id]?.url,
+                    emoji: avatarOf[id]?.emoji,
+                    colorHex: avatarOf[id]?.color,
+                    fallbackText: nameOf[id],
+                    size: 32,
+                  ),
+                  title: Text(
+                    nameOf[id] ?? '?',
+                    style: id == myId
+                        ? const TextStyle(fontWeight: FontWeight.bold)
+                        : null,
+                  ),
+                ),
+              if (league.maxTeams != null)
+                for (var k = ids.length; k < league.maxTeams!; k++)
+                  _EmptyTeamRow(teamNo: k + 1),
+            ],
+          );
+        }
+
+        final weekTotals = _totals(
+          weekStats,
+          round,
+          managers: managers,
+          roster: roster,
+          playerById: playerById,
+          lineups: lineups,
+        );
+        final pairings = roundPairings(ids, round);
+
+        // Live-/Beendet-Status des Spieltags aus den Fixtures.
+        final roundFx = [
+          for (final f in allFx)
+            if (f.round == round) f,
+        ];
+        final live = roundIsLive(roundFx, DateTime.now());
+        // Frühester Anpfiff des Spieltags — steht in der Vorschau unter
+        // dem „VS" (siehe `_VsPlatte`).
+        final anpfiff = roundFx.isEmpty
+            ? null
+            : roundFx
+                  .map((f) => f.kickoff)
+                  .reduce((a, b) => a.isBefore(b) ? a : b);
+        final started =
+            live ||
+            (roundFx.isNotEmpty &&
+                roundFx.every((f) => f.status == FixtureStatus.finished));
+
+        // Eigene Paarung zuerst (Platz 1), dann die übrigen — wischbar.
+        final myPairing = myId == null
+            ? null
+            : pairings
+                  .where((m) => m.home == myId || m.away == myId)
+                  .firstOrNull;
+        final ordered = <Matchup>[
+          ?myPairing,
+          for (final m in pairings)
+            if (myPairing == null || !identical(m, myPairing)) m,
+        ];
+        // Anzeige-Reihenfolge: bei der eigenen Paarung stehe ich links.
+        (String, String?) sidesOf(Matchup p) {
+          if (p.isBye) return (p.home, null);
+          if (p.away == myId) return (p.away!, p.home);
+          return (p.home, p.away);
+        }
+
+        // **Bilanz und Prognose aus denselben Funktionen wie der Kasten
+        // auf der Liga-Übersicht** (`bannerBilanz`, `duellPrognose`) —
+        // für dasselbe Duell stehen an beiden Orten dieselben Zahlen.
+        //
+        // Bilanz und Schnitte rechnen nur über **abgepfiffene**
+        // Spieltage: Der laufende trägt Zwischenstände, und eine Bilanz
+        // ist ein Ergebnis.
+        final abgepfiffen = ref.watch(abgepfiffeneRundenProvider);
+        final grundlage = h2hGrundlage(
+          league: league,
+          managers: managers,
+          roster: roster,
+          lineups: lineups,
+          playerById: playerById,
+          seasonStats: seasonStats,
+          abgepfiffen: abgepfiffen,
+        );
+        final fertig = gewerteteRunden(abgepfiffen, seasonStats.keys);
+        final saisonGewertet = {
+          for (final e in seasonStats.entries)
+            if (fertig.contains(e.key)) e.key: e.value,
+        };
+        final ausfaelle = ref.watch(absencesProvider).valueOrNull ?? const {};
+        final wochenStreuung = ref.watch(
+          fantasyWochenStreuungProvider(league.id),
+        );
+        final jetzt = DateTime.now();
+        MatchupSideData seite(String id) => computeSideData(
+          league: league,
+          round: round,
+          managerId: id,
+          byId: playerById,
+          roster: roster,
+          lineups: lineups,
+          stats: weekStats,
+        );
+
+        final gemerkt = ref.watch(matchupKarussellSeiteProvider(league.id));
+        final page = ordered.isEmpty ? 0 : gemerkt.clamp(0, ordered.length - 1);
+
+        return ListView(
+          children: [
+            if (myId != null)
+              RosterLimitBanner(
+                count: rosterCountOf(myId, roster),
+                limit: league.roster.squadSize,
+              ),
+            if (ref.watch(roundStatsProvider(round)).isLoading)
+              const LinearProgressIndicator(minHeight: 2),
+            // Wischbares Banner-Karussell: eigene Paarung auf Platz 1.
+            SizedBox(
+              // Feste Höhe, weil der PageView eine braucht — die Zahl
+              // gehört aber zum Banner und steht deshalb dort.
+              height: kMatchupBannerHoehe,
+              child: PageView.builder(
+                // **Ohne diesen Schlüssel merkt sich der PageView
+                // nichts.** `PageController.keepPage` steht auf `true`,
+                // aber `PageStorage` schreibt und liest nur, wenn im
+                // Widget-Pfad ein `PageStorageKey` liegt — sonst ist die
+                // Kennung leer und beide Aufrufe tun stillschweigend
+                // nichts.
+                //
+                // Das Karussell sitzt in einem gewöhnlichen `ListView`.
+                // Scrollt es weiter als dessen Vorrat (250 Punkte) aus
+                // dem Sichtfeld, wird es abgebaut; beim Zurückscrollen
+                // entsteht eine neue Scroll-Position, und ohne
+                // gespeicherten Stand beginnt sie bei `initialPage`.
+                //
+                // Genau das war die Meldung: Der Punkt darunter blieb
+                // auf dem dritten MatchUp (er hängt an `_bannerPage` im
+                // State und überlebt), die Karte darüber sprang auf das
+                // erste — und ein Wisch nach rechts führte deshalb zum
+                // zweiten statt zum vierten.
+                key: const PageStorageKey('matchup-karussell'),
+                controller: _pageController,
+                onPageChanged: (i) =>
+                    ref
+                            .read(
+                              matchupKarussellSeiteProvider(league.id).notifier,
+                            )
+                            .state =
+                        ((i - _loopBase) % ordered.length + ordered.length) %
+                        ordered.length,
+                // itemCount offen lassen -> zyklisch in beide Richtungen.
+                itemBuilder: (context, i) {
+                  final logical =
+                      ((i - _loopBase) % ordered.length + ordered.length) %
+                      ordered.length;
+                  final p = ordered[logical];
+                  final (hId, aId) = sidesOf(p);
+                  final prognose = duellPrognose(
+                    round: round,
+                    heim: seite(hId),
+                    gast: aId == null ? null : seite(aId),
+                    spiele: allFx,
+                    saisonGewertet: saisonGewertet,
+                    regeln: league.scoring,
+                    ausfaelle: ausfaelle,
+                    wochenStreuung: wochenStreuung,
+                    jetzt: jetzt,
+                  );
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                    child: MatchupBanner(
+                      round: round,
+                      remisGrenze: league.remisGrenze ?? 0,
+                      homeName: nameOf[hId] ?? '?',
+                      awayName: aId == null ? null : (nameOf[aId] ?? '?'),
+                      homePoints: weekTotals[hId] ?? 0.0,
+                      awayPoints: aId == null ? 0.0 : (weekTotals[aId] ?? 0.0),
+                      homeMe: hId == myId,
+                      awayMe: aId == myId,
+                      homeAvatar: ManagerAvatar(
+                        userId: hId,
+                        url: avatarOf[hId]?.url,
+                        emoji: avatarOf[hId]?.emoji,
+                        color: avatarOf[hId]?.color,
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                      child: Text('Teams',
-                          style: Theme.of(context).textTheme.titleMedium),
-                    ),
-                    for (final id in ids)
-                      ListTile(
-                        dense: true,
-                        leading: AppAvatar(
-                          imageUrl: avatarOf[id]?.url,
-                          emoji: avatarOf[id]?.emoji,
-                          colorHex: avatarOf[id]?.color,
-                          fallbackText: nameOf[id],
-                          size: 32,
-                        ),
-                        title: Text(nameOf[id] ?? '?',
-                            style: id == myId
-                                ? const TextStyle(fontWeight: FontWeight.bold)
-                                : null),
+                      awayAvatar: aId == null
+                          ? null
+                          : ManagerAvatar(
+                              userId: aId,
+                              url: avatarOf[aId]?.url,
+                              emoji: avatarOf[aId]?.emoji,
+                              color: avatarOf[aId]?.color,
+                            ),
+                      live: live,
+                      started: started,
+                      mine: hId == myId || aId == myId,
+                      homeBilanz: bannerBilanz(grundlage, hId),
+                      awayBilanz: aId == null
+                          ? null
+                          : bannerBilanz(grundlage, aId),
+                      anpfiff: anpfiff,
+                      homeErwartet: prognose.heimErwartet,
+                      awayErwartet: prognose.gastErwartet,
+                      siegchanceHeim: prognose.siegchanceHeim,
+                      homeFertig: prognose.heimFertig,
+                      awayFertig: prognose.gastFertig,
+                      // **Kein Tipp-Ziel im MatchUp-Tab.** Er öffnete
+                      // die Detailseite — dasselbe Duell noch einmal,
+                      // in einem abgeschlossenen Bereich. Man ist hier
+                      // schon (auf Ansage, 14.10.2026).
+                      onTap: null,
+                      // **Bild und Name führen ins Ligaprofil** —
+                      // dieselbe Regel wie über der Bank (Ansage vom
+                      // 19.09.2026, nach dem Umbau erneut 14.10.2026).
+                      onHomeName: () => showManagerProfile(
+                        context,
+                        league: league,
+                        managerId: hId,
+                        managerName: nameOf[hId] ?? '?',
                       ),
-                    if (league.maxTeams != null)
-                      for (var k = ids.length; k < league.maxTeams!; k++)
-                        _EmptyTeamRow(teamNo: k + 1),
-                  ],
-                );
-              }
-
-              final weekTotals = _totals(weekStats, round,
-                  managers: managers,
-                  roster: roster,
-                  playerById: playerById,
-                  lineups: lineups);
-              final pairings = roundPairings(ids, round);
-
-              // Live-/Beendet-Status des Spieltags aus den Fixtures.
-              final roundFx = [
-                for (final f in allFx)
-                  if (f.round == round) f
-              ];
-              final live = roundIsLive(roundFx, DateTime.now());
-              // Frühester Anpfiff des Spieltags — steht in der Vorschau unter
-              // dem „VS" (siehe `_VsPlatte`).
-              final anpfiff = roundFx.isEmpty
-                  ? null
-                  : roundFx
-                      .map((f) => f.kickoff)
-                      .reduce((a, b) => a.isBefore(b) ? a : b);
-              final started = live ||
-                  (roundFx.isNotEmpty &&
-                      roundFx.every((f) => f.status == FixtureStatus.finished));
-
-              // Eigene Paarung zuerst (Platz 1), dann die übrigen — wischbar.
-              final myPairing = myId == null
-                  ? null
-                  : pairings
-                      .where((m) => m.home == myId || m.away == myId)
-                      .firstOrNull;
-              final ordered = <Matchup>[
-                ?myPairing,
-                for (final m in pairings)
-                  if (myPairing == null || !identical(m, myPairing)) m,
-              ];
-              // Anzeige-Reihenfolge: bei der eigenen Paarung stehe ich links.
-              (String, String?) sidesOf(Matchup p) {
-                if (p.isBye) return (p.home, null);
-                if (p.away == myId) return (p.away!, p.home);
-                return (p.home, p.away);
-              }
-
-              // **Bilanz und Prognose aus denselben Funktionen wie der Kasten
-              // auf der Liga-Übersicht** (`bannerBilanz`, `duellPrognose`) —
-              // für dasselbe Duell stehen an beiden Orten dieselben Zahlen.
-              //
-              // Bilanz und Schnitte rechnen nur über **abgepfiffene**
-              // Spieltage: Der laufende trägt Zwischenstände, und eine Bilanz
-              // ist ein Ergebnis.
-              final abgepfiffen = ref.watch(abgepfiffeneRundenProvider);
-              final grundlage = h2hGrundlage(
-                league: league,
-                managers: managers,
-                roster: roster,
-                lineups: lineups,
-                playerById: playerById,
-                seasonStats: seasonStats,
-                abgepfiffen: abgepfiffen,
-              );
-              final fertig = gewerteteRunden(abgepfiffen, seasonStats.keys);
-              final saisonGewertet = {
-                for (final e in seasonStats.entries)
-                  if (fertig.contains(e.key)) e.key: e.value,
-              };
-              final ausfaelle =
-                  ref.watch(absencesProvider).valueOrNull ?? const {};
-              final wochenStreuung =
-                  ref.watch(fantasyWochenStreuungProvider(league.id));
-              final jetzt = DateTime.now();
-              MatchupSideData seite(String id) => computeSideData(
+                      onAwayName: aId == null
+                          ? null
+                          : () => showManagerProfile(
+                              context,
+                              league: league,
+                              managerId: aId,
+                              managerName: nameOf[aId] ?? '?',
+                            ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (ordered.length > 1) _Dots(count: ordered.length, active: page),
+            // **Der Spieltagswechsel sitzt über der Startelf**, wie bei
+            // Sleeper: Was man wechselt, sind die Aufstellungen darunter
+            // und der Kasten darüber. Vor der Kopfzeile stand er ganz
+            // oben über dem Karussell — als eigene Zeile, die mit dem
+            // Kasten um die Führung rang. Auch künftige Spieltage
+            // lassen sich so ansehen; der Kasten zeigt dort die Prognose.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'STARTELF',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelSmall?.copyWith(letterSpacing: 1.2),
+                    ),
+                  ),
+                  MatchdayStepper(
+                    kompakt: true,
+                    round: round,
+                    onChanged: (r) {
+                      if (_pageController.hasClients) {
+                        _pageController.jumpToPage(_loopBase);
+                      }
+                      ref
+                              .read(
+                                matchupKarussellSeiteProvider(
+                                  league.id,
+                                ).notifier,
+                              )
+                              .state =
+                          0;
+                      setState(() => _round = r);
+                    },
+                  ),
+                ],
+              ),
+            ),
+            // Aufstellungen der aktuell gewischten Paarung.
+            if (ordered.isNotEmpty)
+              Builder(
+                builder: (context) {
+                  final p = ordered[page];
+                  final (hId, aId) = sidesOf(p);
+                  final home = computeSideData(
                     league: league,
                     round: round,
-                    managerId: id,
+                    managerId: hId,
                     byId: playerById,
                     roster: roster,
                     lineups: lineups,
                     stats: weekStats,
                   );
-
-              final gemerkt =
-                  ref.watch(matchupKarussellSeiteProvider(league.id));
-              final page =
-                  ordered.isEmpty ? 0 : gemerkt.clamp(0, ordered.length - 1);
-
-              return ListView(
-                children: [
-                  if (myId != null)
-                    RosterLimitBanner(
-                        count: rosterCountOf(myId, roster),
-                        limit: league.roster.squadSize),
-                  if (ref.watch(roundStatsProvider(round)).isLoading)
-                    const LinearProgressIndicator(minHeight: 2),
-                  // Wischbares Banner-Karussell: eigene Paarung auf Platz 1.
-                  SizedBox(
-                    // Feste Höhe, weil der PageView eine braucht — die Zahl
-                    // gehört aber zum Banner und steht deshalb dort.
-                    height: kMatchupBannerHoehe,
-                    child: PageView.builder(
-                      // **Ohne diesen Schlüssel merkt sich der PageView
-                      // nichts.** `PageController.keepPage` steht auf `true`,
-                      // aber `PageStorage` schreibt und liest nur, wenn im
-                      // Widget-Pfad ein `PageStorageKey` liegt — sonst ist die
-                      // Kennung leer und beide Aufrufe tun stillschweigend
-                      // nichts.
-                      //
-                      // Das Karussell sitzt in einem gewöhnlichen `ListView`.
-                      // Scrollt es weiter als dessen Vorrat (250 Punkte) aus
-                      // dem Sichtfeld, wird es abgebaut; beim Zurückscrollen
-                      // entsteht eine neue Scroll-Position, und ohne
-                      // gespeicherten Stand beginnt sie bei `initialPage`.
-                      //
-                      // Genau das war die Meldung: Der Punkt darunter blieb
-                      // auf dem dritten MatchUp (er hängt an `_bannerPage` im
-                      // State und überlebt), die Karte darüber sprang auf das
-                      // erste — und ein Wisch nach rechts führte deshalb zum
-                      // zweiten statt zum vierten.
-                      key: const PageStorageKey('matchup-karussell'),
-                      controller: _pageController,
-                      onPageChanged: (i) => ref
-                              .read(matchupKarussellSeiteProvider(league.id)
-                                  .notifier)
-                              .state =
-                          ((i - _loopBase) % ordered.length + ordered.length) %
-                              ordered.length,
-                      // itemCount offen lassen -> zyklisch in beide Richtungen.
-                      itemBuilder: (context, i) {
-                        final logical =
-                            ((i - _loopBase) % ordered.length + ordered.length) %
-                                ordered.length;
-                        final p = ordered[logical];
-                        final (hId, aId) = sidesOf(p);
-                        final prognose = duellPrognose(
-                          round: round,
-                          heim: seite(hId),
-                          gast: aId == null ? null : seite(aId),
-                          spiele: allFx,
-                          saisonGewertet: saisonGewertet,
-                          regeln: league.scoring,
-                          ausfaelle: ausfaelle,
-                          wochenStreuung: wochenStreuung,
-                          jetzt: jetzt,
-                        );
-                        return Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-                          child: MatchupBanner(
-                            round: round,
-                            remisGrenze: league.remisGrenze ?? 0,
-                            homeName: nameOf[hId] ?? '?',
-                            awayName: aId == null ? null : (nameOf[aId] ?? '?'),
-                            homePoints: weekTotals[hId] ?? 0.0,
-                            awayPoints:
-                                aId == null ? 0.0 : (weekTotals[aId] ?? 0.0),
-                            homeMe: hId == myId,
-                            awayMe: aId == myId,
-                            homeAvatar: ManagerAvatar(
-                              userId: hId,
-                              url: avatarOf[hId]?.url,
-                              emoji: avatarOf[hId]?.emoji,
-                              color: avatarOf[hId]?.color,
-                            ),
-                            awayAvatar: aId == null
-                                ? null
-                                : ManagerAvatar(
-                                    userId: aId,
-                                    url: avatarOf[aId]?.url,
-                                    emoji: avatarOf[aId]?.emoji,
-                                    color: avatarOf[aId]?.color,
-                                  ),
-                            live: live,
-                            started: started,
-                            mine: hId == myId || aId == myId,
-                            homeBilanz: bannerBilanz(grundlage, hId),
-                            awayBilanz: aId == null
-                                ? null
-                                : bannerBilanz(grundlage, aId),
-                            anpfiff: anpfiff,
-                            homeErwartet: prognose.heimErwartet,
-                            awayErwartet: prognose.gastErwartet,
-                            siegchanceHeim: prognose.siegchanceHeim,
-                            homeFertig: prognose.heimFertig,
-                            awayFertig: prognose.gastFertig,
-                            // **Kein Tipp-Ziel im MatchUp-Tab.** Er öffnete
-                            // die Detailseite — dasselbe Duell noch einmal,
-                            // in einem abgeschlossenen Bereich. Man ist hier
-                            // schon (auf Ansage, 14.10.2026).
-                            onTap: null,
-                            // **Bild und Name führen ins Ligaprofil** —
-                            // dieselbe Regel wie über der Bank (Ansage vom
-                            // 19.09.2026, nach dem Umbau erneut 14.10.2026).
-                            onHomeName: () => showManagerProfile(
-                              context,
-                              league: league,
-                              managerId: hId,
-                              managerName: nameOf[hId] ?? '?',
-                            ),
-                            onAwayName: aId == null
-                                ? null
-                                : () => showManagerProfile(
-                                      context,
-                                      league: league,
-                                      managerId: aId,
-                                      managerName: nameOf[aId] ?? '?',
-                                    ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  if (ordered.length > 1)
-                    _Dots(count: ordered.length, active: page),
-                  // **Der Spieltagswechsel sitzt über der Startelf**, wie bei
-                  // Sleeper: Was man wechselt, sind die Aufstellungen darunter
-                  // und der Kasten darüber. Vor der Kopfzeile stand er ganz
-                  // oben über dem Karussell — als eigene Zeile, die mit dem
-                  // Kasten um die Führung rang. Auch künftige Spieltage
-                  // lassen sich so ansehen; der Kasten zeigt dort die Prognose.
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'STARTELF',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(letterSpacing: 1.2),
-                          ),
-                        ),
-                        MatchdayStepper(
-                                kompakt: true,
-                                round: round,
-                          onChanged: (r) {
-                            if (_pageController.hasClients) {
-                              _pageController.jumpToPage(_loopBase);
-                            }
-                            ref
-                                .read(matchupKarussellSeiteProvider(league.id).notifier)
-                                .state = 0;
-                            setState(() => _round = r);
-                          },
-                  ),
-                      ],
-                    ),
-                  ),
-                  // Aufstellungen der aktuell gewischten Paarung.
-                  if (ordered.isNotEmpty)
-                    Builder(builder: (context) {
-                      final p = ordered[page];
-                      final (hId, aId) = sidesOf(p);
-                      final home = computeSideData(
+                  final away = aId == null
+                      ? null
+                      : computeSideData(
                           league: league,
                           round: round,
-                          managerId: hId,
+                          managerId: aId,
                           byId: playerById,
                           roster: roster,
                           lineups: lineups,
-                          stats: weekStats);
-                      final away = aId == null
-                          ? null
-                          : computeSideData(
-                              league: league,
-                              round: round,
-                              managerId: aId,
-                              byId: playerById,
-                              roster: roster,
-                              lineups: lineups,
-                              stats: weekStats);
-                      // **Weich zwischen den Wochen** (Design-Ideen Punkt 6):
-                      // Wer den Spieltag wechselt, sieht die Aufstellungen
-                      // überblenden statt umspringen. Der Schlüssel ist
-                      // Spieltag und Paarung — beides wechselt den Inhalt.
-                      return AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 220),
-                        switchInCurve: Curves.easeOut,
-                        switchOutCurve: Curves.easeIn,
-                        layoutBuilder: (aktuell, vorige) => Stack(
-                          alignment: Alignment.topCenter,
-                          children: [...vorige, ?aktuell],
-                        ),
-                        child: KeyedSubtree(
-                          key: ValueKey('$round|$hId|$aId'),
-                          child: MatchupLineups(
-                            league: league,
-                            runde: round,
-                            home: home,
-                            away: away,
-                            homeId: hId,
-                            awayId: aId,
-                            homeName: nameOf[hId] ?? '?',
-                            awayName: aId == null ? null : (nameOf[aId] ?? '?'),
-                            stats: weekStats,
-                          ),
-                        ),
-                      );
-                    }),
-                  const SizedBox(height: 24),
-                ],
-              );
-            });
+                          stats: weekStats,
+                        );
+                  // **Weich zwischen den Wochen** (Design-Ideen Punkt 6):
+                  // Wer den Spieltag wechselt, sieht die Aufstellungen
+                  // überblenden statt umspringen. Der Schlüssel ist
+                  // Spieltag und Paarung — beides wechselt den Inhalt.
+                  return AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    layoutBuilder: (aktuell, vorige) => Stack(
+                      alignment: Alignment.topCenter,
+                      children: [...vorige, ?aktuell],
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey('$round|$hId|$aId'),
+                      child: MatchupLineups(
+                        league: league,
+                        runde: round,
+                        home: home,
+                        away: away,
+                        homeId: hId,
+                        awayId: aId,
+                        homeName: nameOf[hId] ?? '?',
+                        awayName: aId == null ? null : (nameOf[aId] ?? '?'),
+                        stats: weekStats,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            const SizedBox(height: 24),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -595,16 +621,22 @@ class _EmptyTeamRow extends StatelessWidget {
       leading: CircleAvatar(
         radius: 14,
         backgroundColor: scheme.surfaceContainerHighest,
-        child: Icon(Icons.person_add_alt_1,
-            size: 15, color: scheme.onSurfaceVariant),
+        child: Icon(
+          Icons.person_add_alt_1,
+          size: 15,
+          color: scheme.onSurfaceVariant,
+        ),
       ),
-      title: Text('Team $teamNo',
-          style: TextStyle(color: scheme.onSurfaceVariant)),
-      trailing: Text('frei',
-          style: Theme.of(context)
-              .textTheme
-              .labelSmall
-              ?.copyWith(color: scheme.onSurfaceVariant)),
+      title: Text(
+        'Team $teamNo',
+        style: TextStyle(color: scheme.onSurfaceVariant),
+      ),
+      trailing: Text(
+        'frei',
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+      ),
     );
   }
 }

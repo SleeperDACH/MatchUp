@@ -34,16 +34,14 @@ class LiveStatsSource implements FantasyStatsSource {
     required List<FantasyPlayer> pool,
     required int season,
     required int round,
-  }) =>
-      _service.roundStats(pool: pool, season: season, round: round);
+  }) => _service.roundStats(pool: pool, season: season, round: round);
 
   // Saison-weite Stats wären live zu teuer (ein Abruf je Spieltag) — die
   // H2H-Bilanz setzt serverseitige Stats voraus.
   @override
   Future<Map<int, Map<String, PlayerMatchStats>>> seasonStats({
     required int season,
-  }) async =>
-      const {};
+  }) async => const {};
 }
 
 /// Liest die serverseitig befüllte Tabelle player_match_stats (Quelle der
@@ -72,11 +70,12 @@ class DbStatsSource implements FantasyStatsSource {
     }
 
     final byId = {
-      for (final r in rows) r['player_id'] as String: PlayerMatchStats.fromDb(r)
+      for (final r in rows)
+        r['player_id'] as String: PlayerMatchStats.fromDb(r),
     };
     return {
       for (final p in pool)
-        if (byId.containsKey(p.id)) p.id: byId[p.id]!
+        if (byId.containsKey(p.id)) p.id: byId[p.id]!,
     };
   }
 
@@ -97,7 +96,7 @@ class DbStatsSource implements FantasyStatsSource {
     // kommen.
     const seite = 1000;
     final rows = <Map<String, dynamic>>[];
-    for (var ab = 0;; ab += seite) {
+    for (var ab = 0; ; ab += seite) {
       final teil = await _client
           .from('player_match_stats')
           .select()
@@ -111,8 +110,9 @@ class DbStatsSource implements FantasyStatsSource {
     final out = <int, Map<String, PlayerMatchStats>>{};
     for (final r in rows) {
       final round = r['round'] as int;
-      (out[round] ??= {})[r['player_id'] as String] =
-          PlayerMatchStats.fromDb(r);
+      (out[round] ??= {})[r['player_id'] as String] = PlayerMatchStats.fromDb(
+        r,
+      );
     }
     return out;
   }

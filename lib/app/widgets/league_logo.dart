@@ -11,19 +11,16 @@ const String _bundesliga2Asset = 'assets/leagues/bundesliga2.png';
 
 /// Offizielles Wettbewerbs-Logo je Liga (Sportmonks-CDN); null = kein Logo.
 String? leagueLogoUrl(String leagueId) => switch (leagueId) {
-      'bundesliga' =>
-        'https://cdn.sportmonks.com/images/soccer/leagues/18/82.png',
-      'bundesliga2' =>
-        'https://cdn.sportmonks.com/images/soccer/leagues/21/85.png',
-      'liga3' => 'https://cdn.sportmonks.com/images/soccer/leagues/24/88.png',
-      'dfb_pokal' =>
-        'https://cdn.sportmonks.com/images/soccer/leagues/13/109.png',
-      'frauen_bundesliga' =>
-        'https://cdn.sportmonks.com/images/soccer/leagues/12/1740.png',
-      // Die Flagge, wie OpenLigaDB sie für Deutschland führt (UEFA-CDN).
-      'deutschland' => 'https://img.uefa.com/imgml/flags/140x140/FRG.png',
-      _ => null,
-    };
+  'bundesliga' => 'https://cdn.sportmonks.com/images/soccer/leagues/18/82.png',
+  'bundesliga2' => 'https://cdn.sportmonks.com/images/soccer/leagues/21/85.png',
+  'liga3' => 'https://cdn.sportmonks.com/images/soccer/leagues/24/88.png',
+  'dfb_pokal' => 'https://cdn.sportmonks.com/images/soccer/leagues/13/109.png',
+  'frauen_bundesliga' =>
+    'https://cdn.sportmonks.com/images/soccer/leagues/12/1740.png',
+  // Die Flagge, wie OpenLigaDB sie für Deutschland führt (UEFA-CDN).
+  'deutschland' => 'https://img.uefa.com/imgml/flags/140x140/FRG.png',
+  _ => null,
+};
 
 /// Erkennt den DFB-Pokal anhand von Liga-ID, Wettbewerbsname oder Logo-URL,
 /// damit dessen weißer CDN-Hintergrund überall durch das freigestellte Asset
@@ -72,15 +69,24 @@ class LeagueLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_isDfbPokal(leagueId: leagueId, name: name, url: logoUrl)) {
-      return Image.asset(_dfbPokalAsset,
-          width: size, height: size, fit: BoxFit.contain);
+      return Image.asset(
+        _dfbPokalAsset,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+      );
     }
     if (_isBundesliga2(leagueId: leagueId, name: name, url: logoUrl)) {
-      return Image.asset(_bundesliga2Asset,
-          width: size, height: size, fit: BoxFit.contain);
+      return Image.asset(
+        _bundesliga2Asset,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+      );
     }
-    final url =
-        (logoUrl != null && logoUrl!.isNotEmpty) ? logoUrl : leagueLogoUrl(leagueId ?? '');
+    final url = (logoUrl != null && logoUrl!.isNotEmpty)
+        ? logoUrl
+        : leagueLogoUrl(leagueId ?? '');
     if (url == null || url.isEmpty) return fallback ?? const SizedBox.shrink();
     return Image.network(
       url,

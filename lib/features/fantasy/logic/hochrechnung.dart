@@ -107,8 +107,9 @@ Hochrechnung hochrechnung(
         stand += p.punkte;
       case SpielLage.laeuft:
         stand += p.punkte;
-        final minute =
-            p.anpfiff == null ? 45.0 : geschaetzteMinute(p.anpfiff!, jetzt);
+        final minute = p.anpfiff == null
+            ? 45.0
+            : geschaetzteMinute(p.anpfiff!, jetzt);
         offen += p.schnitt * (1 - minute / 90);
       case SpielLage.offen:
         offen += p.faellt ? 0 : p.schnitt;

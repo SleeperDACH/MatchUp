@@ -9,7 +9,6 @@ class RankChip extends StatelessWidget {
   final int rank;
   final int total;
 
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -24,12 +23,20 @@ class RankChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(top ? Icons.emoji_events_outlined : Icons.leaderboard_outlined,
-              size: 13, color: color),
+          Icon(
+            top ? Icons.emoji_events_outlined : Icons.leaderboard_outlined,
+            size: 13,
+            color: color,
+          ),
           const SizedBox(width: 4),
-          Text('$rank/$total',
-              style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+          Text(
+            '$rank/$total',
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );

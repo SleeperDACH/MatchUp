@@ -21,11 +21,8 @@ void zeigePunkteAufschluesselung(
   showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    builder: (_) => PunkteAufschluesselung(
-      titel: titel,
-      score: score,
-      gespielt: gespielt,
-    ),
+    builder: (_) =>
+        PunkteAufschluesselung(titel: titel, score: score, gespielt: gespielt),
   );
 }
 

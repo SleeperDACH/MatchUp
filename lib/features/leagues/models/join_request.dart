@@ -8,7 +8,7 @@ class JoinRequest {
   final DateTime createdAt;
 
   factory JoinRequest.fromJson(Map<String, dynamic> json) => JoinRequest(
-        userId: json['user_id'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
+    userId: json['user_id'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
 }

@@ -64,8 +64,8 @@ int oddsBonus({
   final outcomeOdds = resultHome > resultAway
       ? homeWin
       : resultHome < resultAway
-          ? awayWin
-          : draw;
+      ? awayWin
+      : draw;
 
   if (outcomeOdds >= rules.oddsOdds2) return rules.oddsPoints2;
   if (outcomeOdds >= rules.oddsOdds1) return rules.oddsPoints1;
@@ -83,5 +83,4 @@ int soloBonus({
   required bool isExact,
   required int exactHittersOnFixture,
   required int points,
-}) =>
-    (isExact && exactHittersOnFixture == 1) ? points : 0;
+}) => (isExact && exactHittersOnFixture == 1) ? points : 0;

@@ -97,8 +97,12 @@ class Karte extends StatelessWidget {
 
     final inhalt = Container(
       padding: padding,
-      decoration: kartenDeko(context,
-          hauch: hauch, radius: radius, grund: grund),
+      decoration: kartenDeko(
+        context,
+        hauch: hauch,
+        radius: radius,
+        grund: grund,
+      ),
       // **Ein durchsichtiges `Material` um den Inhalt.** Ohne das läuft jedes
       // `ListTile` in der Karte in eine Zusicherung: Es malt seinen Grund und
       // seine Tinte auf das nächste `Material`, und die Kartendekoration

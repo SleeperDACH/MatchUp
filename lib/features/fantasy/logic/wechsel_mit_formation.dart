@@ -18,7 +18,7 @@ import '../models/fantasy_models.dart';
 /// * **Die neue Formation ist nicht erlaubt** (Spannen der Liga, vier Stürmer
 ///   nur mit vier Verteidigern). Die Meldung nennt sie.
 ({Map<PlayerPosition, List<String?>> slots, String? fehler})
-    wechselMitFormation({
+wechselMitFormation({
   required Map<PlayerPosition, List<String?>> slots,
   required String spielerId,
   required PlayerPosition spielerPos,
@@ -28,8 +28,7 @@ import '../models/fantasy_models.dart';
   required RosterConfig roster,
   bool torwartImKader = true,
 }) {
-  ({Map<PlayerPosition, List<String?>> slots, String? fehler}) nein(
-          String f) =>
+  ({Map<PlayerPosition, List<String?>> slots, String? fehler}) nein(String f) =>
       (slots: slots, fehler: f);
 
   if (spielerPos == zielPos) {
@@ -42,7 +41,9 @@ import '../models/fantasy_models.dart';
     return nein('Beide stehen schon in der Elf.');
   }
 
-  final neu = {for (final e in slots.entries) e.key: [...e.value]};
+  final neu = {
+    for (final e in slots.entries) e.key: [...e.value],
+  };
   final ziel = neu[zielPos];
   if (ziel == null || zielIndex < 0 || zielIndex >= ziel.length) {
     return nein('Diesen Platz gibt es nicht.');

@@ -52,8 +52,8 @@ class DarstellungNotifier extends StateNotifier<Darstellung> {
 /// Die gewählte Darstellung. Ohne Override (Tests) dunkel.
 final darstellungProvider =
     StateNotifierProvider<DarstellungNotifier, Darstellung>(
-  (ref) => DarstellungNotifier(Darstellung.dunkel),
-);
+      (ref) => DarstellungNotifier(Darstellung.dunkel),
+    );
 
 /// Einstellungsseite: zwei Zeilen, die gewählte trägt ein Häkchen. Die
 /// Umschaltung wirkt sofort — man sieht auf der Seite selbst, was man wählt.

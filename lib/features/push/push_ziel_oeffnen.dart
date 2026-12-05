@@ -31,44 +31,55 @@ Future<void> pushZielOeffnen(
   try {
     switch (ziel.art) {
       case 'fantasy':
-        final liga =
-            await ref.read(fantasyLeagueRepositoryProvider).fetchLeague(ziel.id);
+        final liga = await ref
+            .read(fantasyLeagueRepositoryProvider)
+            .fetchLeague(ziel.id);
         if (!context.mounted) return;
-        navigator.push(MaterialPageRoute(
+        navigator.push(
+          MaterialPageRoute(
             builder: (_) => FantasyLeagueScreen(
-                  league: liga,
-                  // Der Wochenrückblick steht oben auf der Übersicht
-                  // (0141); alles andere öffnet wie gewohnt.
-                  startReiter: ziel.kategorie == 'wochenrueckblick'
-                      ? LigaReiter.uebersicht
-                      : null,
-                )));
+              league: liga,
+              // Der Wochenrückblick steht oben auf der Übersicht
+              // (0141); alles andere öffnet wie gewohnt.
+              startReiter: ziel.kategorie == 'wochenrueckblick'
+                  ? LigaReiter.uebersicht
+                  : null,
+            ),
+          ),
+        );
 
       case 'tipprunde':
-        final runde =
-            await ref.read(tipRoundRepositoryProvider).fetchRound(ziel.id);
+        final runde = await ref
+            .read(tipRoundRepositoryProvider)
+            .fetchRound(ziel.id);
         if (!context.mounted) return;
         // Wie überall beim Einstieg in eine Runde: erst aktivieren (setzt
         // Runde + Wettbewerb zusammen), dann öffnen.
         activateRound(ref, runde);
-        navigator.push(MaterialPageRoute(
-          builder: (_) => LeagueScreen(
-            round: runde,
-            // Offene Tipps führen auf den Tippen-Reiter, ein Chat öffnet den
-            // Liga-Chat über der Übersicht; sonst die Übersicht.
-            initialTab: ziel.kategorie == 'tipps'
-                ? TippReiter.tippen
-                : TippReiter.uebersicht,
-            chatOeffnen: ziel.kategorie == 'runden_chat' ||
-                ziel.kategorie == 'nachrichten',
+        navigator.push(
+          MaterialPageRoute(
+            builder: (_) => LeagueScreen(
+              round: runde,
+              // Offene Tipps führen auf den Tippen-Reiter, ein Chat öffnet den
+              // Liga-Chat über der Übersicht; sonst die Übersicht.
+              initialTab: ziel.kategorie == 'tipps'
+                  ? TippReiter.tippen
+                  : TippReiter.uebersicht,
+              chatOeffnen:
+                  ziel.kategorie == 'runden_chat' ||
+                  ziel.kategorie == 'nachrichten',
+            ),
           ),
-        ));
+        );
 
       case 'spiel':
         // Live-Meldungen tragen die Fixture-ID samt Präfix — genau die, die
         // auch der Live-Tab an die Spieldetails gibt.
-        navigator.push(MaterialPageRoute(
-            builder: (_) => MatchDetailScreen(fixtureId: ziel.id)));
+        navigator.push(
+          MaterialPageRoute(
+            builder: (_) => MatchDetailScreen(fixtureId: ziel.id),
+          ),
+        );
 
       case 'nachrichten':
         // Der Name des Partners steht nicht in der Benachrichtigung — der
@@ -80,15 +91,18 @@ Future<void> pushZielOeffnen(
             .eq('id', ziel.id)
             .maybeSingle();
         if (!context.mounted) return;
-        navigator.push(MaterialPageRoute(
-          builder: (_) => ConversationScreen(
-            partnerId: ziel.id,
-            partnerName: (row?['username'] as String?) ?? 'Nachricht',
+        navigator.push(
+          MaterialPageRoute(
+            builder: (_) => ConversationScreen(
+              partnerId: ziel.id,
+              partnerName: (row?['username'] as String?) ?? 'Nachricht',
+            ),
           ),
-        ));
+        );
     }
   } catch (e) {
     messenger.showSnackBar(
-        SnackBar(content: Text('Konnte nicht geöffnet werden: $e')));
+      SnackBar(content: Text('Konnte nicht geöffnet werden: $e')),
+    );
   }
 }

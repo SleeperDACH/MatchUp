@@ -26,35 +26,38 @@ class GanzeWoerter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      // Gemessen wird mit dem **aufgelösten** Stil: Der übergebene trägt
-      // keine Schriftfamilie, und ohne sie misst `TextPainter` in der
-      // Ersatzschrift — im Test sind das gleich breite Kästchen.
-      final stil = DefaultTextStyle.of(context).style.merge(style);
-      final groesse = stil.fontSize ?? 14;
-      final scaler = MediaQuery.textScalerOf(context);
-      var breitestes = 0.0;
-      for (final wort in text.split(RegExp(r'\s+'))) {
-        if (wort.isEmpty) continue;
-        final tp = TextPainter(
-          text: TextSpan(text: wort, style: stil),
-          textDirection: Directionality.of(context),
-          textScaler: scaler,
-          maxLines: 1,
-        )..layout();
-        if (tp.width > breitestes) breitestes = tp.width;
-      }
-      final faktor = constraints.maxWidth.isFinite &&
-              breitestes > constraints.maxWidth &&
-              breitestes > 0
-          ? (constraints.maxWidth / breitestes) * 0.98
-          : 1.0;
-      return Text(
-        text,
-        maxLines: maxLines,
-        overflow: TextOverflow.ellipsis,
-        style: style.copyWith(fontSize: groesse * faktor),
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Gemessen wird mit dem **aufgelösten** Stil: Der übergebene trägt
+        // keine Schriftfamilie, und ohne sie misst `TextPainter` in der
+        // Ersatzschrift — im Test sind das gleich breite Kästchen.
+        final stil = DefaultTextStyle.of(context).style.merge(style);
+        final groesse = stil.fontSize ?? 14;
+        final scaler = MediaQuery.textScalerOf(context);
+        var breitestes = 0.0;
+        for (final wort in text.split(RegExp(r'\s+'))) {
+          if (wort.isEmpty) continue;
+          final tp = TextPainter(
+            text: TextSpan(text: wort, style: stil),
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+            maxLines: 1,
+          )..layout();
+          if (tp.width > breitestes) breitestes = tp.width;
+        }
+        final faktor =
+            constraints.maxWidth.isFinite &&
+                breitestes > constraints.maxWidth &&
+                breitestes > 0
+            ? (constraints.maxWidth / breitestes) * 0.98
+            : 1.0;
+        return Text(
+          text,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: style.copyWith(fontSize: groesse * faktor),
+        );
+      },
+    );
   }
 }

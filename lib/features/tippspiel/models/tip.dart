@@ -33,11 +33,11 @@ class BonusAnswer {
   final String teamName;
 
   factory BonusAnswer.fromJson(Map<String, dynamic> json) => BonusAnswer(
-        userId: json['user_id'] as String,
-        question: json['question'] as String,
-        teamId: json['team_id'] as String,
-        teamName: json['team_name'] as String,
-      );
+    userId: json['user_id'] as String,
+    question: json['question'] as String,
+    teamId: json['team_id'] as String,
+    teamName: json['team_name'] as String,
+  );
 }
 
 /// Ein abgegebener Tipp für ein Spiel.
@@ -53,16 +53,16 @@ class Tip {
   final int awayGoals;
 
   factory Tip.fromJson(Map<String, dynamic> json) => Tip(
-        fixtureId: json['fixtureId'] as String,
-        homeGoals: json['homeGoals'] as int,
-        awayGoals: json['awayGoals'] as int,
-      );
+    fixtureId: json['fixtureId'] as String,
+    homeGoals: json['homeGoals'] as int,
+    awayGoals: json['awayGoals'] as int,
+  );
 
   Map<String, dynamic> toJson() => {
-        'fixtureId': fixtureId,
-        'homeGoals': homeGoals,
-        'awayGoals': awayGoals,
-      };
+    'fixtureId': fixtureId,
+    'homeGoals': homeGoals,
+    'awayGoals': awayGoals,
+  };
 }
 
 /// Konfigurierbares Punkteschema **und** Modi einer Tipprunde. Basiswertung
@@ -139,36 +139,36 @@ class ScoringRules {
   static const kicktippDefault = ScoringRules();
 
   factory ScoringRules.fromJson(Map<String, dynamic> json) => ScoringRules(
-        exact: json['exact'] as int? ?? 4,
-        goalDiff: json['goalDiff'] as int? ?? 3,
-        tendency: json['tendency'] as int? ?? 2,
-        wrongTip: json['wrongTip'] as int? ?? 0,
-        oddsBonus: json['oddsBonus'] as bool? ?? false,
-        oddsOdds1: (json['oddsOdds1'] as num?)?.toDouble() ?? 3.0,
-        oddsPoints1: json['oddsPoints1'] as int? ?? 1,
-        oddsOdds2: (json['oddsOdds2'] as num?)?.toDouble() ?? 5.0,
-        oddsPoints2: json['oddsPoints2'] as int? ?? 5,
-        solo: json['solo'] as int? ?? 0,
-        headToHead: json['headToHead'] as bool? ?? false,
-        bonusTips:
-            (json['bonusTips'] as List?)?.map((e) => e as String).toList() ??
-                const [],
-        bonusPoints: json['bonusPoints'] as int? ?? 5,
-      );
+    exact: json['exact'] as int? ?? 4,
+    goalDiff: json['goalDiff'] as int? ?? 3,
+    tendency: json['tendency'] as int? ?? 2,
+    wrongTip: json['wrongTip'] as int? ?? 0,
+    oddsBonus: json['oddsBonus'] as bool? ?? false,
+    oddsOdds1: (json['oddsOdds1'] as num?)?.toDouble() ?? 3.0,
+    oddsPoints1: json['oddsPoints1'] as int? ?? 1,
+    oddsOdds2: (json['oddsOdds2'] as num?)?.toDouble() ?? 5.0,
+    oddsPoints2: json['oddsPoints2'] as int? ?? 5,
+    solo: json['solo'] as int? ?? 0,
+    headToHead: json['headToHead'] as bool? ?? false,
+    bonusTips:
+        (json['bonusTips'] as List?)?.map((e) => e as String).toList() ??
+        const [],
+    bonusPoints: json['bonusPoints'] as int? ?? 5,
+  );
 
   Map<String, dynamic> toJson() => {
-        'exact': exact,
-        'goalDiff': goalDiff,
-        'tendency': tendency,
-        'wrongTip': wrongTip,
-        'oddsBonus': oddsBonus,
-        'oddsOdds1': oddsOdds1,
-        'oddsPoints1': oddsPoints1,
-        'oddsOdds2': oddsOdds2,
-        'oddsPoints2': oddsPoints2,
-        'solo': solo,
-        'headToHead': headToHead,
-        'bonusTips': bonusTips,
-        'bonusPoints': bonusPoints,
-      };
+    'exact': exact,
+    'goalDiff': goalDiff,
+    'tendency': tendency,
+    'wrongTip': wrongTip,
+    'oddsBonus': oddsBonus,
+    'oddsOdds1': oddsOdds1,
+    'oddsPoints1': oddsPoints1,
+    'oddsOdds2': oddsOdds2,
+    'oddsPoints2': oddsPoints2,
+    'solo': solo,
+    'headToHead': headToHead,
+    'bonusTips': bonusTips,
+    'bonusPoints': bonusPoints,
+  };
 }

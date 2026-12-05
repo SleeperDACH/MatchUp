@@ -34,17 +34,21 @@ class _TipRulesSettingsScreenState
       await repo.updateScoring(widget.round.id, _rules);
       // Mitteilung an den Liga-Chat, dass die Einstellungen geändert wurden.
       await repo.sendMessage(
-          widget.round.id, '⚙️ Die Liga-Einstellungen wurden angepasst.');
+        widget.round.id,
+        '⚙️ Die Liga-Einstellungen wurden angepasst.',
+      );
       // Aktive Runde aktualisieren, damit die Änderung sofort durchschlägt.
       activateRound(ref, widget.round.copyWith(scoring: _rules));
       ref.invalidate(myRoundsProvider);
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
-          const SnackBar(content: Text('Einstellungen gespeichert.')));
+        const SnackBar(content: Text('Einstellungen gespeichert.')),
+      );
     } catch (e) {
       messenger.showSnackBar(
-          SnackBar(content: Text('Speichern fehlgeschlagen: $e')));
+        SnackBar(content: Text('Speichern fehlgeschlagen: $e')),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -67,10 +71,9 @@ class _TipRulesSettingsScreenState
             child: Text(
               'Änderungen an der Wertung gelten rückwirkend für die ganze '
               'Saison — die Tabelle wird neu berechnet.',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
           const SizedBox(height: 16),
@@ -80,14 +83,14 @@ class _TipRulesSettingsScreenState
             // Schon aktive Bonustipps dürfen nicht mehr entfernt werden.
             lockedBonusTips: widget.round.scoring.bonusTips.toSet(),
             // Quoten-Modi nur, wenn ein Wettbewerb der Runde Quoten hat.
-            oddsAvailable: widget.round.competitions
-                .any((id) => Leagues.byId(id).oddsSportKey != null),
+            oddsAvailable: widget.round.competitions.any(
+              (id) => Leagues.byId(id).oddsSportKey != null,
+            ),
           ),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: MitLadekreis(
-                laedt: _saving, child: const Text('Speichern')),
+            child: MitLadekreis(laedt: _saving, child: const Text('Speichern')),
           ),
         ],
       ),

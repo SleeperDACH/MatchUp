@@ -67,8 +67,9 @@ List<StandingRow> mergeLiveResults(
       // Bundesliga-Reihung: Punkte, dann Tordifferenz, dann erzielte Tore.
       final p = b.points.compareTo(a.points);
       if (p != 0) return p;
-      final d = (b.goalsFor - b.goalsAgainst)
-          .compareTo(a.goalsFor - a.goalsAgainst);
+      final d = (b.goalsFor - b.goalsAgainst).compareTo(
+        a.goalsFor - a.goalsAgainst,
+      );
       if (d != 0) return d;
       final g = b.goalsFor.compareTo(a.goalsFor);
       if (g != 0) return g;
@@ -87,7 +88,7 @@ List<StandingRow> mergeLiveResults(
         lost: r.lost,
         goalsFor: r.goalsFor,
         goalsAgainst: r.goalsAgainst,
-      )
+      ),
   ];
 }
 
@@ -117,15 +118,15 @@ class _Acc {
   });
 
   factory _Acc.from(StandingRow r) => _Acc(
-        team: r.team,
-        points: r.points,
-        played: r.played,
-        won: r.won,
-        draw: r.draw,
-        lost: r.lost,
-        goalsFor: r.goalsFor,
-        goalsAgainst: r.goalsAgainst,
-      );
+    team: r.team,
+    points: r.points,
+    played: r.played,
+    won: r.won,
+    draw: r.draw,
+    lost: r.lost,
+    goalsFor: r.goalsFor,
+    goalsAgainst: r.goalsAgainst,
+  );
 
   final TeamRef team;
   int points;
@@ -152,14 +153,14 @@ class _Acc {
   }
 
   StandingRow toRow() => StandingRow(
-        rank: 0, // wird nach dem Sortieren gesetzt
-        team: team,
-        points: points,
-        played: played,
-        won: won,
-        draw: draw,
-        lost: lost,
-        goalsFor: goalsFor,
-        goalsAgainst: goalsAgainst,
-      );
+    rank: 0, // wird nach dem Sortieren gesetzt
+    team: team,
+    points: points,
+    played: played,
+    won: won,
+    draw: draw,
+    lost: lost,
+    goalsFor: goalsFor,
+    goalsAgainst: goalsAgainst,
+  );
 }

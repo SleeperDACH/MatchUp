@@ -22,14 +22,14 @@ class SeasonTotals {
   final int appearances;
 
   factory SeasonTotals.fromJson(Map<String, dynamic> json) => SeasonTotals(
-        goals: json['goals'] as int? ?? 0,
-        assists: json['assists'] as int? ?? 0,
-        minutes: json['minutes'] as int? ?? 0,
-        yellow: json['yellow'] as int? ?? 0,
-        red: json['red'] as int? ?? 0,
-        cleanSheets: json['clean_sheets'] as int? ?? 0,
-        appearances: json['appearances'] as int? ?? 0,
-      );
+    goals: json['goals'] as int? ?? 0,
+    assists: json['assists'] as int? ?? 0,
+    minutes: json['minutes'] as int? ?? 0,
+    yellow: json['yellow'] as int? ?? 0,
+    red: json['red'] as int? ?? 0,
+    cleanSheets: json['clean_sheets'] as int? ?? 0,
+    appearances: json['appearances'] as int? ?? 0,
+  );
 }
 
 /// Hochgerechnete Fantasy-Punkte einer kompletten Saison für [position] unter
@@ -49,8 +49,9 @@ double projectedSeasonPoints(
   PlayerPosition position, [
   FantasyScoringRules rules = FantasyScoringRules.standard,
 ]) {
-  final perAppearance =
-      rules.appearance.isEmpty ? 0.0 : rules.appearance.first.points;
+  final perAppearance = rules.appearance.isEmpty
+      ? 0.0
+      : rules.appearance.first.points;
   var pts = t.appearances * perAppearance;
   pts += t.goals * rules.goal;
   pts += t.assists * rules.assist;

@@ -89,7 +89,9 @@ class NaviKapsel extends StatelessWidget {
             // jede Karte von ihrem Grund trennt.
             border: Border(
               top: BorderSide(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.10),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.10),
                 width: 0.8,
               ),
             ),

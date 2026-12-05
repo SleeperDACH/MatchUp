@@ -66,13 +66,13 @@ List<TransferVorgang> vorgaengeAus(List<RosterMove> moves) {
         passiertAm: eintraege.first.passiertAm,
         rein: [
           for (final m in eintraege)
-            if (m.zugang) m
+            if (m.zugang) m,
         ],
         raus: [
           for (final m in eintraege)
-            if (!m.zugang) m
+            if (!m.zugang) m,
         ],
-      )
+      ),
   ];
   out.sort((a, b) => b.passiertAm.compareTo(a.passiertAm));
   return out;
@@ -103,7 +103,6 @@ Marktlage marktlage(
   if (aufWaiver.contains(playerId)) return Marktlage.aufDemWaiver;
   return Marktlage.frei;
 }
-
 
 /// **Ein Trade ist ein Ereignis, nicht zwei.**
 ///
@@ -137,8 +136,10 @@ List<TransferEreignis> ereignisseAus(List<RosterMove> moves) {
   // **Der Reset ist kein Wechsel** (0143): Er leert alle Kader auf einmal.
   // Im Protokoll bleibt er für den Rückblick (`kaderAm`), in Transfers und
   // Liga-Chat stünden sonst Hunderte „Abgegeben".
-  final vorgaenge =
-      vorgaengeAus([for (final m in moves) if (m.weg != 'reset') m]);
+  final vorgaenge = vorgaengeAus([
+    for (final m in moves)
+      if (m.weg != 'reset') m,
+  ]);
   final offen = [...vorgaenge];
   final out = <TransferEreignis>[];
 
@@ -150,12 +151,14 @@ List<TransferEreignis> ereignisseAus(List<RosterMove> moves) {
       out.add(TransferEreignis([a]));
       continue;
     }
-    final passt = offen.indexWhere((b) =>
-        b.weg == 'trade' &&
-        b.passiertAm == a.passiertAm &&
-        b.managerId != a.managerId &&
-        _gleich(ids(b.rein), ids(a.raus)) &&
-        _gleich(ids(b.raus), ids(a.rein)));
+    final passt = offen.indexWhere(
+      (b) =>
+          b.weg == 'trade' &&
+          b.passiertAm == a.passiertAm &&
+          b.managerId != a.managerId &&
+          _gleich(ids(b.rein), ids(a.raus)) &&
+          _gleich(ids(b.raus), ids(a.rein)),
+    );
     if (passt == -1) {
       // Die Gegenseite fehlt — etwa weil sie aus der Rückfüllung nicht
       // rekonstruiert werden konnte. Dann steht die eine Seite allein da,

@@ -26,7 +26,6 @@ class NewsTile extends StatelessWidget {
   final NewsItem item;
   final bool dealStyle;
 
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

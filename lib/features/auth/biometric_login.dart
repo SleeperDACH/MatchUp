@@ -15,14 +15,15 @@ class BiometricLoginService {
   BiometricLoginService({
     LocalAuthentication? auth,
     FlutterSecureStorage? storage,
-  })  : _auth = auth ?? LocalAuthentication(),
-        _storage = storage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
-              iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
-              ),
-            );
+  }) : _auth = auth ?? LocalAuthentication(),
+       _storage =
+           storage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(encryptedSharedPreferences: true),
+             iOptions: IOSOptions(
+               accessibility: KeychainAccessibility.first_unlock_this_device,
+             ),
+           );
 
   final LocalAuthentication _auth;
   final FlutterSecureStorage _storage;
@@ -78,7 +79,9 @@ class BiometricLoginService {
       if (types.contains(BiometricType.face)) return 'Face ID';
       if (types.contains(BiometricType.fingerprint)) return 'Fingerabdruck';
       if (types.contains(BiometricType.iris)) return 'Iris-Scan';
-    } catch (_) {/* fällt unten durch */}
+    } catch (_) {
+      /* fällt unten durch */
+    }
     return 'Biometrie';
   }
 
@@ -118,7 +121,9 @@ class BiometricLoginService {
     try {
       await _storage.delete(key: _kSecEmail);
       await _storage.delete(key: _kSecPassword);
-    } catch (_) {/* nichts zu tun */}
+    } catch (_) {
+      /* nichts zu tun */
+    }
   }
 
   /// Fordert die Biometrie an und gibt bei Erfolg die hinterlegten

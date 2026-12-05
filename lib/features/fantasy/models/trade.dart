@@ -59,20 +59,20 @@ class TradeOffer {
       status == TradeStatus.accepted && executedAt == null;
 
   factory TradeOffer.fromJson(Map<String, dynamic> json) => TradeOffer(
-        id: json['id'] as String,
-        leagueId: json['league_id'] as String,
-        fromManager: json['from_manager'] as String,
-        toManager: json['to_manager'] as String,
-        status: TradeStatus.fromId(json['status'] as String? ?? 'pending'),
-        message: json['message'] as String?,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        executeAfter: json['execute_after'] == null
-            ? null
-            : DateTime.parse(json['execute_after'] as String).toLocal(),
-        executedAt: json['executed_at'] == null
-            ? null
-            : DateTime.parse(json['executed_at'] as String).toLocal(),
-      );
+    id: json['id'] as String,
+    leagueId: json['league_id'] as String,
+    fromManager: json['from_manager'] as String,
+    toManager: json['to_manager'] as String,
+    status: TradeStatus.fromId(json['status'] as String? ?? 'pending'),
+    message: json['message'] as String?,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    executeAfter: json['execute_after'] == null
+        ? null
+        : DateTime.parse(json['execute_after'] as String).toLocal(),
+    executedAt: json['executed_at'] == null
+        ? null
+        : DateTime.parse(json['executed_at'] as String).toLocal(),
+  );
 }
 
 /// Ein Spieler in einem Angebot: [giver] gibt [playerId] ab.
@@ -88,8 +88,8 @@ class TradeItem {
   final String playerId;
 
   factory TradeItem.fromJson(Map<String, dynamic> json) => TradeItem(
-        tradeId: json['trade_id'] as String,
-        giver: json['giver'] as String,
-        playerId: json['player_id'] as String,
-      );
+    tradeId: json['trade_id'] as String,
+    giver: json['giver'] as String,
+    playerId: json['player_id'] as String,
+  );
 }

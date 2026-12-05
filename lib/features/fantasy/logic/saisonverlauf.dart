@@ -97,7 +97,10 @@ List<SaisonSpiel> saisonverlauf({
 /// unterbrechen nicht, sie zählen nur nicht. `null`, solange nichts gewertet
 /// ist.
 ({DuellAusgang ausgang, int anzahl})? serie(List<SaisonSpiel> verlauf) {
-  final gewertet = [for (final s in verlauf) if (s.gewertet) s];
+  final gewertet = [
+    for (final s in verlauf)
+      if (s.gewertet) s,
+  ];
   if (gewertet.isEmpty) return null;
   final letzter = gewertet.last.ausgang!;
   var anzahl = 0;

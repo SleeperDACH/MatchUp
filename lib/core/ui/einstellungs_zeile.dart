@@ -14,8 +14,10 @@ import '../../app/typografie.dart';
 /// darunter, Zeilen mindestens 48 hoch und durch [EinstellungsTrenner]
 /// getrennt. Kein Symbol davor, keine Fläche dahinter — Farbe trägt allein
 /// der eingeschaltete Schalter.
-const einstellungsStil =
-    TextStyle(fontSize: Schrift.text, fontWeight: FontWeight.w600);
+const einstellungsStil = TextStyle(
+  fontSize: Schrift.text,
+  fontWeight: FontWeight.w600,
+);
 
 /// Bezeichnung links, Bedienung rechts, optional eine kurze Unterzeile.
 class EinstellungsZeile extends StatelessWidget {
@@ -85,12 +87,12 @@ class EinstellungsSchalter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        value: wert,
-        onChanged: onChanged,
-        title: Text(label, style: einstellungsStil),
-        subtitle: unter == null ? null : Text(unter!),
-      );
+    contentPadding: EdgeInsets.zero,
+    value: wert,
+    onChanged: onChanged,
+    title: Text(label, style: einstellungsStil),
+    subtitle: unter == null ? null : Text(unter!),
+  );
 }
 
 /// Haarlinie zwischen zwei Zeilen eines Abschnitts.
@@ -99,7 +101,7 @@ class EinstellungsTrenner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Divider(
-        height: 1,
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.07),
-      );
+    height: 1,
+    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.07),
+  );
 }

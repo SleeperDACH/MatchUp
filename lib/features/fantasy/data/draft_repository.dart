@@ -17,29 +17,31 @@ class DraftRepository {
   /// Reset-Draft starten (0143). [reihenfolge] = Pick-Folge der ersten Runde,
   /// Tabellenletzter zuerst; danach Snake.
   Future<void> startResetDraft(String leagueId, List<String> reihenfolge) =>
-      _client.rpc('fantasy_reset_draft_starten', params: {
-        'p_league_id': leagueId,
-        'p_reihenfolge': reihenfolge,
-      });
+      _client.rpc(
+        'fantasy_reset_draft_starten',
+        params: {'p_league_id': leagueId, 'p_reihenfolge': reihenfolge},
+      );
 
   /// Admin: Draft anhalten bzw. weiterlaufen lassen (0140). Die Restzeit des
   /// laufenden Picks bleibt erhalten.
   Future<void> pausieren(String leagueId) =>
       _client.rpc('fantasy_draft_pausieren', params: {'p_league_id': leagueId});
-  Future<void> fortsetzen(String leagueId) => _client
-      .rpc('fantasy_draft_fortsetzen', params: {'p_league_id': leagueId});
+  Future<void> fortsetzen(String leagueId) => _client.rpc(
+    'fantasy_draft_fortsetzen',
+    params: {'p_league_id': leagueId},
+  );
 
   Future<void> makePick(String leagueId, String playerId) => _client.rpc(
-        'fantasy_make_pick',
-        params: {'p_league_id': leagueId, 'p_player_id': playerId},
-      );
+    'fantasy_make_pick',
+    params: {'p_league_id': leagueId, 'p_player_id': playerId},
+  );
 
   /// Löst einen Auto-Pick aus, falls die Pickzeit abgelaufen ist oder der
   /// aktuelle Manager abwesend (Auto-Modus) ist. Idempotent (Row-Lock).
   Future<void> autopickIfExpired(String leagueId) => _client.rpc(
-        'fantasy_autopick_if_expired',
-        params: {'p_league_id': leagueId},
-      );
+    'fantasy_autopick_if_expired',
+    params: {'p_league_id': leagueId},
+  );
 
   /// Eigene Draft-Queue (Wunschliste) in Echtzeit, nach Rang sortiert.
   Stream<List<String>> queueStream(String leagueId) => _client
@@ -61,15 +63,17 @@ class DraftRepository {
       });
 
   /// Ersetzt die eigene Queue durch die übergebene, geordnete Liste.
-  Future<void> setQueue(String leagueId, List<String> playerIds) =>
-      _client.rpc('fantasy_set_queue',
-          params: {'p_league_id': leagueId, 'p_player_ids': playerIds});
+  Future<void> setQueue(String leagueId, List<String> playerIds) => _client.rpc(
+    'fantasy_set_queue',
+    params: {'p_league_id': leagueId, 'p_player_ids': playerIds},
+  );
 
   /// Auto-Modus (abwesend) setzen: false beim Betreten, true beim Verlassen
   /// des Draft-Raums.
-  Future<void> setAutoPick(String leagueId, bool on) =>
-      _client.rpc('fantasy_set_auto_pick',
-          params: {'p_league_id': leagueId, 'p_on': on});
+  Future<void> setAutoPick(String leagueId, bool on) => _client.rpc(
+    'fantasy_set_auto_pick',
+    params: {'p_league_id': leagueId, 'p_on': on},
+  );
 
   /// Liga-Zustand in Echtzeit (Draft-Status, picks_made, Deadline).
   Stream<FantasyLeague?> leagueStream(String leagueId) => _client
@@ -90,9 +94,13 @@ class DraftRepository {
       .from('draft_picks')
       .stream(primaryKey: ['league_id', 'phase', 'pick_number'])
       .eq('league_id', leagueId)
-      .map((rows) =>
-          (ohneDubletten(rows, ['league_id', 'phase', 'pick_number'])
-              .map(DraftPick.fromJson)
-              .toList())
-            ..sort((a, b) => a.pickNumber.compareTo(b.pickNumber)));
+      .map(
+        (rows) =>
+            (ohneDubletten(rows, [
+                'league_id',
+                'phase',
+                'pick_number',
+              ]).map(DraftPick.fromJson).toList())
+              ..sort((a, b) => a.pickNumber.compareTo(b.pickNumber)),
+      );
 }

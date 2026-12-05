@@ -47,11 +47,11 @@ class ByPosition {
   final double fwd;
 
   double of(PlayerPosition p) => switch (p) {
-        PlayerPosition.gk => gk,
-        PlayerPosition.def => def,
-        PlayerPosition.mid => mid,
-        PlayerPosition.fwd => fwd,
-      };
+    PlayerPosition.gk => gk,
+    PlayerPosition.def => def,
+    PlayerPosition.mid => mid,
+    PlayerPosition.fwd => fwd,
+  };
 }
 
 /// Vollständige Punktevergabe. Die Vorgabe [standard] ist die verbindliche
@@ -159,6 +159,7 @@ class FantasyScoringRules {
   final double save;
   final double penaltySaved;
   final ByPosition tackleWon;
+
   /// Abgefangener Ball (`interceptions`).
   final ByPosition interception;
 
@@ -248,25 +249,25 @@ class FantasyScoringRules {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': 2,
-        'goal': goal,
-        'penaltyGoal': penaltyGoal,
-        'assist': assist,
-        'bigChanceCreated': bigChanceCreated,
-        'keyPass': keyPass,
-        'shotOnTarget': shotOnTarget,
-        'successfulDribble': successfulDribble,
-        'save': save,
-        'penaltySaved': penaltySaved,
-        'yellowCard': yellowCard,
-        'secondYellow': secondYellow,
-        'redCard': redCard,
-        'ownGoal': ownGoal,
-        'penaltyMissed': penaltyMissed,
-        'errorLeadToGoal': errorLeadToGoal,
-        'bigChanceMissed': bigChanceMissed,
-        'offside': offside,
-        'foul': foul,
-        'possessionLost': possessionLost,
-      };
+    'version': 2,
+    'goal': goal,
+    'penaltyGoal': penaltyGoal,
+    'assist': assist,
+    'bigChanceCreated': bigChanceCreated,
+    'keyPass': keyPass,
+    'shotOnTarget': shotOnTarget,
+    'successfulDribble': successfulDribble,
+    'save': save,
+    'penaltySaved': penaltySaved,
+    'yellowCard': yellowCard,
+    'secondYellow': secondYellow,
+    'redCard': redCard,
+    'ownGoal': ownGoal,
+    'penaltyMissed': penaltyMissed,
+    'errorLeadToGoal': errorLeadToGoal,
+    'bigChanceMissed': bigChanceMissed,
+    'offside': offside,
+    'foul': foul,
+    'possessionLost': possessionLost,
+  };
 }

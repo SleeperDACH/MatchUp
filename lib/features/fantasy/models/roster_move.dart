@@ -36,15 +36,14 @@ class RosterMove {
   final DateTime passiertAm;
 
   factory RosterMove.fromJson(Map<String, dynamic> j) => RosterMove(
-        id: (j['id'] as num).toInt(),
-        leagueId: j['league_id'] as String,
-        managerId: j['manager_id'] as String,
-        playerId: j['player_id'] as String,
-        zugang: (j['richtung'] as String?) == 'zugang',
-        weg: j['weg'] as String?,
-        passiertAm:
-            DateTime.parse(j['passiert_am'] as String).toLocal(),
-      );
+    id: (j['id'] as num).toInt(),
+    leagueId: j['league_id'] as String,
+    managerId: j['manager_id'] as String,
+    playerId: j['player_id'] as String,
+    zugang: (j['richtung'] as String?) == 'zugang',
+    weg: j['weg'] as String?,
+    passiertAm: DateTime.parse(j['passiert_am'] as String).toLocal(),
+  );
 
   /// Wie die Bewegung heißt, wenn man sie hinschreibt.
   String get bezeichnung {

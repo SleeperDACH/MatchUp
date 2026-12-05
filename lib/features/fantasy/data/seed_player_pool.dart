@@ -36,16 +36,15 @@ FantasyPlayer _p(
   int birthYear,
   String nat, {
   bool foreignNewcomer = false,
-}) =>
-    FantasyPlayer(
-      id: 'seed:$id',
-      name: name,
-      position: pos,
-      club: club,
-      birthDate: DateTime(birthYear, 1, 1),
-      nationality: nat,
-      isForeignNewcomer: foreignNewcomer,
-    );
+}) => FantasyPlayer(
+  id: 'seed:$id',
+  name: name,
+  position: pos,
+  club: club,
+  birthDate: DateTime(birthYear, 1, 1),
+  nationality: nat,
+  isForeignNewcomer: foreignNewcomer,
+);
 
 const _gk = PlayerPosition.gk;
 const _def = PlayerPosition.def;
@@ -75,15 +74,45 @@ final List<FantasyPlayer> _players = [
   _p('16', 'Deniz Undav', _fwd, 'VfB Stuttgart', 1996, 'de'),
   // RB Leipzig
   _p('17', 'Benjamin Šeško', _fwd, 'RB Leipzig', 2003, 'si'),
-  _p('18', 'Xavi Simons', _mid, 'RB Leipzig', 2003, 'nl', foreignNewcomer: true),
+  _p(
+    '18',
+    'Xavi Simons',
+    _mid,
+    'RB Leipzig',
+    2003,
+    'nl',
+    foreignNewcomer: true,
+  ),
   // Eintracht Frankfurt
-  _p('19', 'Hugo Ekitiké', _fwd, 'Eintracht Frankfurt', 2002, 'fr',
-      foreignNewcomer: true),
+  _p(
+    '19',
+    'Hugo Ekitiké',
+    _fwd,
+    'Eintracht Frankfurt',
+    2002,
+    'fr',
+    foreignNewcomer: true,
+  ),
   _p('20', 'Mario Götze', _mid, 'Eintracht Frankfurt', 1992, 'de'),
   // U20-Talente (für die Dynasty-Mechanik)
   _p('21', 'Assan Ouédraogo', _mid, 'RB Leipzig', 2006, 'de'),
-  _p('22', 'Paris Brunner', _fwd, 'AS Monaco', 2006, 'de', foreignNewcomer: true),
-  _p('23', 'Nestory Irankunda', _fwd, 'FC Bayern München', 2006, 'au',
-      foreignNewcomer: true),
+  _p(
+    '22',
+    'Paris Brunner',
+    _fwd,
+    'AS Monaco',
+    2006,
+    'de',
+    foreignNewcomer: true,
+  ),
+  _p(
+    '23',
+    'Nestory Irankunda',
+    _fwd,
+    'FC Bayern München',
+    2006,
+    'au',
+    foreignNewcomer: true,
+  ),
   _p('24', 'Max Moerstedt', _fwd, 'TSG Hoffenheim', 2005, 'de'),
 ];

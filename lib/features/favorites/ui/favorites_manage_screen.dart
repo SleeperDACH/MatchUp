@@ -40,7 +40,8 @@ class FavoritesManageScreen extends ConsumerWidget {
               'Wähle einen Wettbewerb und markiere darin deine Teams mit dem '
               'Stern.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           for (final league in _leagues)
@@ -51,11 +52,16 @@ class FavoritesManageScreen extends ConsumerWidget {
                   size: 38,
                   fallback: CompetitionEmblem(leagueId: league.id, size: 38),
                 ),
-                title: Text(league.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                title: Text(
+                  league.name,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => _LeagueTeamsPicker(league: league))),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => _LeagueTeamsPicker(league: league),
+                  ),
+                ),
               ),
             ),
           // **Nationalmannschaften** (10.11.2026, auf Ansage): direkt mit
@@ -65,33 +71,40 @@ class FavoritesManageScreen extends ConsumerWidget {
             child: Kapitelmarke('Nationalmannschaften'),
           ),
           for (final nation in nationen)
-            Builder(builder: (context) {
-              final fav = Favorite.nation(nation);
-              final an = favoriten.any((f) => f.key == fav.key);
-              return Card(
-                child: ListTile(
-                  leading: LeagueLogo(
-                    leagueId: nation.id,
-                    size: 38,
-                    fallback: CompetitionEmblem(leagueId: nation.id, size: 38),
-                  ),
-                  title: Text(nation.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Alle Länderspiele'),
-                  trailing: IconButton(
-                    tooltip: an
-                        ? '${nation.name} aus Favoriten entfernen'
-                        : '${nation.name} zu Favoriten hinzufügen',
-                    icon: Icon(
-                      an ? Icons.star : Icons.star_border,
-                      color: an ? scheme.primary : scheme.onSurfaceVariant,
+            Builder(
+              builder: (context) {
+                final fav = Favorite.nation(nation);
+                final an = favoriten.any((f) => f.key == fav.key);
+                return Card(
+                  child: ListTile(
+                    leading: LeagueLogo(
+                      leagueId: nation.id,
+                      size: 38,
+                      fallback: CompetitionEmblem(
+                        leagueId: nation.id,
+                        size: 38,
+                      ),
                     ),
-                    onPressed: () => notifier.toggle(fav),
+                    title: Text(
+                      nation.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text('Alle Länderspiele'),
+                    trailing: IconButton(
+                      tooltip: an
+                          ? '${nation.name} aus Favoriten entfernen'
+                          : '${nation.name} zu Favoriten hinzufügen',
+                      icon: Icon(
+                        an ? Icons.star : Icons.star_border,
+                        color: an ? scheme.primary : scheme.onSurfaceVariant,
+                      ),
+                      onPressed: () => notifier.toggle(fav),
+                    ),
+                    onTap: () => notifier.toggle(fav),
                   ),
-                  onTap: () => notifier.toggle(fav),
-                ),
-              );
-            }),
+                );
+              },
+            ),
         ],
       ),
     );
@@ -118,9 +131,11 @@ class _LeagueTeamsPicker extends ConsumerWidget {
         error: (_, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Teams konnten nicht geladen werden.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant)),
+            child: Text(
+              'Teams konnten nicht geladen werden.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
           ),
         ),
         data: (teams) {

@@ -28,7 +28,11 @@ void showTipRoundRules(
 /// (Punkteverteilung, Tippabgabe). Ersetzt in Server-Ligen die frühere
 /// „Meine Punkte"-Ansicht.
 class LeagueHubScreen extends ConsumerStatefulWidget {
-  const LeagueHubScreen({super.key, required this.round, this.mitRegeln = true});
+  const LeagueHubScreen({
+    super.key,
+    required this.round,
+    this.mitRegeln = true,
+  });
 
   final TipRound round;
 
@@ -103,8 +107,9 @@ class TipRundenChat extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final msgs = ref.watch(roundMessagesProvider(round.id)).valueOrNull;
     if (msgs != null && msgs.isNotEmpty) {
-      final latest =
-          msgs.map((m) => m.createdAt).reduce((a, b) => a.isAfter(b) ? a : b);
+      final latest = msgs
+          .map((m) => m.createdAt)
+          .reduce((a, b) => a.isAfter(b) ? a : b);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(chatLastReadProvider(round.id).notifier).markRead(latest);
       });

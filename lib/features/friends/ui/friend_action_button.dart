@@ -31,29 +31,30 @@ class FriendActionButton extends ConsumerWidget {
     final status = ref.watch(friendStatusProvider(userId));
     final repo = ref.read(friendsRepositoryProvider);
 
-    void snack(String text) => ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(text)));
+    void snack(String text) => ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text)));
 
     return switch (status) {
       FriendStatus.friends => OutlinedButton(
-          onPressed: () => repo.remove(userId),
-          child: const Text('Befreundet'),
-        ),
+        onPressed: () => repo.remove(userId),
+        child: const Text('Befreundet'),
+      ),
       FriendStatus.outgoing => OutlinedButton(
-          onPressed: () => repo.remove(userId),
-          child: const Text('Anfrage gesendet'),
-        ),
+        onPressed: () => repo.remove(userId),
+        child: const Text('Anfrage gesendet'),
+      ),
       FriendStatus.incoming => FilledButton(
-          onPressed: () => repo.accept(userId),
-          child: const Text('Anfrage annehmen'),
-        ),
+        onPressed: () => repo.accept(userId),
+        child: const Text('Anfrage annehmen'),
+      ),
       FriendStatus.none => FilledButton(
-          onPressed: () async {
-            await repo.sendRequest(userId);
-            if (context.mounted) snack('Anfrage gesendet');
-          },
-          child: const Text('Freund hinzufügen'),
-        ),
+        onPressed: () async {
+          await repo.sendRequest(userId);
+          if (context.mounted) snack('Anfrage gesendet');
+        },
+        child: const Text('Freund hinzufügen'),
+      ),
     };
   }
 }

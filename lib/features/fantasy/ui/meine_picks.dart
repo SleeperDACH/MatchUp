@@ -52,11 +52,11 @@ class MeinePicks extends ConsumerWidget {
     String? team(PickSlot p) =>
         p.ursprung == myId ? null : (nameVon[p.ursprung] ?? '?');
     ({String titel, String? zusatz}) text(PickSlot p) => pickBeschriftung(
-          runde: p.runde,
-          team: team(p),
-          code: p.code,
-          fest: p.fest,
-        );
+      runde: p.runde,
+      team: team(p),
+      code: p.code,
+      fest: p.fest,
+    );
 
     if (kompakt) {
       return SizedBox(
@@ -99,8 +99,11 @@ class MeinePicks extends ConsumerWidget {
             child: Row(
               children: [
                 if (p.gehandelt) ...[
-                  Icon(Icons.swap_horiz,
-                      size: 16, color: scheme.onSurfaceVariant),
+                  Icon(
+                    Icons.swap_horiz,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 6),
                 ],
                 Expanded(

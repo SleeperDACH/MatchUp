@@ -48,10 +48,7 @@ class TeamBadge extends StatelessWidget {
       return SizedBox(
         width: size,
         height: size,
-        child: Padding(
-          padding: EdgeInsets.all(size * 0.06),
-          child: logo,
-        ),
+        child: Padding(padding: EdgeInsets.all(size * 0.06), child: logo),
       );
     }
 
@@ -82,8 +79,10 @@ class _InitialsBadge extends StatelessWidget {
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: scheme.primary.withValues(alpha: 0.15),
-      child: Text(initials,
-          style: TextStyle(fontSize: size * 0.32, color: scheme.primary)),
+      child: Text(
+        initials,
+        style: TextStyle(fontSize: size * 0.32, color: scheme.primary),
+      ),
     );
   }
 }

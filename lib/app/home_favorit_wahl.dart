@@ -40,7 +40,7 @@ bool zeigeFavoritWahl({
   required bool geladen,
   required List<Favorite> favoriten,
 }) =>
-        angemeldet &&
+    angemeldet &&
     geladen &&
     // Eine Nationalmannschaft ersetzt keinen Verein: Die Leiste fragt nach
     // dem Verein, dessen Spiele die Kopfkarte das ganze Jahr trägt.

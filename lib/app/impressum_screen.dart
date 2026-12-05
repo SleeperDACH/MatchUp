@@ -13,13 +13,12 @@ class ImpressumScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     Widget section(String title) => Padding(
-          padding: const EdgeInsets.only(top: 22, bottom: 6),
-          child: Text(
-            title,
-            style: textTheme.labelLarge
-                ?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-        );
+      padding: const EdgeInsets.only(top: 22, bottom: 6),
+      child: Text(
+        title,
+        style: textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Impressum')),
@@ -29,8 +28,10 @@ class ImpressumScreen extends StatelessWidget {
           section('Angaben gemäß § 5 DDG'),
           Text('Felix Sohrmann', style: textTheme.titleMedium),
           const SizedBox(height: 4),
-          Text('Gostritzer Straße 7\n01728 Bannewitz',
-              style: textTheme.bodyLarge),
+          Text(
+            'Gostritzer Straße 7\n01728 Bannewitz',
+            style: textTheme.bodyLarge,
+          ),
           section('Kontakt'),
           InkWell(
             onTap: () async {
@@ -38,7 +39,8 @@ class ImpressumScreen extends StatelessWidget {
               if (!await launchUrl(uri) && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                      content: Text('E-Mail-App konnte nicht geöffnet werden')),
+                    content: Text('E-Mail-App konnte nicht geöffnet werden'),
+                  ),
                 );
               }
             },
@@ -49,9 +51,10 @@ class ImpressumScreen extends StatelessWidget {
                 children: [
                   Icon(Icons.mail_outline, size: 18, color: scheme.primary),
                   const SizedBox(width: 8),
-                  Text(_email,
-                      style: textTheme.bodyLarge
-                          ?.copyWith(color: scheme.primary)),
+                  Text(
+                    _email,
+                    style: textTheme.bodyLarge?.copyWith(color: scheme.primary),
+                  ),
                 ],
               ),
             ),

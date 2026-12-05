@@ -31,8 +31,7 @@ class AuthRepository {
   }) async {
     final trimmed = username.trim();
     if (trimmed.length < 3 || trimmed.length > 24) {
-      throw const AuthFailure(
-          'Der Nutzername muss 3–24 Zeichen lang sein.');
+      throw const AuthFailure('Der Nutzername muss 3–24 Zeichen lang sein.');
     }
     final AuthResponse response;
     try {
@@ -90,7 +89,9 @@ class AuthRepository {
         redirectTo: redirect.isEmpty ? null : redirect,
       );
     } on AuthException catch (e) {
-      throw AuthFailure('Reset-Mail konnte nicht gesendet werden: ${e.message}');
+      throw AuthFailure(
+        'Reset-Mail konnte nicht gesendet werden: ${e.message}',
+      );
     }
   }
 
@@ -107,8 +108,9 @@ class AuthRepository {
     // wäre keine.
     if (currentUser == null) {
       throw const AuthFailure(
-          'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere '
-          'einen neuen Reset-Link an.');
+        'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere '
+        'einen neuen Reset-Link an.',
+      );
     }
     try {
       await _client.auth.updateUser(UserAttributes(password: newPassword));
@@ -134,11 +136,14 @@ class AuthRepository {
     try {
       await _client
           .from('profiles')
-          .update({'username': trimmed}).eq('id', user.id);
+          .update({'username': trimmed})
+          .eq('id', user.id);
     } on PostgrestException catch (e) {
-      throw AuthFailure(e.code == '23505'
-          ? 'Der Nutzername „$trimmed" ist bereits vergeben.'
-          : 'Nutzername konnte nicht geändert werden: ${e.message}');
+      throw AuthFailure(
+        e.code == '23505'
+            ? 'Der Nutzername „$trimmed" ist bereits vergeben.'
+            : 'Nutzername konnte nicht geändert werden: ${e.message}',
+      );
     }
   }
 
@@ -171,11 +176,14 @@ class AuthRepository {
     if (email == null) throw const AuthFailure('Nicht angemeldet.');
     if (newPassword.length < 6) {
       throw const AuthFailure(
-          'Das neue Passwort muss mindestens 6 Zeichen haben.');
+        'Das neue Passwort muss mindestens 6 Zeichen haben.',
+      );
     }
     try {
-      await _client.auth
-          .signInWithPassword(email: email, password: currentPassword);
+      await _client.auth.signInWithPassword(
+        email: email,
+        password: currentPassword,
+      );
     } on AuthException {
       throw const AuthFailure('Das aktuelle Passwort ist falsch.');
     }
@@ -196,9 +204,10 @@ class AuthRepository {
   Future<void> ensureProfile(String username) async {
     final user = currentUser;
     if (user == null) return;
-    await _client
-        .from('profiles')
-        .upsert({'id': user.id, 'username': username.trim()});
+    await _client.from('profiles').upsert({
+      'id': user.id,
+      'username': username.trim(),
+    });
   }
 
   /// Sorgt dafür, dass ein Google-/Apple-Konto ein Profil hat.
@@ -245,7 +254,10 @@ class AuthRepository {
           ? basis
           : nutzernameMitAnhang(basis, '${versuch + 1}');
       try {
-        await _client.from('profiles').insert({'id': user.id, 'username': name});
+        await _client.from('profiles').insert({
+          'id': user.id,
+          'username': name,
+        });
         return;
       } on PostgrestException catch (e) {
         if (e.code != '23505') rethrow;
@@ -254,7 +266,9 @@ class AuthRepository {
     await _client.from('profiles').insert({
       'id': user.id,
       'username': nutzernameMitAnhang(
-          basis, user.id.replaceAll('-', '').substring(0, 6)),
+        basis,
+        user.id.replaceAll('-', '').substring(0, 6),
+      ),
     });
   }
 
@@ -286,11 +300,14 @@ class AuthRepository {
   Future<void> setAvatar({String? url, String? emoji, String? color}) async {
     final user = currentUser;
     if (user == null) return;
-    await _client.from('profiles').update({
-      'avatar_url': url,
-      'avatar_emoji': emoji,
-      'avatar_color': color,
-    }).eq('id', user.id);
+    await _client
+        .from('profiles')
+        .update({
+          'avatar_url': url,
+          'avatar_emoji': emoji,
+          'avatar_color': color,
+        })
+        .eq('id', user.id);
   }
 
   Future<void> signOut() => _client.auth.signOut();

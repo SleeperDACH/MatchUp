@@ -45,8 +45,9 @@ class LiquidGlass extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     // Auf Dunkel eine aufhellende weiße Tönung, auf Hell eine weiße Milchglas-
     // Schicht — beides so, dass der Untergrund durchschimmert.
-    final tint = (tintColor ?? Colors.white)
-        .withValues(alpha: tintOpacity ?? (dark ? 0.10 : 0.55));
+    final tint = (tintColor ?? Colors.white).withValues(
+      alpha: tintOpacity ?? (dark ? 0.10 : 0.55),
+    );
     final radius = BorderRadius.circular(borderRadius);
 
     return ClipRRect(
@@ -67,8 +68,9 @@ class LiquidGlass extends StatelessWidget {
               ],
             ),
             border: Border.all(
-              color: Colors.white
-                  .withValues(alpha: borderOpacity ?? (dark ? 0.18 : 0.55)),
+              color: Colors.white.withValues(
+                alpha: borderOpacity ?? (dark ? 0.18 : 0.55),
+              ),
               width: 0.8,
             ),
             boxShadow: [

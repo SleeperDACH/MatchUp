@@ -50,19 +50,19 @@ class TransferDeal {
   }
 
   factory TransferDeal.fromJson(Map<String, dynamic> json) => TransferDeal(
-        player: (json['player'] as String? ?? '?').trim(),
-        fromTeam: (json['from_team'] as String? ?? '—').trim(),
-        toTeam: (json['to_team'] as String? ?? '—').trim(),
-        fromBundesliga: json['from_bundesliga'] as bool? ?? false,
-        toBundesliga: json['to_bundesliga'] as bool? ?? false,
-        fromDivision: (json['from_division'] as num?)?.toInt(),
-        toDivision: (json['to_division'] as num?)?.toInt(),
-        fromLogo: json['from_logo'] as String?,
-        toLogo: json['to_logo'] as String?,
-        date: (json['date'] as String?) != null
-            ? DateTime.tryParse(json['date'] as String)
-            : null,
-        amount: (json['amount'] as num?)?.toInt(),
-        type: json['type'] as String?,
-      );
+    player: (json['player'] as String? ?? '?').trim(),
+    fromTeam: (json['from_team'] as String? ?? '—').trim(),
+    toTeam: (json['to_team'] as String? ?? '—').trim(),
+    fromBundesliga: json['from_bundesliga'] as bool? ?? false,
+    toBundesliga: json['to_bundesliga'] as bool? ?? false,
+    fromDivision: (json['from_division'] as num?)?.toInt(),
+    toDivision: (json['to_division'] as num?)?.toInt(),
+    fromLogo: json['from_logo'] as String?,
+    toLogo: json['to_logo'] as String?,
+    date: (json['date'] as String?) != null
+        ? DateTime.tryParse(json['date'] as String)
+        : null,
+    amount: (json['amount'] as num?)?.toInt(),
+    type: json['type'] as String?,
+  );
 }

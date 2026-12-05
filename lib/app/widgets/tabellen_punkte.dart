@@ -44,6 +44,6 @@ class TabellenPunkte extends StatelessWidget {
 /// Aus dem Spielplan, nicht aus der Tabelle: Die Tabelle sagt, wie viele
 /// Punkte jemand hat, nicht, ob er gerade spielt.
 Set<String> laufendeTeams(List<Fixture> fixtures) => {
-      for (final f in fixtures)
-        if (f.status == FixtureStatus.live) ...[f.home.id, f.away.id],
-    };
+  for (final f in fixtures)
+    if (f.status == FixtureStatus.live) ...[f.home.id, f.away.id],
+};

@@ -32,14 +32,14 @@ class LiveAbos {
   bool get leer => vereine.isEmpty && ligen.isEmpty;
 
   LiveAbos mitVerein(String key, bool an) => LiveAbos(
-        vereine: an ? {...vereine, key} : ({...vereine}..remove(key)),
-        ligen: ligen,
-      );
+    vereine: an ? {...vereine, key} : ({...vereine}..remove(key)),
+    ligen: ligen,
+  );
 
   LiveAbos mitLiga(String id, bool an) => LiveAbos(
-        vereine: vereine,
-        ligen: an ? {...ligen, id} : ({...ligen}..remove(id)),
-      );
+    vereine: vereine,
+    ligen: an ? {...ligen, id} : ({...ligen}..remove(id)),
+  );
 
   /// „2 Vereine · 1 Liga", „Nur Favoriten".
   String get zusammenfassung {
@@ -87,11 +87,13 @@ class LiveAbosRepository {
     final uid = _uid;
     if (uid == null) return;
     if (an) {
-      await _client.from('push_live_abos').upsert({
-        'user_id': uid,
-        'art': art,
-        'schluessel': schluessel,
-      }, onConflict: 'user_id,art,schluessel', ignoreDuplicates: true);
+      await _client
+          .from('push_live_abos')
+          .upsert(
+            {'user_id': uid, 'art': art, 'schluessel': schluessel},
+            onConflict: 'user_id,art,schluessel',
+            ignoreDuplicates: true,
+          );
     } else {
       await _client
           .from('push_live_abos')

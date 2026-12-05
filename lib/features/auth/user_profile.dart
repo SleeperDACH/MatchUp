@@ -14,9 +14,9 @@ class UserProfile {
   final String? avatarColor;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
-        username: json['username'] as String?,
-        avatarUrl: json['avatar_url'] as String?,
-        avatarEmoji: json['avatar_emoji'] as String?,
-        avatarColor: json['avatar_color'] as String?,
-      );
+    username: json['username'] as String?,
+    avatarUrl: json['avatar_url'] as String?,
+    avatarEmoji: json['avatar_emoji'] as String?,
+    avatarColor: json['avatar_color'] as String?,
+  );
 }

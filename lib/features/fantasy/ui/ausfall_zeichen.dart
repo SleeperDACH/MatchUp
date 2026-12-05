@@ -38,7 +38,9 @@ class AusfallZeichen extends StatelessWidget {
       child: Semantics(
         label: ausfall.kurz,
         child: Icon(
-          ausfall.gesperrt ? Icons.block_outlined : Icons.medical_services_outlined,
+          ausfall.gesperrt
+              ? Icons.block_outlined
+              : Icons.medical_services_outlined,
           size: size,
           color: ausfallFarbe(ausfall, context.farben),
         ),
@@ -51,8 +53,10 @@ class AusfallZeichen extends StatelessWidget {
 ///
 /// [farben] ist die Fassung des aktuellen Themes; ohne Angabe die dunkle —
 /// für Stellen auf dem Spielfeld, das in beiden Modi dunkel bleibt.
-Color ausfallFarbe(PlayerAbsence a, [MatchUpFarben farben = MatchUpFarben.dunkel]) =>
-    a.gesperrt ? farben.rot : farben.gold;
+Color ausfallFarbe(
+  PlayerAbsence a, [
+  MatchUpFarben farben = MatchUpFarben.dunkel,
+]) => a.gesperrt ? farben.rot : farben.gold;
 
 /// Der Ausfall eines Spielers, oder `null`.
 ///
@@ -61,4 +65,4 @@ Color ausfallFarbe(PlayerAbsence a, [MatchUpFarben farben = MatchUpFarben.dunkel
 /// hatte den Ausfall gar nicht erst geholt.
 PlayerAbsence? ausfallFuer(WidgetRef ref, String playerId) =>
     (ref.watch(absencesProvider).valueOrNull ??
-        const <String, PlayerAbsence>{})[playerId];
+    const <String, PlayerAbsence>{})[playerId];

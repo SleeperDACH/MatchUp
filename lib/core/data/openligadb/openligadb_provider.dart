@@ -28,41 +28,52 @@ class OpenLigaDbProvider implements SportsDataProvider {
   @override
   Future<List<RoundInfo>> getRounds(LeagueInfo league, int season) async {
     final json = await _getJson(
-        '/getavailablegroups/${league.providerLeagueKey}/$season');
+      '/getavailablegroups/${league.providerLeagueKey}/$season',
+    );
     return (json as List<dynamic>)
         .cast<Map<String, dynamic>>()
-        .map((g) => RoundInfo(
-              number: g['groupOrderID'] as int,
-              name: g['groupName'] as String? ?? '',
-            ))
+        .map(
+          (g) => RoundInfo(
+            number: g['groupOrderID'] as int,
+            name: g['groupName'] as String? ?? '',
+          ),
+        )
         .toList()
       ..sort((a, b) => a.number.compareTo(b.number));
   }
 
   @override
   Future<List<Fixture>> getRoundFixtures(
-      LeagueInfo league, int season, int round) async {
+    LeagueInfo league,
+    int season,
+    int round,
+  ) async {
     final json = await _getJson(
-        '/getmatchdata/${league.providerLeagueKey}/$season/$round');
+      '/getmatchdata/${league.providerLeagueKey}/$season/$round',
+    );
     return _parseMatches(json as List<dynamic>, league, season);
   }
 
   @override
   Future<List<Fixture>> getSeasonFixtures(LeagueInfo league, int season) async {
-    final json =
-        await _getJson('/getmatchdata/${league.providerLeagueKey}/$season');
+    final json = await _getJson(
+      '/getmatchdata/${league.providerLeagueKey}/$season',
+    );
     return _parseMatches(json as List<dynamic>, league, season);
   }
 
   @override
   Future<List<StandingRow>> getTable(LeagueInfo league, int season) async {
-    final json =
-        await _getJson('/getbltable/${league.providerLeagueKey}/$season');
+    final json = await _getJson(
+      '/getbltable/${league.providerLeagueKey}/$season',
+    );
     final raw = (json as List<dynamic>).cast<Map<String, dynamic>>().map((t) {
       final name = t['teamName'] as String? ?? '';
       final short = t['shortName'] as String?;
-      final icon = (t['teamIconUrl'] as String?)
-          ?.replaceFirst(RegExp('^http://'), 'https://');
+      final icon = (t['teamIconUrl'] as String?)?.replaceFirst(
+        RegExp('^http://'),
+        'https://',
+      );
       return (
         team: TeamRef(
           // teamInfoId == teamId der Spiele -> konsistent für Favoriten.
@@ -84,7 +95,8 @@ class OpenLigaDbProvider implements SportsDataProvider {
     raw.sort((a, b) {
       final byPoints = b.points - a.points;
       if (byPoints != 0) return byPoints;
-      final byDiff = (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst);
+      final byDiff =
+          (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst);
       if (byDiff != 0) return byDiff;
       return b.goalsFor - a.goalsFor;
     });
@@ -140,25 +152,27 @@ class OpenLigaDbProvider implements SportsDataProvider {
 
     // Tore in Spielreihenfolge; die treffende Seite ergibt sich daraus,
     // welcher Spielstand gestiegen ist (robust auch bei Eigentoren).
-    final goalsRaw =
-        (m['goals'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+    final goalsRaw = (m['goals'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
     final goals = <MatchGoal>[];
     final events = <MatchEvent>[];
     var prevH = 0, prevA = 0;
     for (final g in goalsRaw) {
       final h = g['scoreTeam1'] as int? ?? prevH;
       final a = g['scoreTeam2'] as int? ?? prevA;
-      goals.add(MatchGoal(
-        minute: g['matchMinute'] as int?,
-        scorer: (g['goalGetterName'] as String?)?.trim().isNotEmpty == true
-            ? g['goalGetterName'] as String
-            : 'Tor',
-        scoreHome: h,
-        scoreAway: a,
-        forHomeTeam: h > prevH,
-        penalty: g['isPenalty'] as bool? ?? false,
-        ownGoal: g['isOwnGoal'] as bool? ?? false,
-      ));
+      goals.add(
+        MatchGoal(
+          minute: g['matchMinute'] as int?,
+          scorer: (g['goalGetterName'] as String?)?.trim().isNotEmpty == true
+              ? g['goalGetterName'] as String
+              : 'Tor',
+          scoreHome: h,
+          scoreAway: a,
+          forHomeTeam: h > prevH,
+          penalty: g['isPenalty'] as bool? ?? false,
+          ownGoal: g['isOwnGoal'] as bool? ?? false,
+        ),
+      );
       final ereignis = torAlsEreignis(g, heimTraf: h > prevH);
       if (ereignis != null) events.add(ereignis);
       prevH = h;
@@ -169,9 +183,12 @@ class OpenLigaDbProvider implements SportsDataProvider {
     // Torliste (sonst 0:0), vor Anstoß null.
     (int, int)? score;
     if (isFinished) {
-      score = extra ?? regular ?? (goals.isNotEmpty
-          ? (goals.last.scoreHome, goals.last.scoreAway)
-          : null);
+      score =
+          extra ??
+          regular ??
+          (goals.isNotEmpty
+              ? (goals.last.scoreHome, goals.last.scoreAway)
+              : null);
     } else if (status == FixtureStatus.live) {
       score = goals.isNotEmpty
           ? (goals.last.scoreHome, goals.last.scoreAway)
@@ -248,19 +265,23 @@ class OpenLigaDbProvider implements SportsDataProvider {
   /// werden sofort geworfen — ein Retry hilft dort nicht.
   Future<dynamic> _getJson(String path) async {
     final uri = Uri.parse('$_baseUrl$path');
-    Object lastError = OpenLigaDbException('OpenLigaDB nicht erreichbar ($path)');
+    Object lastError = OpenLigaDbException(
+      'OpenLigaDB nicht erreichbar ($path)',
+    );
     for (var attempt = 0; attempt < 3; attempt++) {
       if (attempt > 0) {
         await Future<void>.delayed(Duration(milliseconds: 300 * attempt));
       }
       try {
-        final response =
-            await _client.get(uri).timeout(const Duration(seconds: 10));
+        final response = await _client
+            .get(uri)
+            .timeout(const Duration(seconds: 10));
         if (response.statusCode == 200) {
           return jsonDecode(utf8.decode(response.bodyBytes));
         }
         final err = OpenLigaDbException(
-            'OpenLigaDB-Anfrage fehlgeschlagen ($path): HTTP ${response.statusCode}');
+          'OpenLigaDB-Anfrage fehlgeschlagen ($path): HTTP ${response.statusCode}',
+        );
         // 4xx (außer 429) sind dauerhaft -> sofort werfen, kein Retry.
         if (response.statusCode < 500 && response.statusCode != 429) throw err;
         lastError = err; // 5xx/429 -> erneut versuchen
@@ -272,11 +293,16 @@ class OpenLigaDbProvider implements SportsDataProvider {
     }
     throw lastError is OpenLigaDbException
         ? lastError
-        : OpenLigaDbException('OpenLigaDB nicht erreichbar ($path): $lastError');
+        : OpenLigaDbException(
+            'OpenLigaDB nicht erreichbar ($path): $lastError',
+          );
   }
 
   List<Fixture> _parseMatches(
-      List<dynamic> matches, LeagueInfo league, int season) {
+    List<dynamic> matches,
+    LeagueInfo league,
+    int season,
+  ) {
     return matches
         .map((m) => parseMatch(m as Map<String, dynamic>, league, season))
         .toList()
@@ -285,7 +311,10 @@ class OpenLigaDbProvider implements SportsDataProvider {
 
   /// Public für Tests.
   static Fixture parseMatch(
-      Map<String, dynamic> m, LeagueInfo league, int season) {
+    Map<String, dynamic> m,
+    LeagueInfo league,
+    int season,
+  ) {
     final kickoff = DateTime.parse(m['matchDateTimeUTC'] as String);
     final nowUtc = DateTime.now().toUtc();
 
@@ -307,8 +336,8 @@ class OpenLigaDbProvider implements SportsDataProvider {
     final status = isFinished
         ? FixtureStatus.finished
         : (nowUtc.isAfter(kickoff)
-            ? FixtureStatus.live
-            : FixtureStatus.scheduled);
+              ? FixtureStatus.live
+              : FixtureStatus.scheduled);
 
     (int, int)? score;
     if (isFinished) {
@@ -316,10 +345,13 @@ class OpenLigaDbProvider implements SportsDataProvider {
     } else if (status == FixtureStatus.live) {
       // Live-Stand: aus der Torliste; sonst aus dem (live gepflegten)
       // Endergebnis; sonst 0:0 (ein angepfiffenes Spiel steht mind. 0:0).
-      score = _liveScore(m) ??
+      score =
+          _liveScore(m) ??
           (endResult != null
-              ? (endResult['pointsTeam1'] as int,
-                  endResult['pointsTeam2'] as int)
+              ? (
+                  endResult['pointsTeam1'] as int,
+                  endResult['pointsTeam2'] as int,
+                )
               : (0, 0));
     }
     // Geplante Spiele bleiben ohne Spielstand (null).
@@ -346,8 +378,10 @@ class OpenLigaDbProvider implements SportsDataProvider {
     final short = t['shortName'] as String?;
     // Manche Icon-URLs sind http:// — iOS blockt das (ATS), die Hosts
     // können aber alle https.
-    final icon = (t['teamIconUrl'] as String?)
-        ?.replaceFirst(RegExp('^http://'), 'https://');
+    final icon = (t['teamIconUrl'] as String?)?.replaceFirst(
+      RegExp('^http://'),
+      'https://',
+    );
     return TeamRef(
       id: 'openligadb:${t['teamId']}',
       name: name,
@@ -368,7 +402,8 @@ class OpenLigaDbProvider implements SportsDataProvider {
   static (int, int)? _finalScore(Map<String, dynamic> m) {
     final results = (m['matchResults'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>();
-    final end = results.where((r) => r['resultTypeID'] == 4).firstOrNull ??
+    final end =
+        results.where((r) => r['resultTypeID'] == 4).firstOrNull ??
         results.where((r) => r['resultTypeID'] == 2).firstOrNull ??
         results.where((r) => r['resultTypeID'] != 5).lastOrNull;
     if (end == null) return null;
@@ -378,8 +413,8 @@ class OpenLigaDbProvider implements SportsDataProvider {
   /// Während des Spiels gibt es noch kein Endergebnis; der Spielstand
   /// ergibt sich aus dem letzten Eintrag der Torliste.
   static (int, int)? _liveScore(Map<String, dynamic> m) {
-    final goals =
-        (m['goals'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+    final goals = (m['goals'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
     if (goals.isEmpty) return null;
     final last = goals.last;
     return (last['scoreTeam1'] as int? ?? 0, last['scoreTeam2'] as int? ?? 0);

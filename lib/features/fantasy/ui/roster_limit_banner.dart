@@ -36,9 +36,13 @@ class RosterLimitBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Kaderlimit überschritten: $count/$limit Spieler',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: context.farben.rot)),
+                Text(
+                  'Kaderlimit überschritten: $count/$limit Spieler',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: context.farben.rot,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   'Keine Punkte, solange der Kader zu groß ist. Gib noch '

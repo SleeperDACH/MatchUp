@@ -71,7 +71,11 @@ class RueckfrageBlatt extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 24, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+          20,
+          24,
+          20,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,10 +100,7 @@ class RueckfrageBlatt extends StatelessWidget {
                 ),
               ),
             ],
-            if (inhalt != null) ...[
-              const SizedBox(height: 16),
-              inhalt!,
-            ],
+            if (inhalt != null) ...[const SizedBox(height: 16), inhalt!],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
@@ -200,8 +201,9 @@ Future<T?> rueckfrageWahl<T>(
                     onPressed: () => Navigator.of(ctx).pop(k.wert),
                     style: OutlinedButton.styleFrom(
                       minimumSize: hoch,
-                      foregroundColor:
-                          k.gefahr ? scheme.error : scheme.onSurface,
+                      foregroundColor: k.gefahr
+                          ? scheme.error
+                          : scheme.onSurface,
                       side: BorderSide(color: Theme.of(ctx).dividerColor),
                     ),
                     child: Text(k.wort),

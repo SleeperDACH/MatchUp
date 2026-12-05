@@ -1,7 +1,6 @@
 import '../farben.dart';
 import 'package:flutter/material.dart';
 
-
 /// Pulsierender Punkt — Signal für „läuft gerade" (Live-Status, Pick-Uhr).
 class PulsingDot extends StatefulWidget {
   const PulsingDot({super.key, this.size = 8, this.color});
@@ -31,13 +30,17 @@ class _PulsingDotState extends State<PulsingDot>
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: Tween(begin: 1.0, end: 0.25)
-          .animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+      opacity: Tween(
+        begin: 1.0,
+        end: 0.25,
+      ).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
       child: Container(
         width: widget.size,
         height: widget.size,
         decoration: BoxDecoration(
-            color: widget.color ?? context.farben.rot, shape: BoxShape.circle),
+          color: widget.color ?? context.farben.rot,
+          shape: BoxShape.circle,
+        ),
       ),
     );
   }

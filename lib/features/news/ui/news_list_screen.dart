@@ -29,18 +29,20 @@ class NewsListScreen extends ConsumerWidget {
     final newsAsync = ref.watch(newsProvider(topic));
 
     Widget centered(String text) => ListView(
-          children: [
-            const SizedBox(height: 120),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(text,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: scheme.onSurfaceVariant)),
-              ),
+      children: [
+        const SizedBox(height: 120),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
             ),
-          ],
-        );
+          ),
+        ),
+      ],
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -48,12 +50,12 @@ class NewsListScreen extends ConsumerWidget {
         onRefresh: () async => ref.invalidate(newsProvider(topic)),
         child: newsAsync.when(
           loading: () => const Skelett(),
-          error: (e, _) =>
-              centered('News konnten nicht geladen werden.\n$e'),
+          error: (e, _) => centered('News konnten nicht geladen werden.\n$e'),
           data: (items) {
             if (items.isEmpty) {
               return centered(
-                  'Gerade keine Meldungen gefunden.\nZieh zum Aktualisieren nach unten.');
+                'Gerade keine Meldungen gefunden.\nZieh zum Aktualisieren nach unten.',
+              );
             }
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
@@ -64,9 +66,12 @@ class NewsListScreen extends ConsumerWidget {
                 if (i == 0) {
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                    child: Text(intro,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant)),
+                    child: Text(
+                      intro,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                   );
                 }
                 return NewsTile(item: items[i - 1], dealStyle: dealStyle);

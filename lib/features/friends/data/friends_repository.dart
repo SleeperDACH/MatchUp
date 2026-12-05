@@ -17,10 +17,10 @@ class Friendship {
   String otherOf(String me) => requesterId == me ? addresseeId : requesterId;
 
   factory Friendship.fromJson(Map<String, dynamic> j) => Friendship(
-        requesterId: j['requester_id'] as String,
-        addresseeId: j['addressee_id'] as String,
-        accepted: (j['status'] as String?) == 'accepted',
-      );
+    requesterId: j['requester_id'] as String,
+    addresseeId: j['addressee_id'] as String,
+    accepted: (j['status'] as String?) == 'accepted',
+  );
 }
 
 /// Freundschaften gegen Supabase. RLS beschränkt Lesen/Ändern auf die eigene
@@ -34,12 +34,12 @@ class FriendsRepository {
 
   /// Alle eigenen Freundschaften (RLS-gefiltert) in Echtzeit.
   Stream<List<Friendship>> friendshipsStream() => liveMitRueckfall(
-        abfrage: friendships,
-        strom: () => _client
-            .from('friendships')
-            .stream(primaryKey: ['requester_id', 'addressee_id'])
-            .map((rows) => rows.map(Friendship.fromJson).toList()),
-      );
+    abfrage: friendships,
+    strom: () => _client
+        .from('friendships')
+        .stream(primaryKey: ['requester_id', 'addressee_id'])
+        .map((rows) => rows.map(Friendship.fromJson).toList()),
+  );
 
   /// Dieselbe Liste als gewöhnliche Abfrage. Sie trägt das Seitenmenü, wenn
   /// die Realtime-Verbindung nicht zustande kommt.
@@ -63,17 +63,20 @@ class FriendsRepository {
   Future<void> accept(String requesterId) async {
     final uid = _uid;
     if (uid == null) throw StateError('Nicht angemeldet');
-    await _client
-        .from('friendships')
-        .update({'status': 'accepted'})
-        .match({'requester_id': requesterId, 'addressee_id': uid});
+    await _client.from('friendships').update({'status': 'accepted'}).match({
+      'requester_id': requesterId,
+      'addressee_id': uid,
+    });
   }
 
   /// Freundschaft/Anfrage mit [otherId] entfernen (in beide Richtungen).
   Future<void> remove(String otherId) async {
     final uid = _uid;
     if (uid == null) throw StateError('Nicht angemeldet');
-    await _client.from('friendships').delete().or(
+    await _client
+        .from('friendships')
+        .delete()
+        .or(
           'and(requester_id.eq.$uid,addressee_id.eq.$otherId),'
           'and(requester_id.eq.$otherId,addressee_id.eq.$uid)',
         );

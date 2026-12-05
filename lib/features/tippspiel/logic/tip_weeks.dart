@@ -38,7 +38,10 @@ class TipWeek {
 DateTime weekStartFor(DateTime kickoffLocal) {
   final daysSinceThursday = (kickoffLocal.weekday - DateTime.thursday + 7) % 7;
   return DateTime(
-      kickoffLocal.year, kickoffLocal.month, kickoffLocal.day - daysSinceThursday);
+    kickoffLocal.year,
+    kickoffLocal.month,
+    kickoffLocal.day - daysSinceThursday,
+  );
 }
 
 /// Bündelt alle Fixtures (Union über die Wettbewerbe der Runde) zu Wochen.
@@ -56,12 +59,14 @@ List<TipWeek> buildWeeks(List<Fixture> all) {
     final start = starts[i];
     final fixtures = byStart[start]!
       ..sort((a, b) => a.kickoff.compareTo(b.kickoff));
-    weeks.add(TipWeek(
-      index: i + 1,
-      start: start,
-      end: DateTime(start.year, start.month, start.day + 7),
-      fixtures: fixtures,
-    ));
+    weeks.add(
+      TipWeek(
+        index: i + 1,
+        start: start,
+        end: DateTime(start.year, start.month, start.day + 7),
+        fixtures: fixtures,
+      ),
+    );
   }
   return weeks;
 }

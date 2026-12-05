@@ -23,10 +23,12 @@ final socialAuthProvider = Provider<SocialAuthService>((ref) {
 /// im Test überschreibbar. Sonst ließe sich das Formular mit den Knöpfen nie
 /// abbilden: Ohne einkompilierte Client-IDs sind beide Werte `false`, und eine
 /// Golden-Vorschau zeigte genau das, was der Nutzer später **nicht** sieht.
-final googleSignInAvailableProvider =
-    Provider<bool>((ref) => AppConfig.hasGoogleSignIn);
-final appleSignInAvailableProvider =
-    Provider<bool>((ref) => AppConfig.hasAppleSignIn);
+final googleSignInAvailableProvider = Provider<bool>(
+  (ref) => AppConfig.hasGoogleSignIn,
+);
+final appleSignInAvailableProvider = Provider<bool>(
+  (ref) => AppConfig.hasAppleSignIn,
+);
 
 /// E-Mail merken + Face-ID-/Fingerabdruck-Schnellanmeldung.
 final biometricLoginProvider = Provider<BiometricLoginService>((ref) {
@@ -39,8 +41,10 @@ final authStateProvider = StreamProvider<AuthState>((ref) {
   if (!AppConfig.isSupabaseConfigured) return const Stream.empty();
   return Supabase.instance.client.auth.onAuthStateChange.map((e) {
     if (kDebugMode) {
-      debugPrint('[AUTH] Ereignis ${e.event.name} '
-          'session=${e.session != null} user=${e.session?.user.email}');
+      debugPrint(
+        '[AUTH] Ereignis ${e.event.name} '
+        'session=${e.session != null} user=${e.session?.user.email}',
+      );
     }
     return e;
   });
@@ -66,9 +70,11 @@ final currentUserProvider = Provider<User?>((ref) {
   final ausEreignis = state.valueOrNull?.session?.user;
   final ausClient = Supabase.instance.client.auth.currentUser;
   if (kDebugMode) {
-    debugPrint('[AUTH] currentUserProvider neu berechnet: '
-        'ausEreignis=${ausEreignis?.email} ausClient=${ausClient?.email} '
-        'streamZustand=${state.runtimeType}');
+    debugPrint(
+      '[AUTH] currentUserProvider neu berechnet: '
+      'ausEreignis=${ausEreignis?.email} ausClient=${ausClient?.email} '
+      'streamZustand=${state.runtimeType}',
+    );
   }
   return ausEreignis ?? ausClient;
 });

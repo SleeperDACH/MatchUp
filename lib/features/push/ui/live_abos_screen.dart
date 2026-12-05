@@ -29,7 +29,8 @@ Future<void> _setzen(
   String? liga,
   required bool an,
 }) async {
-  final vorher = ref.read(_lokalProvider) ??
+  final vorher =
+      ref.read(_lokalProvider) ??
       ref.read(liveAbosProvider).valueOrNull ??
       const LiveAbos();
   final nachher = verein != null
@@ -37,14 +38,16 @@ Future<void> _setzen(
       : vorher.mitLiga(liga!, an);
   ref.read(_lokalProvider.notifier).state = nachher;
   try {
-    await ref.read(liveAbosRepositoryProvider).setzen(
-        verein != null ? 'verein' : 'liga', verein ?? liga!, an);
+    await ref
+        .read(liveAbosRepositoryProvider)
+        .setzen(verein != null ? 'verein' : 'liga', verein ?? liga!, an);
     ref.invalidate(liveAbosProvider);
   } catch (e) {
     ref.read(_lokalProvider.notifier).state = vorher;
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Konnte nicht gespeichert werden: $e')));
+        SnackBar(content: Text('Konnte nicht gespeichert werden: $e')),
+      );
     }
   }
 }
@@ -67,8 +70,10 @@ class LiveAbosScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Vereine & Ligen')),
       body: stand == null
           ? (geladen.hasError
-              ? const Center(child: Text('Abos konnten nicht geladen werden.'))
-              : const Skelett())
+                ? const Center(
+                    child: Text('Abos konnten nicht geladen werden.'),
+                  )
+                : const Skelett())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
@@ -105,13 +110,14 @@ class _WettbewerbZeile extends ConsumerWidget {
     final text = ganz
         ? 'Alle Vereine'
         : einzeln == 0
-            ? 'Aus'
-            : einzeln == 1
-                ? '1 Verein'
-                : '$einzeln Vereine';
+        ? 'Aus'
+        : einzeln == 1
+        ? '1 Verein'
+        : '$einzeln Vereine';
     return InkWell(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => LiveAboLigaScreen(liga: liga))),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => LiveAboLigaScreen(liga: liga))),
       child: EinstellungsZeile(
         vorne: LeagueLogo(
           leagueId: liga.id,
@@ -119,14 +125,20 @@ class _WettbewerbZeile extends ConsumerWidget {
           fallback: CompetitionEmblem(leagueId: liga.id, size: 28),
         ),
         label: liga.name,
-        rechts: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(text,
+        rechts: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              text,
               style: TextStyle(
-                  color: ganz || einzeln > 0
-                      ? scheme.onSurface
-                      : scheme.onSurfaceVariant)),
-          Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
-        ]),
+                color: ganz || einzeln > 0
+                    ? scheme.onSurface
+                    : scheme.onSurfaceVariant,
+              ),
+            ),
+            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+          ],
+        ),
       ),
     );
   }
@@ -166,13 +178,17 @@ class LiveAboLigaScreen extends ConsumerWidget {
           ...teamsAsync.when(
             loading: () => const [SizedBox(height: 240, child: Skelett())],
             error: (_, _) => [
-              Text('Vereine konnten nicht geladen werden.',
-                  style: TextStyle(color: scheme.onSurfaceVariant)),
+              Text(
+                'Vereine konnten nicht geladen werden.',
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
             ],
             data: (teams) => teams.isEmpty
                 ? [
-                    Text('Noch keine Vereine (Spielplan nicht veröffentlicht).',
-                        style: TextStyle(color: scheme.onSurfaceVariant)),
+                    Text(
+                      'Noch keine Vereine (Spielplan nicht veröffentlicht).',
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
                   ]
                 : [
                     for (final (i, t) in teams.indexed) ...[
@@ -214,21 +230,22 @@ class _VereinZeile extends ConsumerWidget {
       unter: favorit
           ? 'Favorit'
           : ganzeLiga
-              ? 'Über die ganze Liga'
-              : null,
+          ? 'Über die ganze Liga'
+          : null,
       // Fest an heißt ein Häkchen, kein gesperrter Schalter: Der las sich in
       // der Vorschau wie „aus".
       rechts: fest
           ? SizedBox(
               width: 60,
-              child: Icon(Icons.check,
-                  semanticLabel: 'Meldet immer',
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+              child: Icon(
+                Icons.check,
+                semanticLabel: 'Meldet immer',
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             )
           : Switch(
               value: abo,
-              onChanged: (v) =>
-                  _setzen(context, ref, verein: team.id, an: v),
+              onChanged: (v) => _setzen(context, ref, verein: team.id, an: v),
             ),
     );
   }

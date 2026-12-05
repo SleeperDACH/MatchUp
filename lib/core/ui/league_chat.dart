@@ -152,12 +152,15 @@ class _LeagueChatState extends State<LeagueChat> {
     final vergeben = <String>{};
     final offen = <ChatMessage>[];
     for (final a in _ausstehend) {
-      final treffer = server.where((m) =>
-          !vergeben.contains(m.id) &&
-          m.userId == a.userId &&
-          m.body == a.body &&
-          !m.createdAt.isBefore(
-              a.createdAt.subtract(const Duration(minutes: 1))));
+      final treffer = server.where(
+        (m) =>
+            !vergeben.contains(m.id) &&
+            m.userId == a.userId &&
+            m.body == a.body &&
+            !m.createdAt.isBefore(
+              a.createdAt.subtract(const Duration(minutes: 1)),
+            ),
+      );
       if (treffer.isEmpty) {
         offen.add(a);
       } else {
@@ -184,28 +187,31 @@ class _LeagueChatState extends State<LeagueChat> {
             data: (server) {
               final list = _zusammenfuehren(server);
               return list.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(widget.emptyText, textAlign: TextAlign.center),
-                    ),
-                  )
-                : _MessageList(
-                    neuAb: widget.neuAb,
-                    messages: list,
-                    unterwegs: {
-                      for (final a in _ausstehend)
-                        if (!_bestaetigt.contains(a.id)) a.id,
-                    },
-                    names: widget.names,
-                    avatars: widget.avatars,
-                    myId: widget.myId,
-                    extraBuilder: widget.extraBuilder,
-                    systemBuilder: widget.systemBuilder,
-                    onReply: widget.enableReply
-                        ? (m) => setState(() => _replyTo = m)
-                        : null,
-                  );
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          widget.emptyText,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
+                  : _MessageList(
+                      neuAb: widget.neuAb,
+                      messages: list,
+                      unterwegs: {
+                        for (final a in _ausstehend)
+                          if (!_bestaetigt.contains(a.id)) a.id,
+                      },
+                      names: widget.names,
+                      avatars: widget.avatars,
+                      myId: widget.myId,
+                      extraBuilder: widget.extraBuilder,
+                      systemBuilder: widget.systemBuilder,
+                      onReply: widget.enableReply
+                          ? (m) => setState(() => _replyTo = m)
+                          : null,
+                    );
             },
           ),
         ),
@@ -281,8 +287,11 @@ class _MessageListState extends State<_MessageList> {
   void _nachUnten() {
     if (!_controller.hasClients) return;
     if (_controller.offset > 220) return; // liest gerade Älteres
-    _controller.animateTo(0,
-        duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    _controller.animateTo(
+      0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
@@ -315,18 +324,22 @@ class _MessageListState extends State<_MessageList> {
         neuMarkeGesetzt = true;
       }
       if (msg.isSystem) {
-        rows.add(widget.systemBuilder?.call(context, msg) ??
-            _SystemLine(text: msg.body));
+        rows.add(
+          widget.systemBuilder?.call(context, msg) ??
+              _SystemLine(text: msg.body),
+        );
         continue;
       }
       final isMine = msg.userId == widget.myId;
       // Sonderinhalt (z. B. Trade-Karte) ersetzt die Textblase.
       final extra = widget.extraBuilder?.call(context, msg);
       if (extra != null) {
-        rows.add(Align(
-          alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
-          child: extra,
-        ));
+        rows.add(
+          Align(
+            alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+            child: extra,
+          ),
+        );
         continue;
       }
       // Zitierte Original-Nachricht auflösen (falls noch vorhanden).
@@ -340,8 +353,8 @@ class _MessageListState extends State<_MessageList> {
         quotedAuthor: quoted == null
             ? null
             : (quoted.userId == widget.myId
-                ? 'Du'
-                : (widget.names[quoted.userId] ?? '?')),
+                  ? 'Du'
+                  : (widget.names[quoted.userId] ?? '?')),
         quotedBody: quoted?.body,
         // Auf eine Nachricht, die der Server noch nicht kennt, lässt sich
         // nicht antworten — ihre ID ist nur eine lokale.
@@ -349,9 +362,11 @@ class _MessageListState extends State<_MessageList> {
             ? null
             : () => widget.onReply!(msg),
       );
-      rows.add(widget.unterwegs.contains(msg.id)
-          ? Opacity(opacity: 0.6, child: bubble)
-          : bubble);
+      rows.add(
+        widget.unterwegs.contains(msg.id)
+            ? Opacity(opacity: 0.6, child: bubble)
+            : bubble,
+      );
     }
     // **Die Liste ist umgedreht, nicht gescrollt.**
     //
@@ -390,7 +405,12 @@ class _NeuTrenner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          Expanded(child: Container(height: 1, color: context.farben.rot.withValues(alpha: 0.45))),
+          Expanded(
+            child: Container(
+              height: 1,
+              color: context.farben.rot.withValues(alpha: 0.45),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
@@ -403,7 +423,12 @@ class _NeuTrenner extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(child: Container(height: 1, color: context.farben.rot.withValues(alpha: 0.45))),
+          Expanded(
+            child: Container(
+              height: 1,
+              color: context.farben.rot.withValues(alpha: 0.45),
+            ),
+          ),
         ],
       ),
     );
@@ -437,9 +462,9 @@ class _DateSeparator extends StatelessWidget {
         child: Text(
           _label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
+            color: scheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -473,9 +498,9 @@ class _SystemLine extends StatelessWidget {
               child: Text(
                 text,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurface,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -582,44 +607,43 @@ class _MessageBubble extends StatelessWidget {
         '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
     final bubble = GestureDetector(
-        onLongPress: () => _showActions(context),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 3),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.72,
-          ),
-          decoration: BoxDecoration(
-            color: isMine
-                ? scheme.primaryContainer
-                : scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!isMine)
-                Text(
-                  author,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              if (hasReply)
-                _QuotedReply(author: quotedAuthor, body: quotedBody),
-              Text(message.body),
-              const SizedBox(height: 2),
-              Text(
-                timeText,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontSize: 11,
-                    ),
-              ),
-            ],
-          ),
+      onLongPress: () => _showActions(context),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.72,
         ),
+        decoration: BoxDecoration(
+          color: isMine
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!isMine)
+              Text(
+                author,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            if (hasReply) _QuotedReply(author: quotedAuthor, body: quotedBody),
+            Text(message.body),
+            const SizedBox(height: 2),
+            Text(
+              timeText,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
 
     // Eigene Nachrichten rechts ohne Avatar; fremde links mit kleinem Avatar.
@@ -665,9 +689,7 @@ class _QuotedReply extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(8),
-        border: Border(
-          left: BorderSide(color: scheme.primary, width: 3),
-        ),
+        border: Border(left: BorderSide(color: scheme.primary, width: 3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -675,17 +697,17 @@ class _QuotedReply extends StatelessWidget {
           Text(
             author ?? 'Nachricht',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: scheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           Text(
             body ?? 'Nachricht nicht mehr verfügbar',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -727,17 +749,21 @@ class _ReplyPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Antwort an $author',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w600,
-                        )),
-                Text(body,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        )),
+                Text(
+                  'Antwort an $author',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  body,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -790,7 +816,9 @@ class _Composer extends StatelessWidget {
                   hintText: hintText,
                   filled: true,
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 16),
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
                   // Dezenter Rahmen; beim Fokus etwas kräftiger.
                   enabledBorder: OutlineInputBorder(
                     borderRadius: radius,
@@ -841,12 +869,16 @@ class _ChatError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Chat konnte nicht geladen werden.',
-                textAlign: TextAlign.center),
+            const Text(
+              'Chat konnte nicht geladen werden.',
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
-            Text('$error',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              '$error',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 12),
             FilledButton(onPressed: onRetry, child: const Text('Erneut laden')),
           ],

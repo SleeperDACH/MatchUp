@@ -1,3 +1,4 @@
+import '../../../app/farben.dart';
 import '../../../app/typografie.dart';
 import 'package:flutter/material.dart';
 import '../../../app/widgets/skelett.dart';
@@ -470,82 +471,70 @@ class _VereinsKopf extends ConsumerWidget {
           // Schrift raus … wichtige Texte cooler"). Vorher eine graue Zeile
           // „Bundesliga · Platz 12"; jetzt der Platz als große Zahl auf
           // eigener Fläche, die Liga daneben in Versalien.
+          // **Platz und Liga ohne Kästen** (05.12.2026): Die Marken-Boxen
+          // gefielen hier nicht. Jetzt eine Zeile in Schnitt und Farbe — die
+          // Platzzahl groß in Gold, dahinter „PLATZ", ein Strich, die Liga
+          // schräg in Versalien.
           if (liga != null || platz != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
-                if (platz != null)
-                  _KopfMarke(
-                    children: [
-                      Text(
-                        '$platz.',
-                        style: const TextStyle(
-                          fontSize: Schrift.titel,
-                          fontWeight: FontWeight.w900,
-                          height: 1,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      const Text(
-                        'PLATZ',
-                        style: TextStyle(
-                          fontSize: Schrift.label,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ],
+                if (platz != null) ...[
+                  Text(
+                    '$platz.',
+                    style: TextStyle(
+                      fontSize: Schrift.gross,
+                      fontWeight: FontWeight.w900,
+                      fontStyle: Schrift.ueberschriftStil,
+                      color: context.farben.gold,
+                      height: 1,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                if (platz != null && liga != null) const SizedBox(width: 8),
+                  const SizedBox(width: 6),
+                  Text(
+                    'PLATZ',
+                    style: TextStyle(
+                      fontSize: Schrift.label,
+                      fontWeight: Schrift.ueberschriftGewicht,
+                      fontStyle: Schrift.ueberschriftStil,
+                      letterSpacing: 1,
+                      color: context.farben.gold,
+                    ),
+                  ),
+                ],
+                if (platz != null && liga != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Container(
+                      width: 1.5,
+                      height: 12,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.35),
+                    ),
+                  ),
                 if (liga != null)
                   Flexible(
-                    child: _KopfMarke(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            liga.name.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: Schrift.label,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      liga.name.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: Schrift.label,
+                        fontWeight: Schrift.ueberschriftGewicht,
+                        fontStyle: Schrift.ueberschriftStil,
+                        letterSpacing: 1,
+                      ),
                     ),
                   ),
               ],
             ),
+            const SizedBox(height: 6),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Marke im Vereinskopf: eigene Fläche, Schrift in Vordergrundfarbe.
-class _KopfMarke extends StatelessWidget {
-  const _KopfMarke({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      height: 30,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: children,
       ),
     );
   }

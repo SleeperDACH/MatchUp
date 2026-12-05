@@ -63,7 +63,8 @@ List<FantasyPlayer> freieZuerst(
   required Set<String> inKadern,
   required Map<String, double> punkte,
 }) {
-  final sortiert = [...spieler]..sort((a, b) {
+  final sortiert = [...spieler]
+    ..sort((a, b) {
       final ak = inKadern.contains(a.id) ? 1 : 0;
       final bk = inKadern.contains(b.id) ? 1 : 0;
       if (ak != bk) return ak - bk;
@@ -81,7 +82,8 @@ List<FantasyPlayer> freieZuerst(
 /// — ein Spieler mit zwei Einsätzen à 25 Punkten stand nach sechs Spieltagen
 /// bei 8,3 statt 25. Dieselbe Regel wie `SpielerSchnitt.schnitt`.
 Map<String, int> einsaetzeJeSpieler(
-    Map<int, Map<String, PlayerMatchStats>> saison) {
+  Map<int, Map<String, PlayerMatchStats>> saison,
+) {
   final n = <String, int>{};
   for (final runde in saison.values) {
     for (final MapEntry(key: id, value: stats) in runde.entries) {

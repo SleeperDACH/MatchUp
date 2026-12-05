@@ -24,13 +24,16 @@ List<FormErgebnis> formVor(
   DateTime vor, {
   int anzahl = 5,
 }) {
-  final gespielt = spiele
-      .where((f) =>
-          f.hasResult &&
-          f.kickoff.isBefore(vor) &&
-          (f.home.id == teamId || f.away.id == teamId))
-      .toList()
-    ..sort((a, b) => a.kickoff.compareTo(b.kickoff));
+  final gespielt =
+      spiele
+          .where(
+            (f) =>
+                f.hasResult &&
+                f.kickoff.isBefore(vor) &&
+                (f.home.id == teamId || f.away.id == teamId),
+          )
+          .toList()
+        ..sort((a, b) => a.kickoff.compareTo(b.kickoff));
   final letzte = gespielt.length > anzahl
       ? gespielt.sublist(gespielt.length - anzahl)
       : gespielt;
@@ -46,8 +49,8 @@ List<FormErgebnis> formVor(
 FormErgebnis _ausgang(int eigene, int gegner) => eigene > gegner
     ? FormErgebnis.sieg
     : eigene == gegner
-        ? FormErgebnis.remis
-        : FormErgebnis.niederlage;
+    ? FormErgebnis.remis
+    : FormErgebnis.niederlage;
 
 /// Aus welchen Spielplänen die Form gelesen wird.
 ///
@@ -55,7 +58,6 @@ FormErgebnis _ausgang(int eigene, int gegner) => eigene > gegner
 /// oder zwei Spiele, oft aus dem Vorjahr — „S" aus Runde 1 sagt über die Form
 /// nichts. Für ein Pokalspiel werden deshalb die Ligen gefragt, in denen der
 /// Verein spielt; maßgeblich ist die erste, die ihn kennt.
-List<String> formQuellen(String leagueId) =>
-    leagueId == Leagues.dfbPokal.id
-        ? [Leagues.bundesliga.id, Leagues.bundesliga2.id, Leagues.liga3.id]
-        : [leagueId];
+List<String> formQuellen(String leagueId) => leagueId == Leagues.dfbPokal.id
+    ? [Leagues.bundesliga.id, Leagues.bundesliga2.id, Leagues.liga3.id]
+    : [leagueId];

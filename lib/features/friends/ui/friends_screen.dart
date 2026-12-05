@@ -41,57 +41,69 @@ class FriendsScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Freund hinzufügen',
             icon: const Icon(Icons.person_add_alt_1),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const FriendSearchScreen())),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const FriendSearchScreen()),
+            ),
           ),
         ],
       ),
       body: loading
           ? const Skelett()
           : (incoming.isEmpty && outgoing.isEmpty && friends.isEmpty)
-              ? _Empty(onAdd: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const FriendSearchScreen())))
-              : ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
-                  children: [
-                    if (incoming.isNotEmpty) ...[
-                      const _SectionLabel('Anfragen'),
-                      for (final id in incoming)
-                        _RequestRow(
-                          userId: id,
-                          name: names[id] ?? '…',
-                          avatar: avatars[id],
-                          onAccept: () => _run(context,
-                              () => ref.read(friendsRepositoryProvider).accept(id)),
-                          onDecline: () => _run(context,
-                              () => ref.read(friendsRepositoryProvider).remove(id)),
-                        ),
-                    ],
-                    _SectionLabel('Freunde${friends.isEmpty ? '' : ' (${friends.length})'}'),
-                    if (friends.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
-                        child: Text('Noch keine Freunde — such oben nach '
-                            'Benutzernamen.'),
+          ? _Empty(
+              onAdd: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const FriendSearchScreen()),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.only(bottom: 96),
+              children: [
+                if (incoming.isNotEmpty) ...[
+                  const _SectionLabel('Anfragen'),
+                  for (final id in incoming)
+                    _RequestRow(
+                      userId: id,
+                      name: names[id] ?? '…',
+                      avatar: avatars[id],
+                      onAccept: () => _run(
+                        context,
+                        () => ref.read(friendsRepositoryProvider).accept(id),
                       ),
-                    for (final id in friends)
-                      _FriendRow(
-                        userId: id,
-                        name: names[id] ?? '…',
-                        avatar: avatars[id],
+                      onDecline: () => _run(
+                        context,
+                        () => ref.read(friendsRepositoryProvider).remove(id),
                       ),
-                    if (outgoing.isNotEmpty) ...[
-                      const _SectionLabel('Gesendete Anfragen'),
-                      for (final id in outgoing)
-                        _PendingRow(
-                          name: names[id] ?? '…',
-                          avatar: avatars[id],
-                          onCancel: () =>
-                              ref.read(friendsRepositoryProvider).remove(id),
-                        ),
-                    ],
-                  ],
+                    ),
+                ],
+                _SectionLabel(
+                  'Freunde${friends.isEmpty ? '' : ' (${friends.length})'}',
                 ),
+                if (friends.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: Text(
+                      'Noch keine Freunde — such oben nach '
+                      'Benutzernamen.',
+                    ),
+                  ),
+                for (final id in friends)
+                  _FriendRow(
+                    userId: id,
+                    name: names[id] ?? '…',
+                    avatar: avatars[id],
+                  ),
+                if (outgoing.isNotEmpty) ...[
+                  const _SectionLabel('Gesendete Anfragen'),
+                  for (final id in outgoing)
+                    _PendingRow(
+                      name: names[id] ?? '…',
+                      avatar: avatars[id],
+                      onCancel: () =>
+                          ref.read(friendsRepositoryProvider).remove(id),
+                    ),
+                ],
+              ],
+            ),
     );
   }
 }
@@ -104,10 +116,13 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-      child: Text(text,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }
@@ -132,11 +147,12 @@ class _RequestRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
       leading: AppAvatar(
-          imageUrl: avatar?.url,
-          emoji: avatar?.emoji,
-          colorHex: avatar?.color,
-          fallbackText: name,
-          size: 44),
+        imageUrl: avatar?.url,
+        emoji: avatar?.emoji,
+        colorHex: avatar?.color,
+        fallbackText: name,
+        size: 44,
+      ),
       title: Text(name),
       subtitle: const Text('möchte dich als Freund hinzufügen'),
       trailing: Row(
@@ -169,11 +185,12 @@ class _FriendRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: AppAvatar(
-          imageUrl: avatar?.url,
-          emoji: avatar?.emoji,
-          colorHex: avatar?.color,
-          fallbackText: name,
-          size: 44),
+        imageUrl: avatar?.url,
+        emoji: avatar?.emoji,
+        colorHex: avatar?.color,
+        fallbackText: name,
+        size: 44,
+      ),
       title: Text(name),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _openActions(context, userId, name),
@@ -193,17 +210,26 @@ class _FriendRow extends StatelessWidget {
               title: const Text('Nachricht schreiben'),
               onTap: () {
                 Navigator.of(sheetCtx).pop();
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) =>
-                        ConversationScreen(partnerId: userId, partnerName: name)));
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ConversationScreen(
+                      partnerId: userId,
+                      partnerName: name,
+                    ),
+                  ),
+                );
               },
             ),
             Consumer(
               builder: (ctx, ref, _) => ListTile(
-                leading: Icon(Icons.person_remove_outlined,
-                    color: Theme.of(ctx).colorScheme.error),
-                title: Text('Freund entfernen',
-                    style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                leading: Icon(
+                  Icons.person_remove_outlined,
+                  color: Theme.of(ctx).colorScheme.error,
+                ),
+                title: Text(
+                  'Freund entfernen',
+                  style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                ),
                 onTap: () {
                   ref.read(friendsRepositoryProvider).remove(userId);
                   Navigator.of(sheetCtx).pop();
@@ -228,14 +254,18 @@ class _PendingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: AppAvatar(
-          imageUrl: avatar?.url,
-          emoji: avatar?.emoji,
-          colorHex: avatar?.color,
-          fallbackText: name,
-          size: 44),
+        imageUrl: avatar?.url,
+        emoji: avatar?.emoji,
+        colorHex: avatar?.color,
+        fallbackText: name,
+        size: 44,
+      ),
       title: Text(name),
       subtitle: const Text('Anfrage gesendet'),
-      trailing: TextButton(onPressed: onCancel, child: const Text('Zurückziehen')),
+      trailing: TextButton(
+        onPressed: onCancel,
+        child: const Text('Zurückziehen'),
+      ),
     );
   }
 }
@@ -253,15 +283,23 @@ class _Empty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.group_outlined, size: 56, color: scheme.onSurfaceVariant),
+            Icon(
+              Icons.group_outlined,
+              size: 56,
+              color: scheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 14),
-            const Text('Noch keine Freunde',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            const Text(
+              'Noch keine Freunde',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 6),
-            Text('Füge Freunde per Benutzername hinzu — dann kannst du sie in '
-                'Ligen einladen und ihnen schreiben.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant)),
+            Text(
+              'Füge Freunde per Benutzername hinzu — dann kannst du sie in '
+              'Ligen einladen und ihnen schreiben.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
             const SizedBox(height: 18),
             FilledButton(
               onPressed: onAdd,
@@ -335,12 +373,12 @@ class _FriendSearchScreenState extends ConsumerState<FriendSearchScreen> {
             child: _query.trim().isEmpty
                 ? const Center(child: Text('Nach einem Benutzernamen suchen.'))
                 : _results.isEmpty && !_loading
-                    ? const Center(child: Text('Keine Treffer.'))
-                    : ListView.builder(
-                        itemCount: _results.length,
-                        itemBuilder: (context, i) =>
-                            _SearchResultRow(user: _results[i]),
-                      ),
+                ? const Center(child: Text('Keine Treffer.'))
+                : ListView.builder(
+                    itemCount: _results.length,
+                    itemBuilder: (context, i) =>
+                        _SearchResultRow(user: _results[i]),
+                  ),
           ),
         ],
       ),
@@ -363,25 +401,29 @@ class _SearchResultRow extends ConsumerWidget {
       // **Hier bleibt Grün.** Der gefüllte Knopf der App ist sonst hell;
       // „Annehmen" ist eine Zustimmung und steht gegen das Ablehnen daneben.
       FriendStatus.incoming => FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () => repo.accept(user.id),
-          child: const Text('Annehmen')),
+        style: FilledButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        ),
+        onPressed: () => repo.accept(user.id),
+        child: const Text('Annehmen'),
+      ),
       FriendStatus.none => FilledButton(
-          onPressed: () async {
-            await repo.sendRequest(user.id);
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Anfrage gesendet')));
-            }
-          },
-          child: const Text('Hinzufügen')),
+        onPressed: () async {
+          await repo.sendRequest(user.id);
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Anfrage gesendet')));
+          }
+        },
+        child: const Text('Hinzufügen'),
+      ),
     };
     return ListTile(
       leading: CircleAvatar(
-          child: Text(user.username.substring(0, 1).toUpperCase())),
+        child: Text(user.username.substring(0, 1).toUpperCase()),
+      ),
       title: Text(user.username),
       trailing: trailing,
     );
