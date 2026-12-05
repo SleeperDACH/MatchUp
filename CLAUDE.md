@@ -1496,6 +1496,19 @@ Der Weg einer Benachrichtigung hat vier Stationen, und jede hat einen Grund:
   `namensTeile` in der App), „VAR" statt „Kein Tor" — „⚽ Dortmund (34.
   Bellingham)", „⚽ Bayern (38. Kane, Elfmeter)", „⚽ Dortmund (70.
   Eigentor Upamecano)", „❌ VAR Dortmund (34.)"; darunter der Stand.
+- **Ein Anpfiff je Liga und Anstoßzeit** (0170, 05.12.2026, auf Ansage:
+  „Wenn 5 Spiele gleichzeitig starten, reicht eine Mitteilung"). Die Quelle
+  schaltet gleichzeitige Spiele bis zu ~70 s versetzt um. `push_anpfiff_sammeln`
+  legt je Nutzer, Liga und **geplanter** Anstoßzeit einen Auftrag an
+  (Schlüssel `anpfiff:<liga>:<epoch>:<user>`) und trägt jedes weitere Spiel
+  ein, das er verfolgt; der Auftrag wartet über die neue Spalte
+  `push_auftraege.nicht_vor` (`push_auftraege_holen` holt nur Fällige), bis
+  `push_anpfiff_freigeben` alle Spiele des Blocks laut `push_live_stand`
+  angepfiffen sieht, höchstens 2 Minuten. Mehrere Spiele: „2. Bundesliga ·
+  Anpfiff 1. Halbzeit", Text die Paarungen, ohne Ziel (Start); eins: wie
+  bisher „Anpfiff" + Paarung + Spiel. Nachzügler nach dem Versand einzeln.
+  Rollback-Probe mit drei Spielen der 2. Liga: wartet → sammelt (Doppellauf
+  zählt nicht) → mit dem dritten fällig.
 - **Eine Erinnerung für alle Tippspiele** (0155, 31.10.2026, auf Ansage;
   gewählt aus drei Entwürfen: „je Anstoß, aber Tippspiele zusammen"). Vorher
   je Tippspiel, Anstoß und Zeitpunkt eine Meldung — ein Nutzer in drei
