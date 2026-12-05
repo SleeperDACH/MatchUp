@@ -701,9 +701,8 @@ class _AktionsFeld extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final farben = context.farben;
-    final ton = aktion.farbe ?? scheme.onSurface;
+    final ton = aktion.farbe ?? farben.vorne;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -716,21 +715,17 @@ class _AktionsFeld extends StatelessWidget {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: aktion.farbe == null
-                          ? scheme.surfaceContainerHighest
-                          : ton.withValues(alpha: 0.16),
-                    ),
-                    child: Icon(aktion.icon, size: 22, color: ton),
+                  // **Ohne farbigen Kreis** (05.12.2026, auf Ansage): das
+                  // Symbol allein, kräftig in Vordergrundfarbe.
+                  SizedBox(
+                    width: 40,
+                    height: 34,
+                    child: Icon(aktion.icon, size: 30, color: ton),
                   ),
                   if (aktion.zahl > 0)
                     Positioned(
-                      right: -6,
-                      top: -4,
+                      right: -8,
+                      top: -6,
                       child: Container(
                         constraints: const BoxConstraints(minWidth: 18),
                         height: 18,
@@ -756,8 +751,8 @@ class _AktionsFeld extends StatelessWidget {
                     )
                   else if (aktion.neu)
                     Positioned(
-                      right: 0,
-                      top: 0,
+                      right: -2,
+                      top: -2,
                       child: Container(
                         width: 10,
                         height: 10,

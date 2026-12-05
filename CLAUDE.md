@@ -172,11 +172,12 @@ Fantasy-Übersicht von oben (Reihenfolge seit 05.12.2026 auf Ansage, **ohne
 Duell-Kasten** — das Duell samt Prognose steht im MatchUp-Reiter): **Tafel**
 (Platz gold, Bilanz, Spieltagspunkte grün) → **eine `AktionsLeiste`** ohne
 Zwischenüberschrift (seit 05.12.2026, „cleaner und moderner"; vorher zwei
-Kachelreihen „Transfermarkt"/„Liga"): getönte Symbolkreise mit Wort in
+Kachelreihen „Transfermarkt"/„Liga"): **Symbol allein, kräftig weiß
+(`farben.vorne`), ohne farbigen Kreis** — auf Ansage, nachdem getönte Kreise
+und drei Entwürfe (Liste, Pillen, Hauptkarten) nicht gefielen; Wort in
 Versalien, nebeneinander wie die Tafel, ab fünf Einträgen gleichmäßig auf zwei
-Reihen — Spieler grün, Trades gold, Transfers blau (Zähler), Draft-Raum,
-Draft-Board orange, Tippspiel gold (**nur wenn aktiviert**), Liga-Chat violett
-(Punkt), Einladen türkis → Wochenrückblick →
+Reihen — Spieler, Trades (Zähler), Transfers (Zähler), Draft-Raum,
+Draft-Board, Tippspiel (**nur wenn aktiviert**), Liga-Chat (Punkt), Einladen → Wochenrückblick →
 **Spieltagspunkte** als Balken (alle Manager, live über
 `effectiveTotalsForRound`) → **Tabelle als Podest** (Tabellenpunkte;
 Grundlage wie Tabelle: `h2hGrundlage` + `h2hStandings`) → Spieltag mit den

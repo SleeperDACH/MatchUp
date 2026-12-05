@@ -232,20 +232,17 @@ class _OverviewTab extends ConsumerWidget {
                 Aktion(
                   label: 'Spieler',
                   icon: Icons.person_search_outlined,
-                  farbe: context.farben.gruen,
                   onTap: () => go(FreeAgencyScreen(league: league)),
                 ),
                 Aktion(
                   label: 'Trades',
                   icon: Icons.swap_horiz,
-                  farbe: context.farben.gold,
                   zahl: openTrades,
                   onTap: () => go(TradeScreen(league: league)),
                 ),
                 Aktion(
                   label: 'Transfers',
                   icon: Icons.compare_arrows,
-                  farbe: context.farben.blau,
                   zahl: offeneTransfers,
                   onTap: () => go(TransfersScreen(league: league)),
                 ),
@@ -254,9 +251,6 @@ class _OverviewTab extends ConsumerWidget {
                 Aktion(
                   label: 'Draft-Raum',
                   icon: Icons.meeting_room_outlined,
-                  farbe: league.draftStatus == DraftStatus.drafting
-                      ? context.farben.gruen
-                      : null,
                   neu: league.draftStatus == DraftStatus.drafting,
                   onTap: () => go(DraftRoomScreen(league: league)),
                 ),
@@ -267,7 +261,6 @@ class _OverviewTab extends ConsumerWidget {
                 Aktion(
                   label: 'Draft-Board',
                   icon: Icons.grid_view_outlined,
-                  farbe: context.farben.orange,
                   onTap: () =>
                       go(DraftBoardScreen(league: league, phase: 'reset')),
                 ),
@@ -275,7 +268,6 @@ class _OverviewTab extends ConsumerWidget {
               Aktion(
                 label: 'Liga-Chat',
                 icon: Icons.forum_outlined,
-                farbe: context.farben.violett,
                 neu: chatNeu,
                 onTap: () => go(FantasyChatScreen(league: league)),
               ),
@@ -283,7 +275,6 @@ class _OverviewTab extends ConsumerWidget {
                 Aktion(
                   label: 'Einladen',
                   icon: Icons.person_add_alt_1,
-                  farbe: context.farben.tuerkis,
                   onTap: () => go(InvitePlayersScreen(league: league)),
                 ),
             ],
@@ -622,7 +613,6 @@ Aktion? _tippKachel(
     return Aktion(
       label: 'Tippspiel',
       icon: Icons.emoji_events_outlined,
-      farbe: context.farben.gold,
       onTap: () {
         activateRound(ref, round);
         Navigator.of(
