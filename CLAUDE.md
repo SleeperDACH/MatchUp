@@ -329,6 +329,14 @@ einfach nicht so cool."* Umgesetzt (Punkt 3 der Ideenliste):
   (`_HeroVerein.ueberstand`, die Karte hält oben denselben Abstand frei).
   Wettbewerb und HEUTE/LIVE/ENDE stehen deshalb in der Mitte über und unter
   der Zeit.
+  **Seit demselben Tag auf dem Podest statt über der Kante** (auf Ansage:
+  „Wappen auf einem Podest, das von unten beleuchtet wird, und dann
+  schweben"): `WappenPodest` (gleiche Datei) — Sockel als kurzer Zylinder,
+  Licht in der Vereinsfarbe (`vereinsTon`, sonst Weiß) als Hof darunter,
+  leuchtende Oberseite und Kegel nach oben; das Wappen (58) schwebt darüber
+  auf und ab, sein Schatten auf der Oberseite wird kleiner, je höher es
+  steht. Heim und Gast schweben versetzt. Die Karte ragt nicht mehr über
+  ihre Kante, Zeit bzw. Ergebnis stehen mittig zwischen den Podesten.
 
 ## Live-Spieler im MatchUp: Hauch & Uhr (10.11.2026)
 

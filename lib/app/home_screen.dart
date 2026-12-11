@@ -565,9 +565,8 @@ class _NaechstesSpiel extends ConsumerWidget {
         ? '${fixture.homeScore}:${fixture.awayScore}'
         : DateFormat('HH:mm', 'de_DE').format(anstoss);
 
-    // Oben Platz für die Wappen, die über die Kante ragen.
     return Padding(
-      padding: const EdgeInsets.only(top: _HeroVerein.ueberstand),
+      padding: EdgeInsets.zero,
       child: _PressScale(
         child: Material(
           color: Colors.transparent,
@@ -672,10 +671,15 @@ class _NaechstesSpiel extends ConsumerWidget {
                         // stehen Wettbewerb und „HEUTE"/„LIVE" nicht mehr
                         // oben links und rechts — dort sind jetzt die Wappen —,
                         // sondern in der Mitte über und unter der Zeit.
+                        // **Bühne statt Kasten** (11.12.2026, auf Ansage:
+                        // „Wappen auf einem Podest, das von unten beleuchtet
+                        // wird, und dann schweben"): links und rechts je ein
+                        // `WappenPodest` in der Vereinsfarbe, dazwischen
+                        // Zeit bzw. Ergebnis auf Höhe der schwebenden Wappen.
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+                          padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
                           child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Expanded(child: _HeroVerein(team: fixture.home)),
                               Padding(
@@ -685,7 +689,6 @@ class _NaechstesSpiel extends ConsumerWidget {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const SizedBox(height: 14),
                                     // Das Wettbewerbslogo ist keine Zierde: am
                                     // selben Tag stehen hier Pokal und Liga
                                     // nebeneinander.
@@ -841,10 +844,7 @@ class _HeroVerein extends StatelessWidget {
   /// Richtung, in die sich das 3D-Wappen neigt (siehe [Wappen3D]).
   final double zurMitte;
 
-  static const _wappen = 76.0;
-
-  /// So weit ragt das Wappen über die Oberkante der Karte.
-  static const ueberstand = 30.0;
+  static const _wappen = 58.0;
 
   @override
   Widget build(BuildContext context) {
@@ -867,19 +867,13 @@ class _HeroVerein extends StatelessWidget {
         // **In 3D und über die Kante** (11.12.2026, auf Ansage). Die Box
         // ist um [ueberstand] niedriger als das Wappen; `OverflowBox` lässt
         // es nach oben aus der Karte ragen, ohne dass die Karte wächst.
-        SizedBox(
-          height: _wappen * 1.18 - ueberstand,
-          child: OverflowBox(
-            alignment: Alignment.bottomCenter,
-            maxHeight: _wappen * 1.18,
-            child: Wappen3D(
-              size: _wappen,
-              zurMitte: zurMitte,
-              child: TeamBadge(team: team, size: _wappen),
-            ),
-          ),
+        WappenPodest(
+          groesse: _wappen,
+          zurMitte: zurMitte,
+          farbe: vereinsTon(team.name),
+          wappen: TeamBadge(team: team, size: _wappen),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 4),
         // **Ein Wort je Verein** (auf Ansage, 16.10.2026): „Gladbach",
         // „Hamburg", „Schalke" — nicht „Borussia Mönchengladbach". Zwei
         // Zeilen bleiben erlaubt für den seltenen langen Namen.
