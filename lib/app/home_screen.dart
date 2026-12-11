@@ -565,9 +565,8 @@ class _NaechstesSpiel extends ConsumerWidget {
         ? '${fixture.homeScore}:${fixture.awayScore}'
         : DateFormat('HH:mm', 'de_DE').format(anstoss);
 
-    // Oben Platz für die Wappen, die aus der Karte nach oben schweben.
     return Padding(
-      padding: const EdgeInsets.only(top: _HeroVerein.ueberstand),
+      padding: EdgeInsets.zero,
       child: _PressScale(
         child: Material(
           color: Colors.transparent,
@@ -678,7 +677,7 @@ class _NaechstesSpiel extends ConsumerWidget {
                         // `WappenPodest` in der Vereinsfarbe, dazwischen
                         // Zeit bzw. Ergebnis auf Höhe der schwebenden Wappen.
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 6, 10, 14),
+                          padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
@@ -845,10 +844,7 @@ class _HeroVerein extends StatelessWidget {
   /// Richtung, in die sich das 3D-Wappen neigt (siehe [Wappen3D]).
   final double zurMitte;
 
-  static const _wappen = 64.0;
-
-  /// So weit steigt das Wappen über die Oberkante der Karte.
-  static const ueberstand = 44.0;
+  static const _wappen = 58.0;
 
   @override
   Widget build(BuildContext context) {
@@ -871,23 +867,11 @@ class _HeroVerein extends StatelessWidget {
         // **In 3D und über die Kante** (11.12.2026, auf Ansage). Die Box
         // ist um [ueberstand] niedriger als das Wappen; `OverflowBox` lässt
         // es nach oben aus der Karte ragen, ohne dass die Karte wächst.
-        // **Die Wappen schweben aus der Karte heraus** (11.12.2026, auf
-        // Ansage: „nicht in dieser Box halten, sondern nach oben in den
-        // schwarzen Hintergrund ragen lassen"). Das Podest steht in der
-        // Karte; die Box ist um [ueberstand] niedriger, `OverflowBox` lässt
-        // das Wappen über die Oberkante steigen.
-        SizedBox(
-          height: WappenPodest.hoeheFuer(_wappen) - ueberstand,
-          child: OverflowBox(
-            alignment: Alignment.bottomCenter,
-            maxHeight: WappenPodest.hoeheFuer(_wappen),
-            child: WappenPodest(
-              groesse: _wappen,
-              zurMitte: zurMitte,
-              farbe: vereinsTon(team.name),
-              wappen: TeamBadge(team: team, size: _wappen),
-            ),
-          ),
+        WappenPodest(
+          groesse: _wappen,
+          zurMitte: zurMitte,
+          farbe: vereinsTon(team.name),
+          wappen: TeamBadge(team: team, size: _wappen),
         ),
         const SizedBox(height: 4),
         // **Ein Wort je Verein** (auf Ansage, 16.10.2026): „Gladbach",
