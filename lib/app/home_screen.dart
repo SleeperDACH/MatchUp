@@ -1,5 +1,4 @@
 import 'erklaerungen.dart';
-import 'widgets/wappen_3d.dart';
 import 'widgets/info_knopf.dart';
 import '../features/einladung/einladung.dart';
 import 'farben.dart';
@@ -565,259 +564,233 @@ class _NaechstesSpiel extends ConsumerWidget {
         ? '${fixture.homeScore}:${fixture.awayScore}'
         : DateFormat('HH:mm', 'de_DE').format(anstoss);
 
-    // Oben Platz für die Wappen, die über die Kante ragen.
-    return Padding(
-      padding: const EdgeInsets.only(top: _HeroVerein.ueberstand),
-      child: _PressScale(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: oeffnen,
-            borderRadius: BorderRadius.circular(20),
-            child: Ink(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                // **Das Stadion bei Flutlicht liegt hinter der Karte.**
-                // **Im hellen Modus dasselbe Bild unter einem weißen Schleier**
-                // (29.10.2026, auf Ansage: „soll weiterhin zu sehen sein, nur
-                // heller"). Ohne Schleier stünde dunkle Schrift auf einem fast
-                // schwarzen Foto; mit ihm bleiben Rasen und Linien als helles
-                // Relief, und die Vereinsfarben scheinen leicht durch.
-                image: dark
-                    ? const DecorationImage(
-                        image: AssetImage('assets/images/spiel_bg.jpg'),
-                        fit: BoxFit.cover,
-                        // **Der untere Rand des Bildes.** In der Mitte ist das
-                        // Foto fast schwarz (dunkle Ränge) — dort wäre es
-                        // dasselbe wie keins. Unten liegt der beleuchtete Rasen
-                        // mit Mittelkreis und Linien, und der ist zu erkennen,
-                        // ohne dass er die Karte laut macht.
-                        alignment: Alignment.bottomCenter,
-                      )
-                    // Hell: dieselben Feldlinien als scharfe schwarze Zeichnung
-                    // (`spiel_linien.png`, siehe CLAUDE.md „Heller Modus").
-                    : const DecorationImage(
-                        image: AssetImage('assets/images/spiel_linien.png'),
-                        fit: BoxFit.cover,
-                        alignment: Alignment.bottomCenter,
-                      ),
-                // **Die Farben der beiden Vereine**, von links und rechts
-                // hereingezogen — aber nur als Andeutung an den Rändern. Seit
-                // der Hof hinter den Wappen weg ist, ist das die einzige Stelle,
-                // an der sie vorkommen. Über die ganze Karte gezogen war sie
-                // falsch: Bayern gegen Stuttgart sind zwei rote Vereine, das
-                // ergab eine durchgehend rote Fläche, auf der weder die beiden
-                // Seiten auseinanderzuhalten waren noch der goldene Sockel
-                // sauber lag. So gehört die Farbe zum Verein, nicht zur Karte.
-                // Die Mitte bleibt in jedem Fall neutral — dort steht die
-                // Uhrzeit, und die soll nicht auf Farbe liegen.
-                //
-                // **Über dem Bild deckt sie nicht mehr voll**, sonst wäre das
-                // Bild umsonst: an den Rändern 60 %, in der Mitte 30 % — dort
-                // steht die Anstoßzeit, und die braucht ruhigen Grund. Das Bild
-                // ist ohnehin fast schwarz; mehr Schleier hieße, es gar nicht
-                // erst einzubauen.
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    _heroGrund(
-                      scheme,
-                      dark,
-                      tonHeim,
-                    ).withValues(alpha: dark ? 0.60 : 1),
-                    _heroGrund(
-                      scheme,
-                      dark,
-                      null,
-                    ).withValues(alpha: dark ? 0.30 : 1),
-                    _heroGrund(
-                      scheme,
-                      dark,
-                      null,
-                    ).withValues(alpha: dark ? 0.30 : 1),
-                    _heroGrund(
-                      scheme,
-                      dark,
-                      tonAusw,
-                    ).withValues(alpha: dark ? 0.60 : 1),
-                  ],
-                  stops: const [0.0, 0.30, 0.70, 1.0],
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Eine Ansage für das Spiel. Ohne sie wären es sieben
-                  // Stationen — Wettbewerb, zwei Wappen, zwei Namen, ein
-                  // nacktes „20:30" und ein Datum —, und keine sagte, in
-                  // welchem Verhältnis die beiden Vereine zueinander stehen.
-                  Semantics(
-                    button: true,
-                    label: [
-                      '${fixture.home.name} gegen ${fixture.away.name}',
-                      if (fixture.hasScore)
-                        'steht $zahl'
-                      else
-                        '$zahl Uhr, ${DateFormat('EEEE, d. MMMM', 'de_DE').format(anstoss)}',
-                      fixture.leagueName,
-                    ].join(', '),
-                    onTap: oeffnen,
-                    excludeSemantics: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // **Wappen ragen über die Kante** (11.12.2026, auf
-                        // Ansage: „weg vom Kasten", Wappen in 3D). Deshalb
-                        // stehen Wettbewerb und „HEUTE"/„LIVE" nicht mehr
-                        // oben links und rechts — dort sind jetzt die Wappen —,
-                        // sondern in der Mitte über und unter der Zeit.
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: _HeroVerein(team: fixture.home)),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const SizedBox(height: 14),
-                                    // Das Wettbewerbslogo ist keine Zierde: am
-                                    // selben Tag stehen hier Pokal und Liga
-                                    // nebeneinander.
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        LeagueLogo(
-                                          logoUrl: fixture.leagueLogo,
-                                          name: fixture.leagueName,
-                                          size: 14,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                            maxWidth: 120,
-                                          ),
-                                          child: Text(
-                                            fixture.leagueName.toUpperCase(),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontSize: Schrift.label,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.2,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    // Flutter hängt die Sperrung auch hinter
-                                    // das letzte Zeichen; links dieselbe Breite,
-                                    // damit die Zahl mittig bleibt.
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 4),
-                                      child: Text(
-                                        zahl,
-                                        maxLines: 1,
-                                        // **In der Sprache der Karte** (08.11.2026,
-                                        // gemeldet: „passt nicht zum Gesamtdesign"):
-                                        // ExtraBold kursiv wie die Vereinsnamen
-                                        // links und rechts und die Wortmarke —
-                                        // vorher stand eine aufrechte Bold-Zahl
-                                        // zwischen zwei schrägen Namen.
-                                        style: TextStyle(
-                                          fontSize: 40,
-                                          fontWeight:
-                                              Schrift.ueberschriftGewicht,
-                                          fontStyle: Schrift.ueberschriftStil,
-                                          // Etwas Luft zwischen den Ziffern
-                                          // (08.11.2026, auf Ansage).
-                                          letterSpacing: 4,
-                                          height: 1.0,
-                                          color: laeuft
-                                              ? context.farben.rot
-                                              : scheme.onSurface,
-                                          // Tabellenziffern: die Zahl steht mittig
-                                          // zwischen zwei Wappen und darf beim
-                                          // Umspringen von 20:30 auf 1:1 nicht wandern.
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      // Der Tag steht hier, nicht die Spielstätte —
-                                      // die liefert der Vereins-Spielplan nicht mit,
-                                      // und für sie einen zweiten Abruf je Spiel zu
-                                      // machen wäre der Zeile nicht wert.
-                                      // Versalien wie der Wettbewerb oben links
-                                      // und das Datum im Live-Tab.
-                                      DateFormat(
-                                        'EEEE, d. MMM',
-                                        'de_DE',
-                                      ).format(anstoss).toUpperCase(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: scheme.onSurfaceVariant,
-                                        fontSize: Schrift.label,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.2,
-                                      ),
-                                    ),
-                                    // Farbe nur, wo etwas ansteht: an einem
-                                    // gewöhnlichen Spieltag in drei Wochen
-                                    // bleibt die Stelle leer.
-                                    if (laeuft ||
-                                        fixture.status ==
-                                            FixtureStatus.finished ||
-                                        _istHeute(anstoss)) ...[
-                                      const SizedBox(height: 6),
-                                      if (laeuft)
-                                        _Marke(
-                                          text: 'LIVE',
-                                          farbe: context.farben.rot,
-                                          pulsiert: true,
-                                        )
-                                      // **Ein beendetes Spiel ist nicht
-                                      // „heute"** (08.11.2026): Gold heißt
-                                      // „hier steht etwas an".
-                                      else if (fixture.status ==
-                                          FixtureStatus.finished)
-                                        _Marke(
-                                          text: 'ENDE',
-                                          farbe: scheme.onSurfaceVariant,
-                                        )
-                                      else
-                                        _Marke(
-                                          text: 'HEUTE',
-                                          farbe: context.farben.gold,
-                                        ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                              Expanded(
-                                child: _HeroVerein(
-                                  team: fixture.away,
-                                  zurMitte: -1,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+    return _PressScale(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: oeffnen,
+          borderRadius: BorderRadius.circular(20),
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              // **Das Stadion bei Flutlicht liegt hinter der Karte.**
+              // **Im hellen Modus dasselbe Bild unter einem weißen Schleier**
+              // (29.10.2026, auf Ansage: „soll weiterhin zu sehen sein, nur
+              // heller"). Ohne Schleier stünde dunkle Schrift auf einem fast
+              // schwarzen Foto; mit ihm bleiben Rasen und Linien als helles
+              // Relief, und die Vereinsfarben scheinen leicht durch.
+              image: dark
+                  ? const DecorationImage(
+                      image: AssetImage('assets/images/spiel_bg.jpg'),
+                      fit: BoxFit.cover,
+                      // **Der untere Rand des Bildes.** In der Mitte ist das
+                      // Foto fast schwarz (dunkle Ränge) — dort wäre es
+                      // dasselbe wie keins. Unten liegt der beleuchtete Rasen
+                      // mit Mittelkreis und Linien, und der ist zu erkennen,
+                      // ohne dass er die Karte laut macht.
+                      alignment: Alignment.bottomCenter,
+                    )
+                  // Hell: dieselben Feldlinien als scharfe schwarze Zeichnung
+                  // (`spiel_linien.png`, siehe CLAUDE.md „Heller Modus").
+                  : const DecorationImage(
+                      image: AssetImage('assets/images/spiel_linien.png'),
+                      fit: BoxFit.cover,
+                      alignment: Alignment.bottomCenter,
                     ),
-                  ),
+              // **Die Farben der beiden Vereine**, von links und rechts
+              // hereingezogen — aber nur als Andeutung an den Rändern. Seit
+              // der Hof hinter den Wappen weg ist, ist das die einzige Stelle,
+              // an der sie vorkommen. Über die ganze Karte gezogen war sie
+              // falsch: Bayern gegen Stuttgart sind zwei rote Vereine, das
+              // ergab eine durchgehend rote Fläche, auf der weder die beiden
+              // Seiten auseinanderzuhalten waren noch der goldene Sockel
+              // sauber lag. So gehört die Farbe zum Verein, nicht zur Karte.
+              // Die Mitte bleibt in jedem Fall neutral — dort steht die
+              // Uhrzeit, und die soll nicht auf Farbe liegen.
+              //
+              // **Über dem Bild deckt sie nicht mehr voll**, sonst wäre das
+              // Bild umsonst: an den Rändern 60 %, in der Mitte 30 % — dort
+              // steht die Anstoßzeit, und die braucht ruhigen Grund. Das Bild
+              // ist ohnehin fast schwarz; mehr Schleier hieße, es gar nicht
+              // erst einzubauen.
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  _heroGrund(
+                    scheme,
+                    dark,
+                    tonHeim,
+                  ).withValues(alpha: dark ? 0.60 : 1),
+                  _heroGrund(
+                    scheme,
+                    dark,
+                    null,
+                  ).withValues(alpha: dark ? 0.30 : 1),
+                  _heroGrund(
+                    scheme,
+                    dark,
+                    null,
+                  ).withValues(alpha: dark ? 0.30 : 1),
+                  _heroGrund(
+                    scheme,
+                    dark,
+                    tonAusw,
+                  ).withValues(alpha: dark ? 0.60 : 1),
                 ],
+                stops: const [0.0, 0.30, 0.70, 1.0],
               ),
+              border: Border.all(
+                color: scheme.onSurface.withValues(alpha: 0.10),
+                width: 0.8,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Eine Ansage für das Spiel. Ohne sie wären es sieben
+                // Stationen — Wettbewerb, zwei Wappen, zwei Namen, ein
+                // nacktes „20:30" und ein Datum —, und keine sagte, in
+                // welchem Verhältnis die beiden Vereine zueinander stehen.
+                Semantics(
+                  button: true,
+                  label: [
+                    '${fixture.home.name} gegen ${fixture.away.name}',
+                    if (fixture.hasScore)
+                      'steht $zahl'
+                    else
+                      '$zahl Uhr, ${DateFormat('EEEE, d. MMMM', 'de_DE').format(anstoss)}',
+                    fixture.leagueName,
+                  ].join(', '),
+                  onTap: oeffnen,
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                        child: Row(
+                          children: [
+                            // Das Wettbewerbslogo ist keine Zierde: am selben Tag
+                            // stehen hier Pokal und Liga nebeneinander.
+                            LeagueLogo(
+                              logoUrl: fixture.leagueLogo,
+                              name: fixture.leagueName,
+                              size: 15,
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                fixture.leagueName.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.4,
+                                ),
+                              ),
+                            ),
+                            // Farbe nur, wo etwas ansteht: an einem gewöhnlichen
+                            // Spieltag in drei Wochen bleibt die Ecke leer.
+                            if (laeuft)
+                              _Marke(
+                                text: 'LIVE',
+                                farbe: context.farben.rot,
+                                pulsiert: true,
+                              )
+                            // **Ein beendetes Spiel ist nicht „heute"**
+                            // (08.11.2026): Gold heißt „hier steht etwas an",
+                            // nach dem Abpfiff steht nichts mehr an.
+                            else if (fixture.status == FixtureStatus.finished)
+                              _Marke(
+                                text: 'ENDE',
+                                farbe: scheme.onSurfaceVariant,
+                              )
+                            else if (_istHeute(anstoss))
+                              _Marke(text: 'HEUTE', farbe: context.farben.gold),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+                        child: Row(
+                          children: [
+                            Expanded(child: _HeroVerein(team: fixture.home)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // Flutter hängt die Sperrung auch hinter
+                                  // das letzte Zeichen; links dieselbe Breite,
+                                  // damit die Zahl mittig bleibt.
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 4),
+                                    child: Text(
+                                      zahl,
+                                      maxLines: 1,
+                                      // **In der Sprache der Karte** (08.11.2026,
+                                      // gemeldet: „passt nicht zum Gesamtdesign"):
+                                      // ExtraBold kursiv wie die Vereinsnamen
+                                      // links und rechts und die Wortmarke —
+                                      // vorher stand eine aufrechte Bold-Zahl
+                                      // zwischen zwei schrägen Namen.
+                                      style: TextStyle(
+                                        fontSize: 40,
+                                        fontWeight: Schrift.ueberschriftGewicht,
+                                        fontStyle: Schrift.ueberschriftStil,
+                                        // Etwas Luft zwischen den Ziffern
+                                        // (08.11.2026, auf Ansage).
+                                        letterSpacing: 4,
+                                        height: 1.0,
+                                        color: laeuft
+                                            ? context.farben.rot
+                                            : scheme.onSurface,
+                                        // Tabellenziffern: die Zahl steht mittig
+                                        // zwischen zwei Wappen und darf beim
+                                        // Umspringen von 20:30 auf 1:1 nicht wandern.
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    // Der Tag steht hier, nicht die Spielstätte —
+                                    // die liefert der Vereins-Spielplan nicht mit,
+                                    // und für sie einen zweiten Abruf je Spiel zu
+                                    // machen wäre der Zeile nicht wert.
+                                    // Versalien wie der Wettbewerb oben links
+                                    // und das Datum im Live-Tab.
+                                    DateFormat(
+                                      'EEEE, d. MMM',
+                                      'de_DE',
+                                    ).format(anstoss).toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: scheme.onSurfaceVariant,
+                                      fontSize: Schrift.label,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(child: _HeroVerein(team: fixture.away)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -834,17 +807,9 @@ class _NaechstesSpiel extends ConsumerWidget {
 /// Test wie bei fehlendem Netz gar nicht da; der Hof trägt die Farbe auch
 /// dann. Unbekannte Vereine bekommen keinen — siehe [vereinsTon].
 class _HeroVerein extends StatelessWidget {
-  const _HeroVerein({required this.team, this.zurMitte = 1});
+  const _HeroVerein({required this.team});
 
   final TeamRef team;
-
-  /// Richtung, in die sich das 3D-Wappen neigt (siehe [Wappen3D]).
-  final double zurMitte;
-
-  static const _wappen = 76.0;
-
-  /// So weit ragt das Wappen über die Oberkante der Karte.
-  static const ueberstand = 30.0;
 
   @override
   Widget build(BuildContext context) {
@@ -864,21 +829,7 @@ class _HeroVerein extends StatelessWidget {
         // liegt, ist er ein zweiter Lichtkreis auf einem Bild, das schon eins
         // hat — und er nahm dem Wappen die Fläche, die es jetzt bekommt
         // (56 statt 44 Punkte). Die Vereinsfarbe bleibt an den Kartenrändern.
-        // **In 3D und über die Kante** (11.12.2026, auf Ansage). Die Box
-        // ist um [ueberstand] niedriger als das Wappen; `OverflowBox` lässt
-        // es nach oben aus der Karte ragen, ohne dass die Karte wächst.
-        SizedBox(
-          height: _wappen * 1.18 - ueberstand,
-          child: OverflowBox(
-            alignment: Alignment.bottomCenter,
-            maxHeight: _wappen * 1.18,
-            child: Wappen3D(
-              size: _wappen,
-              zurMitte: zurMitte,
-              child: TeamBadge(team: team, size: _wappen),
-            ),
-          ),
-        ),
+        TeamBadge(team: team, size: 56),
         const SizedBox(height: 3),
         // **Ein Wort je Verein** (auf Ansage, 16.10.2026): „Gladbach",
         // „Hamburg", „Schalke" — nicht „Borussia Mönchengladbach". Zwei

@@ -306,7 +306,7 @@ schräg in Versalien. Spielköpfe mit Tag („SA 13.12.", „HEUTE") und Zeit al
 Marke, „VS"-Marke statt Strich — die Boxen für Uhrzeit und VS sind
 ausdrücklich gewollt.
 
-## Weg vom Kasten: Karten ohne Rand, Wappen in 3D (11.12.2026)
+## Weg vom Kasten: Karten ohne Rand (11.12.2026)
 
 Auf Ansage: *„Es sieht alles so gleich aus … dass es Boxen sind, ist halt
 einfach nicht so cool."* Umgesetzt (Punkt 3 der Ideenliste):
@@ -322,13 +322,12 @@ einfach nicht so cool."* Umgesetzt (Punkt 3 der Ideenliste):
   einzige Grenze sind. Wer eine Karte ohne Füllung baut, braucht also selbst
   eine Fläche — ohne Rand verschwindet sie. Der Satz „Kante überall die
   Haarlinie" weiter unten ist damit überholt.
-- **Kopfkarte: Wappen in 3D und über die Kante** (`Wappen3D`,
-  `app/widgets/wappen_3d.dart`): Perspektive, zur Mitte geneigt, Kante aus
-  abgedunkelten Kopien, Bodenschatten, Glanz auf der Wappenform, langsames
-  Wiegen (still bei „Bewegung reduzieren"). 76 groß, 30 über der Oberkante
-  (`_HeroVerein.ueberstand`, die Karte hält oben denselben Abstand frei).
-  Wettbewerb und HEUTE/LIVE/ENDE stehen deshalb in der Mitte über und unter
-  der Zeit.
+- **Die Kopfkarte bleibt, wie sie war** (flache Wappen in der Karte,
+  Wettbewerb oben links, HEUTE/LIVE oben rechts, eigene Haarlinie). Zwei
+  Versuche vom selben Tag sind auf Ansage zurückgenommen: Wappen in 3D über
+  die Kante (`Wappen3D`) und Wappen schwebend über beleuchteten Podesten
+  (`WappenPodest`, auch über die Kante) — „gefällt mir wirklich nicht".
+  Nicht wieder vorschlagen.
 
 ## Live-Spieler im MatchUp: Hauch & Uhr (10.11.2026)
 
