@@ -335,8 +335,13 @@ einfach nicht so cool."* Umgesetzt (Punkt 3 der Ideenliste):
   Licht in der Vereinsfarbe (`vereinsTon`, sonst Weiß) als Hof darunter,
   leuchtende Oberseite und Kegel nach oben; das Wappen (58) schwebt darüber
   auf und ab, sein Schatten auf der Oberseite wird kleiner, je höher es
-  steht. Heim und Gast schweben versetzt. Die Karte ragt nicht mehr über
-  ihre Kante, Zeit bzw. Ergebnis stehen mittig zwischen den Podesten.
+  steht. Heim und Gast schweben versetzt. Das Podest steht in der Karte, **das
+  Wappen (64) schwebt 44 über die Oberkante ins Schwarz** (auf Ansage: „nicht
+  in dieser Box halten" — innerhalb der Karte sah es „doof" aus;
+  `_HeroVerein.ueberstand`, die Karte hält oben denselben Abstand frei). Der
+  Lichtkegel ist bei 60 % seiner Höhe verklungen, sonst zeichnet sich seine
+  Oberkante über der Karte ab. Zeit bzw. Ergebnis stehen mittig zwischen den
+  Podesten.
 
 ## Live-Spieler im MatchUp: Hauch & Uhr (10.11.2026)
 

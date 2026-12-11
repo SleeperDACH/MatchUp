@@ -450,6 +450,9 @@ class _Lichtkegel extends CustomPainter {
             farbe.withValues(alpha: staerke),
             farbe.withValues(alpha: 0),
           ],
+          // Schon bei 60 % verklungen: über der Karte liegt reines Schwarz,
+          // dort zeichnete sich sonst die Oberkante als Linie ab.
+          stops: const [0, 0.6],
         ).createShader(Offset.zero & size)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
