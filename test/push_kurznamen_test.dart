@@ -12,8 +12,10 @@ Map<String, String> _tabelle(String datei, String anfang) {
   expect(a, isNonNegative, reason: '$anfang fehlt in $datei');
   final b = text.indexOf('};', a);
   return {
-    for (final m in RegExp(r"^\s*'([^']+)':\s*'([^']+)',", multiLine: true)
-        .allMatches(text.substring(a, b)))
+    for (final m in RegExp(
+      r"^\s*'([^']+)':\s*'([^']+)',",
+      multiLine: true,
+    ).allMatches(text.substring(a, b)))
       m.group(1)!: m.group(2)!,
   };
 }
@@ -21,9 +23,13 @@ Map<String, String> _tabelle(String datei, String anfang) {
 void main() {
   test('App und Push kennen dieselben Kurznamen', () {
     final app = _tabelle(
-        'lib/core/logic/vereins_kuerzel.dart', 'const _kurznamen');
+      'lib/core/logic/vereins_kuerzel.dart',
+      'const _kurznamen',
+    );
     final push = _tabelle(
-        'supabase/functions/sync-live/kurznamen.ts', 'export const KURZNAMEN');
+      'supabase/functions/sync-live/kurznamen.ts',
+      'export const KURZNAMEN',
+    );
     expect(app, isNotEmpty);
     expect(push, app);
   });

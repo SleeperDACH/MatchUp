@@ -10,19 +10,18 @@ void main() {
     bool requested = false,
     int memberCount = 4,
     int? maxTeams = 10,
-  }) =>
-      {
-        'kind': kind,
-        'id': 'abc',
-        'name': 'Test-Liga',
-        'season': 2025,
-        'member_count': memberCount,
-        'join_policy': joinPolicy,
-        'joinable': joinable,
-        'is_member': isMember,
-        'requested': requested,
-        'max_teams': maxTeams,
-      };
+  }) => {
+    'kind': kind,
+    'id': 'abc',
+    'name': 'Test-Liga',
+    'season': 2025,
+    'member_count': memberCount,
+    'join_policy': joinPolicy,
+    'joinable': joinable,
+    'is_member': isMember,
+    'requested': requested,
+    'max_teams': maxTeams,
+  };
 
   group('PublicLeagueResult.fromJson', () {
     test('liest Felder und Defaults korrekt', () {
@@ -53,21 +52,28 @@ void main() {
 
   group('isFull', () {
     test('Fantasy voll, wenn memberCount das Limit erreicht', () {
-      expect(PublicLeagueResult.fromJson(row(memberCount: 10, maxTeams: 10)).isFull,
-          isTrue);
-      expect(PublicLeagueResult.fromJson(row(memberCount: 9, maxTeams: 10)).isFull,
-          isFalse);
+      expect(
+        PublicLeagueResult.fromJson(row(memberCount: 10, maxTeams: 10)).isFull,
+        isTrue,
+      );
+      expect(
+        PublicLeagueResult.fromJson(row(memberCount: 9, maxTeams: 10)).isFull,
+        isFalse,
+      );
     });
 
     test('ohne Limit (Tipprunde) nie voll', () {
       final r = PublicLeagueResult.fromJson(
-          row(kind: 'tip', memberCount: 999, maxTeams: null));
+        row(kind: 'tip', memberCount: 999, maxTeams: null),
+      );
       expect(r.isFull, isFalse);
     });
   });
 
   test('isInviteOnly erkennt Einladungsmodus', () {
-    expect(PublicLeagueResult.fromJson(row(joinPolicy: 'invite')).isInviteOnly,
-        isTrue);
+    expect(
+      PublicLeagueResult.fromJson(row(joinPolicy: 'invite')).isInviteOnly,
+      isTrue,
+    );
   });
 }

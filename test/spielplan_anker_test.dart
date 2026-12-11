@@ -44,12 +44,24 @@ TeamFixture _f(
 /// Drei Ergebnisse und zwei kommende Partien — die Mischung, die ein Verein
 /// mitten in der Saison hat.
 final _spielplan = <TeamFixture>[
-  _f('Aeltestes', DateTime(2026, 8, 15, 15, 30), FixtureStatus.finished,
-      tore: 1),
-  _f('Mittleres', DateTime(2026, 8, 22, 15, 30), FixtureStatus.finished,
-      tore: 2),
-  _f('Juengstes', DateTime(2026, 8, 29, 15, 30), FixtureStatus.finished,
-      tore: 3),
+  _f(
+    'Aeltestes',
+    DateTime(2026, 8, 15, 15, 30),
+    FixtureStatus.finished,
+    tore: 1,
+  ),
+  _f(
+    'Mittleres',
+    DateTime(2026, 8, 22, 15, 30),
+    FixtureStatus.finished,
+    tore: 2,
+  ),
+  _f(
+    'Juengstes',
+    DateTime(2026, 8, 29, 15, 30),
+    FixtureStatus.finished,
+    tore: 3,
+  ),
   _f('Naechstes', DateTime(2026, 9, 12, 20, 30), FixtureStatus.scheduled),
   _f('Uebernaechstes', DateTime(2026, 9, 19, 15, 30), FixtureStatus.scheduled),
 ];
@@ -70,8 +82,11 @@ void main() {
     await tester.pump();
 
     final kopf = tester.getTopLeft(find.text('NÄCHSTE SPIELE')).dy;
-    expect(kopf, lessThan(40),
-        reason: 'die Trennstelle ist der Anfang des Schirms');
+    expect(
+      kopf,
+      lessThan(40),
+      reason: 'die Trennstelle ist der Anfang des Schirms',
+    );
     expect(kopf, greaterThanOrEqualTo(0));
 
     expect(tester.getTopLeft(find.text('NAECHSTES')).dy, greaterThan(kopf));
@@ -90,9 +105,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Vorherige Spiele'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget,
-        reason: '„anzeigen" allein verrät nicht, ob drei Zeilen kommen '
-            'oder eine halbe Saison');
+    expect(
+      find.text('3'),
+      findsOneWidget,
+      reason:
+          '„anzeigen" allein verrät nicht, ob drei Zeilen kommen '
+          'oder eine halbe Saison',
+    );
   });
 
   testWidgets('aufgeklappt: das jüngste Ergebnis sitzt unten', (tester) async {
@@ -115,8 +134,11 @@ void main() {
 
     expect(marke, lessThan(alt), reason: 'die Marke steht über den Spielen');
     expect(alt, lessThan(mitte));
-    expect(mitte, lessThan(jung),
-        reason: 'von oben nach unten — das zuletzt Passierte ganz unten');
+    expect(
+      mitte,
+      lessThan(jung),
+      reason: 'von oben nach unten — das zuletzt Passierte ganz unten',
+    );
   });
 
   testWidgets('das Aufklappen verschiebt nichts', (tester) async {
@@ -133,13 +155,15 @@ void main() {
     expect(
       tester.getTopLeft(find.text('NÄCHSTE SPIELE')).dy,
       closeTo(vorher, 0.5),
-      reason: 'die Zeilen entstehen oberhalb des Ankers — unter dem Daumen '
+      reason:
+          'die Zeilen entstehen oberhalb des Ankers — unter dem Daumen '
           'darf nichts springen',
     );
   });
 
-  testWidgets('ohne kommende Spiele steht die Vergangenheit offen da',
-      (tester) async {
+  testWidgets('ohne kommende Spiele steht die Vergangenheit offen da', (
+    tester,
+  ) async {
     // Sonst wäre ein Knopf die Hürde vor dem einzigen, was da ist.
     final nurErgebnisse = _spielplan
         .where((f) => f.status == FixtureStatus.finished)

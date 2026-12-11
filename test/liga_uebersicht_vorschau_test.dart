@@ -40,21 +40,27 @@ FantasyPlayer _p(String id, String name, PlayerPosition pos, String club) =>
 
 /// Ein Spiel mit frei wählbarer Runde — der zweite Vorschaufall braucht
 /// mehrere Spieltage, der erste kommt mit einem aus.
-Fixture spielMit(String h, String a, DateTime k, int runde, FixtureStatus st,
-        [int? hs, int? as_]) =>
-    Fixture(
-      id: 'sportmonks:${h.hashCode}-$runde',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: runde,
-      roundName: 'Spieltag $runde',
-      kickoff: k,
-      home: TeamRef(id: h, name: h, shortName: h),
-      away: TeamRef(id: a, name: a, shortName: a),
-      status: st,
-      homeScore: hs,
-      awayScore: as_,
-    );
+Fixture spielMit(
+  String h,
+  String a,
+  DateTime k,
+  int runde,
+  FixtureStatus st, [
+  int? hs,
+  int? as_,
+]) => Fixture(
+  id: 'sportmonks:${h.hashCode}-$runde',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: runde,
+  roundName: 'Spieltag $runde',
+  kickoff: k,
+  home: TeamRef(id: h, name: h, shortName: h),
+  away: TeamRef(id: a, name: a, shortName: a),
+  status: st,
+  homeScore: hs,
+  awayScore: as_,
+);
 
 void main() {
   setUpAll(() async {
@@ -100,94 +106,134 @@ void main() {
       _p('a4', 'Randal Kolo Muani', PlayerPosition.fwd, 'Eintracht Frankfurt'),
     ];
 
-    Fixture spiel(String h, String a, DateTime k, FixtureStatus st,
-            [int? hs, int? as_]) =>
-        Fixture(
-          id: 'sportmonks:${h.hashCode}',
-          leagueId: 'bundesliga',
-          season: 2026,
-          round: 3,
-          roundName: 'Spieltag 3',
-          kickoff: k,
-          home: TeamRef(id: h, name: h, shortName: h),
-          away: TeamRef(id: a, name: a, shortName: a),
-          status: st,
-          homeScore: hs,
-          awayScore: as_,
-        );
+    Fixture spiel(
+      String h,
+      String a,
+      DateTime k,
+      FixtureStatus st, [
+      int? hs,
+      int? as_,
+    ]) => Fixture(
+      id: 'sportmonks:${h.hashCode}',
+      leagueId: 'bundesliga',
+      season: 2026,
+      round: 3,
+      roundName: 'Spieltag 3',
+      kickoff: k,
+      home: TeamRef(id: h, name: h, shortName: h),
+      away: TeamRef(id: a, name: a, shortName: a),
+      status: st,
+      homeScore: hs,
+      awayScore: as_,
+    );
     final spiele = [
-      spiel('FC Bayern München', 'VfB Stuttgart', DateTime(2026, 9, 12, 20, 30),
-          FixtureStatus.finished, 2, 1),
-      spiel('Borussia Dortmund', 'RB Leipzig', DateTime(2026, 9, 13, 15, 30),
-          FixtureStatus.live, 1, 1),
-      spiel('Eintracht Frankfurt', 'SC Freiburg',
-          DateTime(2026, 9, 13, 15, 30), FixtureStatus.scheduled),
+      spiel(
+        'FC Bayern München',
+        'VfB Stuttgart',
+        DateTime(2026, 9, 12, 20, 30),
+        FixtureStatus.finished,
+        2,
+        1,
+      ),
+      spiel(
+        'Borussia Dortmund',
+        'RB Leipzig',
+        DateTime(2026, 9, 13, 15, 30),
+        FixtureStatus.live,
+        1,
+        1,
+      ),
+      spiel(
+        'Eintracht Frankfurt',
+        'SC Freiburg',
+        DateTime(2026, 9, 13, 15, 30),
+        FixtureStatus.scheduled,
+      ),
     ];
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           draftLeagueProvider.overrideWith((ref, id) => Stream.value(liga)),
           fantasyCurrentRoundProvider.overrideWith((ref) async => 3),
           fantasyManagersProvider.overrideWith(
             (ref, id) => Stream.value(const [
-              FantasyManager(userId: 'ich', username: 'SFV03', draftPosition: 1),
               FantasyManager(
-                  userId: 'gegner',
-                  username: 'lennartruepke',
-                  draftPosition: 2),
+                userId: 'ich',
+                username: 'SFV03',
+                draftPosition: 1,
+              ),
+              FantasyManager(
+                userId: 'gegner',
+                username: 'lennartruepke',
+                draftPosition: 2,
+              ),
             ]),
           ),
-          leagueTradesProvider.overrideWith((ref, id) => Stream.value(const [])),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          leagueTradesProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
+          myWaiverClaimsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           // Zwei Wechsel, damit die Transfers-Zeile ihren Hinweis zeigt — mit
           // leerer Liste stünde dort nur das Wort, und genau das war der
           // Vorwurf an die Zeilen vor der Überarbeitung.
-          rosterMovesProvider.overrideWith((ref, id) => Stream.value([
-                RosterMove(
-                    id: 2,
-                    leagueId: 'l1',
-                    managerId: 'gegner',
-                    playerId: 'a3',
-                    zugang: true,
-                    weg: 'fa',
-                    passiertAm: DateTime(2026, 9, 12, 18)),
-                RosterMove(
-                    id: 1,
-                    leagueId: 'l1',
-                    managerId: 'gegner',
-                    playerId: 'a4',
-                    zugang: false,
-                    passiertAm: DateTime(2026, 9, 12, 17, 59)),
-              ])),
+          rosterMovesProvider.overrideWith(
+            (ref, id) => Stream.value([
+              RosterMove(
+                id: 2,
+                leagueId: 'l1',
+                managerId: 'gegner',
+                playerId: 'a3',
+                zugang: true,
+                weg: 'fa',
+                passiertAm: DateTime(2026, 9, 12, 18),
+              ),
+              RosterMove(
+                id: 1,
+                leagueId: 'l1',
+                managerId: 'gegner',
+                playerId: 'a4',
+                zugang: false,
+                passiertAm: DateTime(2026, 9, 12, 17, 59),
+              ),
+            ]),
+          ),
           playerPoolProvider.overrideWith((ref) async => pool),
           clubIconsProvider.overrideWith((ref) async => const {}),
           leagueRosterProvider.overrideWith(
             (ref, id) => Stream.value([
               for (final p in pool)
                 RosterEntry(
-                    managerId: 'ich', playerId: p.id, acquiredVia: 'draft'),
+                  managerId: 'ich',
+                  playerId: p.id,
+                  acquiredVia: 'draft',
+                ),
             ]),
           ),
-          leagueLineupsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          leagueLineupsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           roundStatsProvider.overrideWith((ref, round) async => const {}),
-          fantasySeasonFixturesProvider
-              .overrideWith((ref) async => spiele),
+          fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
           fantasyTipRoundProvider.overrideWith((ref, id) async => null),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),
           home: FantasyLeagueScreen(
-              league: liga, startReiter: LigaReiter.uebersicht),
+            league: liga,
+            startReiter: LigaReiter.uebersicht,
+          ),
         ),
       ),
     );
@@ -204,13 +250,19 @@ void main() {
     expect(find.text('Aufstellung'), findsNothing);
     expect(find.text('MEIN TEAM'), findsNothing);
     // Der Transfermarkt steht vorn (16.10.2026): Spieler, Trades, Transfers.
-    expect(find.text('TRANSFERMARKT'), findsNothing,
-        reason: 'eine Fläche ohne Zwischenüberschrift (05.12.2026)');
+    expect(
+      find.text('TRANSFERMARKT'),
+      findsNothing,
+      reason: 'eine Fläche ohne Zwischenüberschrift (05.12.2026)',
+    );
     expect(find.text('SPIELER'), findsOneWidget);
     expect(find.text('TRADES'), findsOneWidget);
     expect(find.text('TRANSFERS'), findsOneWidget);
-    expect(find.text('Free Agency'), findsNothing,
-        reason: 'heißt jetzt „Spieler"');
+    expect(
+      find.text('Free Agency'),
+      findsNothing,
+      reason: 'heißt jetzt „Spieler"',
+    );
     expect(find.text('LIGA-CHAT'), findsOneWidget);
     expect(find.text('3. SPIELTAG'), findsOneWidget);
 
@@ -234,8 +286,9 @@ void main() {
     );
   });
 
-  testWidgets('Vorschau: Liga-Übersicht vor dem Spieltag, mit Prognose',
-      (tester) async {
+  testWidgets('Vorschau: Liga-Übersicht vor dem Spieltag, mit Prognose', (
+    tester,
+  ) async {
     // **Der Zustand, den die Vorschau oben nicht zeigen kann.** Dort liegen
     // die Anstoßzeiten in der Vergangenheit, der Spieltag läuft also, und der
     // Duell-Kasten trägt den echten Punktestand — die Prognose wird dann
@@ -273,13 +326,21 @@ void main() {
     // über eine Elf sagt.
     final meine = [
       for (var i = 0; i < 11; i++)
-        _p('m$i', 'Meiner $i', PlayerPosition.values[i % 4],
-            'Borussia Dortmund'),
+        _p(
+          'm$i',
+          'Meiner $i',
+          PlayerPosition.values[i % 4],
+          'Borussia Dortmund',
+        ),
     ];
     final seine = [
       for (var i = 0; i < 11; i++)
-        _p('g$i', 'Seiner $i', PlayerPosition.values[i % 4],
-            'FC Bayern München'),
+        _p(
+          'g$i',
+          'Seiner $i',
+          PlayerPosition.values[i % 4],
+          'FC Bayern München',
+        ),
     ];
 
     // **Der kommende Spieltag liegt in der Zukunft** — nur so ist `started`
@@ -287,16 +348,33 @@ void main() {
     // irgendwann Vergangenheit; deshalb relativ zu jetzt.
     final anpfiff = DateTime.now().add(const Duration(days: 3));
     final spiele = [
-      spielMit('Borussia Dortmund', 'FC Bayern München', anpfiff, 4,
-          FixtureStatus.scheduled),
+      spielMit(
+        'Borussia Dortmund',
+        'FC Bayern München',
+        anpfiff,
+        4,
+        FixtureStatus.scheduled,
+      ),
       // Zwei abgepfiffene Spieltage davor: Ohne gewertete Runden gibt es
       // weder Schnitte noch eine messbare Streuung — und damit kein Band.
-      spielMit('Borussia Dortmund', 'VfB Stuttgart',
-          DateTime.now().subtract(const Duration(days: 14)), 2,
-          FixtureStatus.finished, 2, 1),
-      spielMit('FC Bayern München', 'SC Freiburg',
-          DateTime.now().subtract(const Duration(days: 7)), 3,
-          FixtureStatus.finished, 1, 0),
+      spielMit(
+        'Borussia Dortmund',
+        'VfB Stuttgart',
+        DateTime.now().subtract(const Duration(days: 14)),
+        2,
+        FixtureStatus.finished,
+        2,
+        1,
+      ),
+      spielMit(
+        'FC Bayern München',
+        'SC Freiburg',
+        DateTime.now().subtract(const Duration(days: 7)),
+        3,
+        FixtureStatus.finished,
+        1,
+        0,
+      ),
     ];
 
     // Zwei gewertete Spieltage mit unterschiedlichen Werten je Manager —
@@ -319,28 +397,38 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           draftLeagueProvider.overrideWith((ref, id) => Stream.value(liga)),
           myFantasyLeaguesProvider.overrideWith((ref) => Stream.value([liga])),
           fantasyCurrentRoundProvider.overrideWith((ref) async => 4),
           fantasyManagersProvider.overrideWith(
             (ref, id) => Stream.value(const [
-              FantasyManager(userId: 'ich', username: 'SFV03', draftPosition: 1),
               FantasyManager(
-                  userId: 'gegner',
-                  username: 'lennartruepke',
-                  draftPosition: 2),
+                userId: 'ich',
+                username: 'SFV03',
+                draftPosition: 1,
+              ),
+              FantasyManager(
+                userId: 'gegner',
+                username: 'lennartruepke',
+                draftPosition: 2,
+              ),
             ]),
           ),
-          leagueTradesProvider.overrideWith((ref, id) => Stream.value(const [])),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          leagueTradesProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
+          myWaiverClaimsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           rosterMovesProvider.overrideWith((ref, id) => Stream.value(const [])),
           playerPoolProvider.overrideWith((ref) async => [...meine, ...seine]),
           clubIconsProvider.overrideWith((ref) async => const {}),
@@ -348,14 +436,21 @@ void main() {
             (ref, id) => Stream.value([
               for (final p in meine)
                 RosterEntry(
-                    managerId: 'ich', playerId: p.id, acquiredVia: 'draft'),
+                  managerId: 'ich',
+                  playerId: p.id,
+                  acquiredVia: 'draft',
+                ),
               for (final p in seine)
                 RosterEntry(
-                    managerId: 'gegner', playerId: p.id, acquiredVia: 'draft'),
+                  managerId: 'gegner',
+                  playerId: p.id,
+                  acquiredVia: 'draft',
+                ),
             ]),
           ),
-          leagueLineupsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          leagueLineupsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           roundStatsProvider.overrideWith((ref, round) async => const {}),
           seasonStatsProvider.overrideWith((ref) async => saison),
           absencesProvider.overrideWith((ref) => Stream.value(const {})),
@@ -365,7 +460,9 @@ void main() {
         child: MaterialApp(
           theme: buildAppTheme(),
           home: FantasyLeagueScreen(
-              league: liga, startReiter: LigaReiter.uebersicht),
+            league: liga,
+            startReiter: LigaReiter.uebersicht,
+          ),
         ),
       ),
     );
@@ -378,7 +475,8 @@ void main() {
     expect(find.byType(MatchupBanner), findsNothing);
 
     final reiter = DefaultTabController.of(
-        tester.element(find.byType(TabBarView)));
+      tester.element(find.byType(TabBarView)),
+    );
     reiter.animateTo(LigaReiter.matchup);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -386,10 +484,16 @@ void main() {
     expect(reiter.index, LigaReiter.matchup);
     // Seit dem Umbau nach Sleeper steht die Kennzeichnung an jeder Seite
     // unter ihrer Zahl, nicht einmal als Pille in der Mitte.
-    expect(find.text('Prognose'), findsNWidgets(2),
-        reason: 'ohne Kennzeichnung liest man die Zahlen als Punktestand');
-    expect(find.textContaining('%'), findsWidgets,
-        reason: 'die Siegchance steht an beiden Rändern');
+    expect(
+      find.text('Prognose'),
+      findsNWidgets(2),
+      reason: 'ohne Kennzeichnung liest man die Zahlen als Punktestand',
+    );
+    expect(
+      find.textContaining('%'),
+      findsWidgets,
+      reason: 'die Siegchance steht an beiden Rändern',
+    );
 
     if (autoUpdateGoldenFiles) {
       await expectLater(

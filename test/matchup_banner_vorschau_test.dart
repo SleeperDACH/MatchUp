@@ -32,20 +32,23 @@ void main() {
     addTearDown(tester.view.reset);
 
     Widget banner(String titel, Widget w) => Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(titel,
-                  style: const TextStyle(
-                      color: Colors.white54,
-                      fontSize: 11,
-                      letterSpacing: 1)),
-              const SizedBox(height: 4),
-              w,
-            ],
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            titel,
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 11,
+              letterSpacing: 1,
+            ),
           ),
-        );
+          const SizedBox(height: 4),
+          w,
+        ],
+      ),
+    );
 
     await tester.pumpWidget(
       MaterialApp(
@@ -222,7 +225,7 @@ void main() {
               // schwarz-gelben Balken aufs Gerät gebracht.
               banner(
                 'VOR DEM SPIELTAG IN KARUSSELL-HÖHE '
-                    '(${kMatchupBannerHoehe.toInt()} px)',
+                '(${kMatchupBannerHoehe.toInt()} px)',
                 SizedBox(
                   height: kMatchupBannerHoehe,
                   child: Padding(
@@ -281,7 +284,10 @@ void main() {
     // hier selbst gezeichnet, obwohl die App mit `AppAvatar` längst einen
     // Baustein dafür hat — im Seitenmenü, im Ligaprofil und in der Teamliste
     // stand das echte Bild, ausgerechnet im Duell nicht.
-    expect(find.byType(AppAvatar), findsWidgets,
-        reason: 'die Banner zeigen Profilbilder');
+    expect(
+      find.byType(AppAvatar),
+      findsWidgets,
+      reason: 'die Banner zeigen Profilbilder',
+    );
   });
 }

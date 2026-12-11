@@ -126,11 +126,19 @@ void main() {
   final saison = <int, Map<String, PlayerMatchStats>>{
     1: {
       'p1': const PlayerMatchStats(
-          minutes: 90, played: true, cleanSheet: true, tacklesWon: 4),
+        minutes: 90,
+        played: true,
+        cleanSheet: true,
+        tacklesWon: 4,
+      ),
     },
     2: {
       'p1': const PlayerMatchStats(
-          minutes: 74, played: true, goalsConceded: 3, yellow: 1),
+        minutes: 74,
+        played: true,
+        goalsConceded: 3,
+        yellow: 1,
+      ),
       // Damit unter dem Feld Zahlen stehen: Wer zuletzt wie lange spielte,
       // ordnet die Liste — und ein Neunzig-Minuten-Mann, den die Prognose
       // vergisst, steht damit oben.
@@ -153,10 +161,16 @@ void main() {
         home: r.isOdd
             ? const TeamRef(id: 'bvb', name: club, shortName: 'BVB')
             : const TeamRef(
-                id: 'fcb', name: 'FC Bayern München', shortName: 'FCB'),
+                id: 'fcb',
+                name: 'FC Bayern München',
+                shortName: 'FCB',
+              ),
         away: r.isOdd
             ? const TeamRef(
-                id: 'fcb', name: 'FC Bayern München', shortName: 'FCB')
+                id: 'fcb',
+                name: 'FC Bayern München',
+                shortName: 'FCB',
+              )
             : const TeamRef(id: 'bvb', name: club, shortName: 'BVB'),
         status: r < 3 ? FixtureStatus.finished : FixtureStatus.scheduled,
         homeScore: r < 3 ? 2 : null,
@@ -173,105 +187,121 @@ void main() {
     stand: DateTime(2026, 8, 29, 11, 20),
     elf: [
       const PrognoseSpieler(
-          playerId: 'p2',
-          name: 'Gregor Kobel',
-          nummer: 1,
-          formationsPosition: 1,
-          reihe: 1,
-          spalte: 1),
+        playerId: 'p2',
+        name: 'Gregor Kobel',
+        nummer: 1,
+        formationsPosition: 1,
+        reihe: 1,
+        spalte: 1,
+      ),
       const PrognoseSpieler(
-          playerId: 'sm:d1',
-          name: 'Julian Ryerson',
-          nummer: 26,
-          formationsPosition: 2,
-          reihe: 2,
-          spalte: 1),
+        playerId: 'sm:d1',
+        name: 'Julian Ryerson',
+        nummer: 26,
+        formationsPosition: 2,
+        reihe: 2,
+        spalte: 1,
+      ),
       const PrognoseSpieler(
-          playerId: 'p1',
-          name: 'Nico Schlotterbeck',
-          nummer: 4,
-          formationsPosition: 3,
-          reihe: 2,
-          spalte: 2),
+        playerId: 'p1',
+        name: 'Nico Schlotterbeck',
+        nummer: 4,
+        formationsPosition: 3,
+        reihe: 2,
+        spalte: 2,
+      ),
       const PrognoseSpieler(
-          playerId: 'sm:d3',
-          name: 'Waldemar Anton',
-          nummer: 3,
-          formationsPosition: 4,
-          reihe: 2,
-          spalte: 3),
+        playerId: 'sm:d3',
+        name: 'Waldemar Anton',
+        nummer: 3,
+        formationsPosition: 4,
+        reihe: 2,
+        spalte: 3,
+      ),
       const PrognoseSpieler(
-          playerId: 'sm:d4',
-          name: 'Daniel Svensson',
-          nummer: 24,
-          formationsPosition: 5,
-          reihe: 2,
-          spalte: 4),
+        playerId: 'sm:d4',
+        name: 'Daniel Svensson',
+        nummer: 24,
+        formationsPosition: 5,
+        reihe: 2,
+        spalte: 4,
+      ),
       const PrognoseSpieler(
-          playerId: 'sm:m1',
-          name: 'Jobe Bellingham',
-          nummer: 7,
-          formationsPosition: 6,
-          reihe: 3,
-          spalte: 1),
+        playerId: 'sm:m1',
+        name: 'Jobe Bellingham',
+        nummer: 7,
+        formationsPosition: 6,
+        reihe: 3,
+        spalte: 1,
+      ),
       const PrognoseSpieler(
-          playerId: 'sm:m2',
-          name: 'Felix Nmecha',
-          nummer: 8,
-          formationsPosition: 7,
-          reihe: 3,
-          spalte: 2),
+        playerId: 'sm:m2',
+        name: 'Felix Nmecha',
+        nummer: 8,
+        formationsPosition: 7,
+        reihe: 3,
+        spalte: 2,
+      ),
       const PrognoseSpieler(
-          playerId: 'p3',
-          name: 'Julian Brandt',
-          nummer: 19,
-          formationsPosition: 8,
-          reihe: 4,
-          spalte: 1),
+        playerId: 'p3',
+        name: 'Julian Brandt',
+        nummer: 19,
+        formationsPosition: 8,
+        reihe: 4,
+        spalte: 1,
+      ),
       const PrognoseSpieler(
-          playerId: 'sm:m4',
-          name: 'Karim Adeyemi',
-          nummer: 27,
-          formationsPosition: 9,
-          reihe: 4,
-          spalte: 2),
+        playerId: 'sm:m4',
+        name: 'Karim Adeyemi',
+        nummer: 27,
+        formationsPosition: 9,
+        reihe: 4,
+        spalte: 2,
+      ),
       const PrognoseSpieler(
-          playerId: 'sm:m5',
-          name: 'Maximilian Beier',
-          nummer: 14,
-          formationsPosition: 10,
-          reihe: 4,
-          spalte: 3),
+        playerId: 'sm:m5',
+        name: 'Maximilian Beier',
+        nummer: 14,
+        formationsPosition: 10,
+        reihe: 4,
+        spalte: 3,
+      ),
       const PrognoseSpieler(
-          playerId: 'p4',
-          name: 'Serhou Guirassy',
-          nummer: 9,
-          formationsPosition: 11,
-          reihe: 5,
-          spalte: 1),
+        playerId: 'p4',
+        name: 'Serhou Guirassy',
+        nummer: 9,
+        formationsPosition: 11,
+        reihe: 5,
+        spalte: 1,
+      ),
     ],
   );
 
-  Widget rahmen(Widget kind,
-          {PrognoseElf? elf,
-          List<Fixture>? spielplan,
-          PlayerAbsence? ausfall,
-          Map<String, PlayerAbsence>? ausfaelle,
-          // Prognose je Spieltag. Braucht der Fall „Elf der Vorwoche": Fuer
-          // den kommenden Spieltag gibt es keine, fuer den gelaufenen die
-          // gemeldete — genau aus diesem Unterschied entsteht die
-          // Fortschreibung.
-          PrognoseElf? Function(int runde)? elfJeRunde,
-          List<FantasyManager> managers = const []}) =>
-      ProviderScope(
-        overrides: [
-          prognoseElfProvider.overrideWith(
-              (ref, k) async => elfJeRunde == null ? elf : elfJeRunde(k.runde)),
-          // **Ein Ausfall im Bild.** Sonst sieht man weder das Symbol an der
-          // Kachel noch den Grund im Profil — und beides ist der Punkt.
-          absencesProvider.overrideWith((ref) => Stream.value(ausfaelle ??
+  Widget rahmen(
+    Widget kind, {
+    PrognoseElf? elf,
+    List<Fixture>? spielplan,
+    PlayerAbsence? ausfall,
+    Map<String, PlayerAbsence>? ausfaelle,
+    // Prognose je Spieltag. Braucht der Fall „Elf der Vorwoche": Fuer
+    // den kommenden Spieltag gibt es keine, fuer den gelaufenen die
+    // gemeldete — genau aus diesem Unterschied entsteht die
+    // Fortschreibung.
+    PrognoseElf? Function(int runde)? elfJeRunde,
+    List<FantasyManager> managers = const [],
+  }) => ProviderScope(
+    overrides: [
+      prognoseElfProvider.overrideWith(
+        (ref, k) async => elfJeRunde == null ? elf : elfJeRunde(k.runde),
+      ),
+      // **Ein Ausfall im Bild.** Sonst sieht man weder das Symbol an der
+      // Kachel noch den Grund im Profil — und beides ist der Punkt.
+      absencesProvider.overrideWith(
+        (ref) => Stream.value(
+          ausfaelle ??
               {
-                'p1': ausfall ??
+                'p1':
+                    ausfall ??
                     PlayerAbsence(
                       playerId: 'p1',
                       gesperrt: false,
@@ -282,43 +312,49 @@ void main() {
                       bis: DateTime(2026, 9, 30),
                       spieleVerpasst: 2,
                     ),
-              })),
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
-          playerPoolProvider.overrideWith((ref) async => pool),
-          clubIconsProvider.overrideWith((ref) async => const {}),
-          seasonStatsProvider.overrideWith((ref) async => saison),
-          leagueRosterProvider.overrideWith(
-            (ref, id) => Stream.value([
-              RosterEntry(
-                  managerId: 'ich', playerId: 'p1', acquiredVia: 'draft'),
-            ]),
-          ),
-          fantasyManagersProvider
-              .overrideWith((ref, id) => Stream.value(managers)),
-          fantasySeasonFixturesProvider
-              .overrideWith((ref) async => spielplan ?? spiele),
-          // **Der Tabellen-Reiter braucht eine Tabelle.** Ohne diese beiden
-          // Quellen zeigt er „Tabelle konnte nicht geladen werden" — ein
-          // Vergleichsbild, das nur den Fehlerfall festhält, sichert nichts.
-          // `liveLeagueTableProvider` rechnet aus beiden: Standings plus
-          // Spielplan, damit laufende Spiele überlagert werden.
-          leagueTableProvider.overrideWith((ref, id) async => tabelle),
-          leagueSeasonFixturesProvider
-              .overrideWith((ref, id) async => spielplan ?? spiele),
-          // Für den Pick-up-Knopf im Profil eines freien Spielers.
-          waiverPlayersProvider
-              .overrideWith((ref, id) => Stream.value(const <String>{})),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(const <WaiverClaim>[])),
-        ],
-        child: MaterialApp(theme: buildAppTheme(), home: kind),
-      );
+              },
+        ),
+      ),
+      currentUserProvider.overrideWith(
+        (ref) => User(
+          id: 'ich',
+          appMetadata: const {},
+          userMetadata: const {},
+          aud: 'authenticated',
+          createdAt: DateTime(2026).toIso8601String(),
+        ),
+      ),
+      playerPoolProvider.overrideWith((ref) async => pool),
+      clubIconsProvider.overrideWith((ref) async => const {}),
+      seasonStatsProvider.overrideWith((ref) async => saison),
+      leagueRosterProvider.overrideWith(
+        (ref, id) => Stream.value([
+          RosterEntry(managerId: 'ich', playerId: 'p1', acquiredVia: 'draft'),
+        ]),
+      ),
+      fantasyManagersProvider.overrideWith((ref, id) => Stream.value(managers)),
+      fantasySeasonFixturesProvider.overrideWith(
+        (ref) async => spielplan ?? spiele,
+      ),
+      // **Der Tabellen-Reiter braucht eine Tabelle.** Ohne diese beiden
+      // Quellen zeigt er „Tabelle konnte nicht geladen werden" — ein
+      // Vergleichsbild, das nur den Fehlerfall festhält, sichert nichts.
+      // `liveLeagueTableProvider` rechnet aus beiden: Standings plus
+      // Spielplan, damit laufende Spiele überlagert werden.
+      leagueTableProvider.overrideWith((ref, id) async => tabelle),
+      leagueSeasonFixturesProvider.overrideWith(
+        (ref, id) async => spielplan ?? spiele,
+      ),
+      // Für den Pick-up-Knopf im Profil eines freien Spielers.
+      waiverPlayersProvider.overrideWith(
+        (ref, id) => Stream.value(const <String>{}),
+      ),
+      myWaiverClaimsProvider.overrideWith(
+        (ref, id) => Stream.value(const <WaiverClaim>[]),
+      ),
+    ],
+    child: MaterialApp(theme: buildAppTheme(), home: kind),
+  );
 
   testWidgets('Vorschau: Spielerprofil', (tester) async {
     final vorher = AppConfig.supabaseInitialized;
@@ -329,26 +365,28 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(rahmen(
-      elf: prognose,
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
-              // Feste Uhr: Die Rückkehrzeile rechnet gegen heute, sonst wäre
-              // das Bild morgen ein anderes.
-              jetzt: DateTime(2026, 9, 7, 12),
+    await tester.pumpWidget(
+      rahmen(
+        elf: prognose,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+                // Feste Uhr: Die Rückkehrzeile rechnet gegen heute, sonst wäre
+                // das Bild morgen ein anderes.
+                jetzt: DateTime(2026, 9, 7, 12),
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -411,8 +449,9 @@ void main() {
     );
   });
 
-  testWidgets('Vorschau: verletzt ausgewechselt, Rückkehr unbekannt',
-      (tester) async {
+  testWidgets('Vorschau: verletzt ausgewechselt, Rückkehr unbekannt', (
+    tester,
+  ) async {
     // **Der gemeldete Fall.** Filippo Mane ging am 2. Spieltag in der 32.
     // Minute verletzt vom Platz; die Ausfallliste der Quelle kannte ihn nicht.
     // Zwei Dinge müssen hier im Bild stehen und sich unterscheiden lassen:
@@ -426,33 +465,35 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(rahmen(
-      elf: prognose,
-      ausfall: PlayerAbsence.fromJson(const {
-        'player_id': 'p1',
-        'kategorie': 'injury',
-        'grund_quelle': 'Substituted Off Injured',
-        'quelle': 'ausgewechselt',
-        'seit': '2026-09-05',
-        'runde': 2,
-        'minute': 32,
-      }),
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
-              jetzt: DateTime(2026, 9, 7, 12),
+    await tester.pumpWidget(
+      rahmen(
+        elf: prognose,
+        ausfall: PlayerAbsence.fromJson(const {
+          'player_id': 'p1',
+          'kategorie': 'injury',
+          'grund_quelle': 'Substituted Off Injured',
+          'quelle': 'ausgewechselt',
+          'seit': '2026-09-05',
+          'runde': 2,
+          'minute': 32,
+        }),
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+                jetzt: DateTime(2026, 9, 7, 12),
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -483,23 +524,25 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(rahmen(
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
-              jetzt: _festeUhr,
+    await tester.pumpWidget(
+      rahmen(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+                jetzt: _festeUhr,
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -537,32 +580,34 @@ void main() {
       bestaetigt: true,
     );
 
-    await tester.pumpWidget(rahmen(
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
+    await tester.pumpWidget(
+      rahmen(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
+        // Spieltag 3 hat keine Prognose, Spieltag 2 die gemeldete Elf.
+        elfJeRunde: (runde) => runde == 2 ? gemeldet : null,
+        ausfaelle: {
+          'p3': PlayerAbsence(
+            playerId: 'p3',
+            gesperrt: false,
+            grundQuelle: 'Hamstring Injury',
+            seit: DateTime(2026, 9, 7),
+          ),
+        },
       ),
-      // Spieltag 3 hat keine Prognose, Spieltag 2 die gemeldete Elf.
-      elfJeRunde: (runde) => runde == 2 ? gemeldet : null,
-      ausfaelle: {
-        'p3': PlayerAbsence(
-          playerId: 'p3',
-          gesperrt: false,
-          grundQuelle: 'Hamstring Injury',
-          seit: DateTime(2026, 9, 7),
-        ),
-      },
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -603,32 +648,34 @@ void main() {
       formation: '4-2-3-1',
       elf: [
         for (final s in prognose.elf)
-          if (s.playerId != held.id) s
+          if (s.playerId != held.id) s,
       ],
     );
 
-    await tester.pumpWidget(rahmen(
-      elf: ohneIhn,
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
-              // **Feste Uhr.** Der Standard-Ausfall trägt ein Rückkehrdatum,
-              // und die Zeile darunter rechnet „in N Tagen" gegen heute —
-              // ohne gestellte Uhr war dieses Bild jeden Tag ein anderes
-              // (gemessen: 0,08 %, genau die Ziffern).
-              jetzt: _festeUhr,
+    await tester.pumpWidget(
+      rahmen(
+        elf: ohneIhn,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+                // **Feste Uhr.** Der Standard-Ausfall trägt ein Rückkehrdatum,
+                // und die Zeile darunter rechnet „in N Tagen" gegen heute —
+                // ohne gestellte Uhr war dieses Bild jeden Tag ein anderes
+                // (gemessen: 0,08 %, genau die Ziffern).
+                jetzt: _festeUhr,
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -643,8 +690,9 @@ void main() {
     );
   });
 
-  testWidgets('Vorschau: gemeldete Aufstellung, wer sonst da ist',
-      (tester) async {
+  testWidgets('Vorschau: gemeldete Aufstellung, wer sonst da ist', (
+    tester,
+  ) async {
     // Zwei Dinge in einem Bild.
     //
     // **Unter dem Feld steht, wer nicht in der Startelf steht** — der Kader
@@ -671,61 +719,68 @@ void main() {
       bestaetigt: true,
       elf: [
         for (final s in prognose.elf)
-          if (s.playerId != held.id) s
+          if (s.playerId != held.id) s,
       ],
       bank: const [
         // Der Held sitzt draussen — deshalb ist er im Bild hervorgehoben.
         PrognoseSpieler(
-            playerId: 'p1',
-            name: 'Nico Schlotterbeck',
-            nummer: 4,
-            formationsPosition: 12,
-            bank: true),
+          playerId: 'p1',
+          name: 'Nico Schlotterbeck',
+          nummer: 4,
+          formationsPosition: 12,
+          bank: true,
+        ),
         PrognoseSpieler(
-            playerId: 'sm:b1',
-            name: 'Alexander Meyer',
-            nummer: 33,
-            formationsPosition: 13,
-            bank: true),
+          playerId: 'sm:b1',
+          name: 'Alexander Meyer',
+          nummer: 33,
+          formationsPosition: 13,
+          bank: true,
+        ),
         PrognoseSpieler(
-            playerId: 'sm:b2',
-            name: 'Emre Can',
-            nummer: 23,
-            formationsPosition: 14,
-            bank: true),
+          playerId: 'sm:b2',
+          name: 'Emre Can',
+          nummer: 23,
+          formationsPosition: 14,
+          bank: true,
+        ),
         PrognoseSpieler(
-            playerId: 'sm:b3',
-            name: 'Yan Couto',
-            nummer: 2,
-            formationsPosition: 15,
-            bank: true),
+          playerId: 'sm:b3',
+          name: 'Yan Couto',
+          nummer: 2,
+          formationsPosition: 15,
+          bank: true,
+        ),
         PrognoseSpieler(
-            playerId: 'sm:b4',
-            name: 'Marcel Sabitzer',
-            nummer: 20,
-            formationsPosition: 16,
-            bank: true),
+          playerId: 'sm:b4',
+          name: 'Marcel Sabitzer',
+          nummer: 20,
+          formationsPosition: 16,
+          bank: true,
+        ),
       ],
     );
 
-    await tester.pumpWidget(rahmen(
-      elf: gemeldet,
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
-              jetzt: _festeUhr,
+    await tester.pumpWidget(
+      rahmen(
+        elf: gemeldet,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+                jetzt: _festeUhr,
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -735,8 +790,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.text('Auf der Bank'), findsOneWidget,
-        reason: 'Gemeldet und draussen ist nicht dasselbe wie „nicht dabei"');
+    expect(
+      find.text('Auf der Bank'),
+      findsOneWidget,
+      reason: 'Gemeldet und draussen ist nicht dasselbe wie „nicht dabei"',
+    );
 
     // Die Liste steht unter dem Feld — ohne Scrollen waere sie ausserhalb des
     // Bildes, und genau sie ist hier der Gegenstand.
@@ -746,8 +804,11 @@ void main() {
     }
     expect(find.text('Nicht in der Startelf'), findsOneWidget);
     expect(find.text('Minuten zuletzt'), findsOneWidget);
-    expect(find.text('63'), findsOneWidget,
-        reason: 'Neben dem Namen stehen die Minuten aus dem letzten Spiel');
+    expect(
+      find.text('63'),
+      findsOneWidget,
+      reason: 'Neben dem Namen stehen die Minuten aus dem letzten Spiel',
+    );
     // Ein Ersatzspieler, der auf keiner gemeldeten Bank steht, gehoert
     // trotzdem in die Liste — das ist der ganze Unterschied.
     expect(find.text('YAN COUTO'), findsOneWidget);
@@ -773,44 +834,52 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(rahmen(
-      elf: prognose,
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              // Frei: gehört niemandem, also weder „Traden" noch „Droppen".
-              isMine: false,
-              // **Feste Uhr, vor dem dritten Spieltag der Vorschau.** Ohne sie
-              // hängt das Bild am Kalender: Am 04.09.2026 war dessen Anpfiff
-              // erreicht, der Spieler rutschte auf den Waiver, und aus
-              // „Holen" wurde „Antrag" — ohne dass jemand Code angefasst
-              // hätte.
-              jetzt: DateTime(2026, 9, 2, 12),
+    await tester.pumpWidget(
+      rahmen(
+        elf: prognose,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                // Frei: gehört niemandem, also weder „Traden" noch „Droppen".
+                isMine: false,
+                // **Feste Uhr, vor dem dritten Spieltag der Vorschau.** Ohne sie
+                // hängt das Bild am Kalender: Am 04.09.2026 war dessen Anpfiff
+                // erreicht, der Spieler rutschte auf den Waiver, und aus
+                // „Holen" wurde „Antrag" — ohne dass jemand Code angefasst
+                // hätte.
+                jetzt: DateTime(2026, 9, 2, 12),
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.text('Holen'), findsOneWidget,
-        reason: 'Ein freier Spieler muss von hier aus zu holen sein');
+    expect(
+      find.text('Holen'),
+      findsOneWidget,
+      reason: 'Ein freier Spieler muss von hier aus zu holen sein',
+    );
 
-    await expectLater(find.byType(BottomSheet),
-        matchesGoldenFile('goldens/spielerprofil_frei.png'));
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/spielerprofil_frei.png'),
+    );
   });
 
-  testWidgets('Vorschau: Spieltag gelaufen, Aufstellung bleibt stehen',
-      (tester) async {
+  testWidgets('Vorschau: Spieltag gelaufen, Aufstellung bleibt stehen', (
+    tester,
+  ) async {
     // **Bis zum Ende des Spieltags bleibt die Elf des Spieltags stehen**
     // (auf Ansage, 05.09.2026). Vorher sprang die Anzeige nach dem Abpfiff
     // sofort auf den nächsten Spieltag — und für den gibt es Tage vorher
@@ -855,32 +924,37 @@ void main() {
         round: 3,
         roundName: 'Spieltag 3',
         kickoff: DateTime(2026, 9, 6, 17, 30),
-        home: const TeamRef(id: 'sge', name: 'Eintracht Frankfurt',
-            shortName: 'SGE'),
+        home: const TeamRef(
+          id: 'sge',
+          name: 'Eintracht Frankfurt',
+          shortName: 'SGE',
+        ),
         away: const TeamRef(id: 'rbl', name: 'RB Leipzig', shortName: 'RBL'),
         status: FixtureStatus.scheduled,
       ),
     ];
 
-    await tester.pumpWidget(rahmen(
-      elf: prognose,
-      spielplan: laufenderSpieltag,
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
-              jetzt: _festeUhr,
+    await tester.pumpWidget(
+      rahmen(
+        elf: prognose,
+        spielplan: laufenderSpieltag,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+                jetzt: _festeUhr,
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -891,8 +965,11 @@ void main() {
     }
 
     // Die Elf des gelaufenen Spieltags steht da — nicht der Leerzustand.
-    expect(find.text('Noch keine Aufstellung'), findsNothing,
-        reason: 'die Elf des Spieltags ist verfügbar und bleibt stehen');
+    expect(
+      find.text('Noch keine Aufstellung'),
+      findsNothing,
+      reason: 'die Elf des Spieltags ist verfügbar und bleibt stehen',
+    );
     expect(find.textContaining('N. SCHLOTTERBECK'), findsWidgets);
     // **Über einem Spiel von gestern steht kein „voraussichtlich".**
     expect(find.textContaining('Voraussichtlich'), findsNothing);
@@ -921,30 +998,32 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(rahmen(
-      elf: prognose,
-      // **Ohne Gegenüber gibt es nichts zu tauschen.** Mit leerer
-      // Managerliste bricht „Traden" mit „Keine anderen Manager in der Liga"
-      // ab — der Test hätte dann die Kulisse geprüft, nicht den Weg.
-      managers: const [
-        FantasyManager(userId: 'ich', username: 'SFV03'),
-        FantasyManager(userId: 'du', username: 'Lewin9'),
-      ],
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showPlayerProfile(
-              context,
-              league: liga,
-              player: held,
-              clubIcon: null,
-              isMine: true,
+    await tester.pumpWidget(
+      rahmen(
+        elf: prognose,
+        // **Ohne Gegenüber gibt es nichts zu tauschen.** Mit leerer
+        // Managerliste bricht „Traden" mit „Keine anderen Manager in der Liga"
+        // ab — der Test hätte dann die Kulisse geprüft, nicht den Weg.
+        managers: const [
+          FantasyManager(userId: 'ich', username: 'SFV03'),
+          FantasyManager(userId: 'du', username: 'Lewin9'),
+        ],
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPlayerProfile(
+                context,
+                league: liga,
+                player: held,
+                clubIcon: null,
+                isMine: true,
+              ),
+              child: const Text('öffnen'),
             ),
-            child: const Text('öffnen'),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -956,8 +1035,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.byType(TradePartnerScreen), findsOneWidget,
-        reason: 'derselbe Schirm wie über den Trades-Einstieg');
+    expect(
+      find.byType(TradePartnerScreen),
+      findsOneWidget,
+      reason: 'derselbe Schirm wie über den Trades-Einstieg',
+    );
     // Der Dialog von früher darf nicht mehr auftauchen.
     expect(find.text('Mit wem traden?'), findsNothing);
   });

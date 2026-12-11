@@ -77,52 +77,105 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           playerPoolProvider.overrideWith((ref) async => [...meine, ...seine]),
           // Punkte gehören ins Bild: Sie stehen seit dem Umbau in jeder Zeile
           // und als Summe im Kopf — ohne sie sähe man den halben Schirm nicht.
-          seasonStatsProvider.overrideWith((ref) async => {
-                1: {
-                  'm1': const PlayerMatchStats(minutes: 90, played: true, cleanSheet: true, saves: 4),
-                  'm2': const PlayerMatchStats(minutes: 90, played: true, cleanSheet: true, tacklesWon: 3),
-                  'm4': const PlayerMatchStats(minutes: 90, played: true, goals: 1, assists: 1),
-                  'm5': const PlayerMatchStats(minutes: 76, played: true, assists: 1, keyPasses: 2),
-                  'm6': const PlayerMatchStats(minutes: 90, played: true, goals: 2),
-                  's1': const PlayerMatchStats(minutes: 90, played: true, saves: 2, goalsConceded: 1),
-                  's3': const PlayerMatchStats(minutes: 90, played: true, goals: 1, keyPasses: 3),
-                  's4': const PlayerMatchStats(minutes: 45, played: true),
-                  's5': const PlayerMatchStats(minutes: 90, played: true, goals: 1, assists: 2),
-                },
-              }),
+          seasonStatsProvider.overrideWith(
+            (ref) async => {
+              1: {
+                'm1': const PlayerMatchStats(
+                  minutes: 90,
+                  played: true,
+                  cleanSheet: true,
+                  saves: 4,
+                ),
+                'm2': const PlayerMatchStats(
+                  minutes: 90,
+                  played: true,
+                  cleanSheet: true,
+                  tacklesWon: 3,
+                ),
+                'm4': const PlayerMatchStats(
+                  minutes: 90,
+                  played: true,
+                  goals: 1,
+                  assists: 1,
+                ),
+                'm5': const PlayerMatchStats(
+                  minutes: 76,
+                  played: true,
+                  assists: 1,
+                  keyPasses: 2,
+                ),
+                'm6': const PlayerMatchStats(
+                  minutes: 90,
+                  played: true,
+                  goals: 2,
+                ),
+                's1': const PlayerMatchStats(
+                  minutes: 90,
+                  played: true,
+                  saves: 2,
+                  goalsConceded: 1,
+                ),
+                's3': const PlayerMatchStats(
+                  minutes: 90,
+                  played: true,
+                  goals: 1,
+                  keyPasses: 3,
+                ),
+                's4': const PlayerMatchStats(minutes: 45, played: true),
+                's5': const PlayerMatchStats(
+                  minutes: 90,
+                  played: true,
+                  goals: 1,
+                  assists: 2,
+                ),
+              },
+            },
+          ),
           clubIconsProvider.overrideWith((ref) async => const {}),
           // **Ein Verletzter und ein Gesperrter im Bild.** Das Symbol lag
           // vorher oben rechts auf dem Wappen und überschnitt sich mit ihm
           // (gemeldet); jetzt steht es neben der Position, und genau das muss
           // man nebeneinander sehen können.
-          absencesProvider.overrideWith((ref) => Stream.value({
-                'm2': const PlayerAbsence(
-                    playerId: 'm2',
-                    gesperrt: false,
-                    grundQuelle: 'Hamstring Injury'),
-                's4': const PlayerAbsence(
-                    playerId: 's4',
-                    gesperrt: true,
-                    grundQuelle: 'Red Card Suspension'),
-              })),
+          absencesProvider.overrideWith(
+            (ref) => Stream.value({
+              'm2': const PlayerAbsence(
+                playerId: 'm2',
+                gesperrt: false,
+                grundQuelle: 'Hamstring Injury',
+              ),
+              's4': const PlayerAbsence(
+                playerId: 's4',
+                gesperrt: true,
+                grundQuelle: 'Red Card Suspension',
+              ),
+            }),
+          ),
           leagueRosterProvider.overrideWith(
             (ref, id) => Stream.value([
               for (final p in meine)
                 RosterEntry(
-                    managerId: 'ich', playerId: p.id, acquiredVia: 'draft'),
+                  managerId: 'ich',
+                  playerId: p.id,
+                  acquiredVia: 'draft',
+                ),
               for (final p in seine)
                 RosterEntry(
-                    managerId: 'gegner', playerId: p.id, acquiredVia: 'draft'),
+                  managerId: 'gegner',
+                  playerId: p.id,
+                  acquiredVia: 'draft',
+                ),
             ]),
           ),
         ],

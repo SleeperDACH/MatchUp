@@ -38,8 +38,10 @@ void main() {
         ),
       );
       await tester.pump(Duration(milliseconds: ms));
-      await expectLater(find.byType(MatchUpSplash),
-          matchesGoldenFile('goldens/splash_$ms.png'));
+      await expectLater(
+        find.byType(MatchUpSplash),
+        matchesGoldenFile('goldens/splash_$ms.png'),
+      );
       // Frischer Aufbau, damit der nächste Zeitpunkt wieder bei 0 startet.
       await tester.pumpWidget(const SizedBox.shrink());
     }

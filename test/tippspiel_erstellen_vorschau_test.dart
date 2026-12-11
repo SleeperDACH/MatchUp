@@ -21,23 +21,28 @@ void main() {
     tester.view.physicalSize = Size(402 * 3, hoehe * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        home: const CreateTipRoundScreen(),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(),
+          home: const CreateTipRoundScreen(),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Vorschau: Tippspiel erstellen in drei Schritten',
-      (tester) async {
+  testWidgets('Vorschau: Tippspiel erstellen in drei Schritten', (
+    tester,
+  ) async {
     await baue(tester);
     expect(find.text('Schritt 1 von 3'), findsOneWidget);
     expect(find.text('Quoten-Bonus'), findsNothing);
-    await expectLater(find.byType(CreateTipRoundScreen),
-        matchesGoldenFile('goldens/tippspiel_erstellen_1.png'));
+    await expectLater(
+      find.byType(CreateTipRoundScreen),
+      matchesGoldenFile('goldens/tippspiel_erstellen_1.png'),
+    );
 
     await tester.enterText(find.byType(TextField), 'Büro-Tippspiel');
     await tester.tap(find.text('Weiter'));
@@ -45,8 +50,10 @@ void main() {
     expect(find.text('Schritt 2 von 3'), findsOneWidget);
     expect(find.text('Exaktes Ergebnis'), findsOneWidget);
     expect(find.text('Quoten-Bonus'), findsNothing);
-    await expectLater(find.byType(CreateTipRoundScreen),
-        matchesGoldenFile('goldens/tippspiel_erstellen_2.png'));
+    await expectLater(
+      find.byType(CreateTipRoundScreen),
+      matchesGoldenFile('goldens/tippspiel_erstellen_2.png'),
+    );
 
     await tester.tap(find.text('Weiter'));
     await tester.pumpAndSettle();
@@ -55,12 +62,15 @@ void main() {
     expect(find.text('Öffentlich'), findsOneWidget);
     expect(find.text('Tipprunde erstellen'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await expectLater(find.byType(CreateTipRoundScreen),
-        matchesGoldenFile('goldens/tippspiel_erstellen_3.png'));
+    await expectLater(
+      find.byType(CreateTipRoundScreen),
+      matchesGoldenFile('goldens/tippspiel_erstellen_3.png'),
+    );
   });
 
-  testWidgets('Punkte und Modi auf zwei Seiten überschreiben sich nicht',
-      (tester) async {
+  testWidgets('Punkte und Modi auf zwei Seiten überschreiben sich nicht', (
+    tester,
+  ) async {
     await baue(tester, hoehe: 1600);
     await tester.enterText(find.byType(TextField), 'Büro-Tippspiel');
     await tester.tap(find.text('Weiter'));
@@ -83,7 +93,9 @@ void main() {
     await tester.tap(find.text('Weiter'));
     await tester.pumpAndSettle();
     expect(find.text('Außenseiter ab Quote'), findsOneWidget);
-    await expectLater(find.byType(CreateTipRoundScreen),
-        matchesGoldenFile('goldens/tippspiel_erstellen_modi.png'));
+    await expectLater(
+      find.byType(CreateTipRoundScreen),
+      matchesGoldenFile('goldens/tippspiel_erstellen_modi.png'),
+    );
   });
 }

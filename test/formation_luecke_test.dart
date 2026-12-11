@@ -7,18 +7,26 @@ import 'package:matchup/features/fantasy/models/fantasy_models.dart';
 /// Gemeldet: „Es fehlen Aufstellungen. In den Patchnotes steht was von 8 auf
 /// 11, aber ich sehe nur 7." Die Zahl in der Patchnote war falsch, die Sieben
 /// aber richtig gezählt.
-Map<PlayerPosition, int> _kader({int gk = 1, int def = 5, int mid = 4, int fwd = 6}) => {
-      PlayerPosition.gk: gk,
-      PlayerPosition.def: def,
-      PlayerPosition.mid: mid,
-      PlayerPosition.fwd: fwd,
-    };
+Map<PlayerPosition, int> _kader({
+  int gk = 1,
+  int def = 5,
+  int mid = 4,
+  int fwd = 6,
+}) => {
+  PlayerPosition.gk: gk,
+  PlayerPosition.def: def,
+  PlayerPosition.mid: mid,
+  PlayerPosition.fwd: fwd,
+};
 
 void main() {
   test('mit vollem Kader fehlt nichts', () {
     for (final f in const RosterConfig().validFormations()) {
-      expect(formationLuecke(f, imKader: _kader(def: 5, mid: 5, fwd: 4)), isNull,
-          reason: '${f.$1}-${f.$2}-${f.$3}');
+      expect(
+        formationLuecke(f, imKader: _kader(def: 5, mid: 5, fwd: 4)),
+        isNull,
+        reason: '${f.$1}-${f.$2}-${f.$3}',
+      );
     }
   });
 
@@ -59,10 +67,14 @@ void main() {
   });
 
   test('die Lücke wird benannt, nicht nur festgestellt', () {
-    expect(formationLuecke((3, 5, 2), imKader: _kader()),
-        '1 Mittelfeldspieler');
-    expect(formationLuecke((5, 4, 1), imKader: _kader(def: 3)),
-        '2 Abwehrspieler');
+    expect(
+      formationLuecke((3, 5, 2), imKader: _kader()),
+      '1 Mittelfeldspieler',
+    );
+    expect(
+      formationLuecke((5, 4, 1), imKader: _kader(def: 3)),
+      '2 Abwehrspieler',
+    );
   });
 
   test('mehrere Lücken werden zusammen genannt', () {

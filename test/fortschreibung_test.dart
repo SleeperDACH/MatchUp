@@ -9,17 +9,20 @@ import 'package:matchup/features/fantasy/models/player_absence.dart';
 /// Jeder Fall hier ist eine Zusage an den Nutzer: Es steht eine Elf da (statt
 /// drei Tage nichts), es steht niemand darin, der nicht kann, und es behauptet
 /// nichts, was es nicht weiß.
-FantasyPlayer _p(String id, String name, PlayerPosition pos,
-        {bool weg = false}) =>
-    FantasyPlayer(
-      id: id,
-      name: name,
-      position: pos,
-      club: 'FC Test',
-      birthDate: DateTime(1999),
-      nationality: 'DE',
-      abgangAm: weg ? DateTime(2026, 9, 1) : null,
-    );
+FantasyPlayer _p(
+  String id,
+  String name,
+  PlayerPosition pos, {
+  bool weg = false,
+}) => FantasyPlayer(
+  id: id,
+  name: name,
+  position: pos,
+  club: 'FC Test',
+  birthDate: DateTime(1999),
+  nationality: 'DE',
+  abgangAm: weg ? DateTime(2026, 9, 1) : null,
+);
 
 PrognoseSpieler _s(String id, String name, int reihe, int spalte) =>
     PrognoseSpieler(
@@ -33,31 +36,27 @@ PrognoseSpieler _s(String id, String name, int reihe, int spalte) =>
 
 /// Eine gemeldete 4-4-2 mit benannten Plätzen.
 PrognoseElf _gemeldeteElf() => PrognoseElf(
-      club: 'FC Test',
-      bestaetigt: true,
-      formation: '4-4-2',
-      elf: [
-        _s('tw', 'Torwart Eins', 1, 1),
-        for (var i = 1; i <= 4; i++) _s('abw$i', 'Abwehr $i', 2, i),
-        for (var i = 1; i <= 4; i++) _s('mf$i', 'Mittelfeld $i', 3, i),
-        for (var i = 1; i <= 2; i++) _s('st$i', 'Sturm $i', 4, i),
-      ],
-      bank: [
-        PrognoseSpieler(
-            playerId: 'abw5', name: 'Abwehr 5', nummer: 23, bank: true),
-      ],
-    );
+  club: 'FC Test',
+  bestaetigt: true,
+  formation: '4-4-2',
+  elf: [
+    _s('tw', 'Torwart Eins', 1, 1),
+    for (var i = 1; i <= 4; i++) _s('abw$i', 'Abwehr $i', 2, i),
+    for (var i = 1; i <= 4; i++) _s('mf$i', 'Mittelfeld $i', 3, i),
+    for (var i = 1; i <= 2; i++) _s('st$i', 'Sturm $i', 4, i),
+  ],
+  bank: [
+    PrognoseSpieler(playerId: 'abw5', name: 'Abwehr 5', nummer: 23, bank: true),
+  ],
+);
 
 List<FantasyPlayer> _kader() => [
-      _p('tw', 'Torwart Eins', PlayerPosition.gk),
-      _p('tw2', 'Torwart Zwei', PlayerPosition.gk),
-      for (var i = 1; i <= 5; i++)
-        _p('abw$i', 'Abwehr $i', PlayerPosition.def),
-      for (var i = 1; i <= 5; i++)
-        _p('mf$i', 'Mittelfeld $i', PlayerPosition.mid),
-      for (var i = 1; i <= 3; i++)
-        _p('st$i', 'Sturm $i', PlayerPosition.fwd),
-    ];
+  _p('tw', 'Torwart Eins', PlayerPosition.gk),
+  _p('tw2', 'Torwart Zwei', PlayerPosition.gk),
+  for (var i = 1; i <= 5; i++) _p('abw$i', 'Abwehr $i', PlayerPosition.def),
+  for (var i = 1; i <= 5; i++) _p('mf$i', 'Mittelfeld $i', PlayerPosition.mid),
+  for (var i = 1; i <= 3; i++) _p('st$i', 'Sturm $i', PlayerPosition.fwd),
+];
 
 void main() {
   group('fortgeschriebeneElf', () {
@@ -71,8 +70,10 @@ void main() {
       )!;
 
       expect(elf.elf.length, 11);
-      expect(elf.elf.map((s) => s.playerId).toList(),
-          _gemeldeteElf().elf.map((s) => s.playerId).toList());
+      expect(
+        elf.elf.map((s) => s.playerId).toList(),
+        _gemeldeteElf().elf.map((s) => s.playerId).toList(),
+      );
       expect(elf.elf.any((s) => s.ersatz), isFalse);
       expect(elf.ausRunde, 2);
       expect(elf.fortgeschrieben, isTrue);
@@ -142,8 +143,11 @@ void main() {
 
       final ids = elf.elf.map((s) => s.playerId).toList();
       expect(ids.toSet().length, ids.length, reason: 'keine Dublette');
-      expect(elf.elf.where((s) => s.ersatz).length, 1,
-          reason: 'nur ein freier Mittelfeldspieler im Kader');
+      expect(
+        elf.elf.where((s) => s.ersatz).length,
+        1,
+        reason: 'nur ein freier Mittelfeldspieler im Kader',
+      );
       expect(elf.elf.where((s) => s.offen).length, 1);
     });
 

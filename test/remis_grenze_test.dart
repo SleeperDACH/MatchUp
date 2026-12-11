@@ -57,15 +57,18 @@ void main() {
     };
     for (final id in ids) {
       final verlauf = saisonverlauf(
-          ids: ids,
-          managerId: id,
-          gewertet: gewertet,
-          letzteRunde: 3,
-          remisGrenze: 5);
-      final rec = h2hStandings(ids, gewertet, remisGrenze: 5)
-          .firstWhere((r) => r.managerId == id);
-      int zaehle(DuellAusgang a) =>
-          verlauf.where((s) => s.ausgang == a).length;
+        ids: ids,
+        managerId: id,
+        gewertet: gewertet,
+        letzteRunde: 3,
+        remisGrenze: 5,
+      );
+      final rec = h2hStandings(
+        ids,
+        gewertet,
+        remisGrenze: 5,
+      ).firstWhere((r) => r.managerId == id);
+      int zaehle(DuellAusgang a) => verlauf.where((s) => s.ausgang == a).length;
       expect(zaehle(DuellAusgang.sieg), rec.wins, reason: id);
       expect(zaehle(DuellAusgang.unentschieden), rec.ties, reason: id);
       expect(zaehle(DuellAusgang.niederlage), rec.losses, reason: id);
@@ -74,16 +77,16 @@ void main() {
 
   test('bestehende Ligen ohne Wert bleiben aus', () {
     Map<String, dynamic> zeile(Object? grenze) => {
-          'id': 'l1',
-          'name': 'Liga',
-          'mode': 'liga',
-          'season': 2026,
-          'draft_pick_seconds': 60,
-          'invite_code': 'X',
-          'draft_status': 'done',
-          'created_by': 'm0',
-          'remis_grenze': grenze,
-        };
+      'id': 'l1',
+      'name': 'Liga',
+      'mode': 'liga',
+      'season': 2026,
+      'draft_pick_seconds': 60,
+      'invite_code': 'X',
+      'draft_status': 'done',
+      'created_by': 'm0',
+      'remis_grenze': grenze,
+    };
     expect(FantasyLeague.fromJson(zeile(null)).remisGrenze, isNull);
     expect(FantasyLeague.fromJson(zeile(5)).remisGrenze, 5.0);
     expect(FantasyLeague.fromJson(zeile(12.0)).remisGrenze, 12.0);
@@ -96,19 +99,22 @@ void main() {
     expect(RemisGrenzeEditor.erlaubt(80), 50);
   });
 
-  testWidgets('Editor: einschalten setzt 10, Schritte zu fünf, 5 bis 50',
-      (tester) async {
+  testWidgets('Editor: einschalten setzt 10, Schritte zu fünf, 5 bis 50', (
+    tester,
+  ) async {
     double? wert;
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: StatefulBuilder(
-          builder: (context, setState) => RemisGrenzeEditor(
-            wert: wert,
-            onChanged: (v) => setState(() => wert = v),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => RemisGrenzeEditor(
+              wert: wert,
+              onChanged: (v) => setState(() => wert = v),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.byType(Switch));
     await tester.pump();
     expect(wert, FantasyLeague.remisGrenzeStandard);

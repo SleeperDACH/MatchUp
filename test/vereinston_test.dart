@@ -63,8 +63,11 @@ void main() {
     // bei fast-Weiß nicht aussagekräftig ist.
     for (final v in vereine) {
       final ton = vereinsTon(v)!;
-      expect(buntheit(ton), greaterThanOrEqualTo(0.20),
-          reason: '$v bekommt einen unbunten Ton');
+      expect(
+        buntheit(ton),
+        greaterThanOrEqualTo(0.20),
+        reason: '$v bekommt einen unbunten Ton',
+      );
     }
   });
 
@@ -74,11 +77,16 @@ void main() {
     // davon, ob eine Farbe zurückkam.
     const grund = MatchUpColors.base;
     for (final v in vereine) {
-      final hof = Color.alphaBlend(vereinsTon(v)!.withValues(alpha: 0.62), grund);
-      final abstand =
-          (hof.computeLuminance() - grund.computeLuminance()).abs();
-      expect(abstand, greaterThan(0.02),
-          reason: '$v verschwindet im Hintergrund');
+      final hof = Color.alphaBlend(
+        vereinsTon(v)!.withValues(alpha: 0.62),
+        grund,
+      );
+      final abstand = (hof.computeLuminance() - grund.computeLuminance()).abs();
+      expect(
+        abstand,
+        greaterThan(0.02),
+        reason: '$v verschwindet im Hintergrund',
+      );
     }
   });
 

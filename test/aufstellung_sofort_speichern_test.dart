@@ -58,13 +58,13 @@ class _MerkendesRepo extends FantasyLeagueRepository {
 const _ligaId = 'l1';
 
 FantasyPlayer _p(String id, PlayerPosition pos) => FantasyPlayer(
-      id: id,
-      name: 'Spieler $id',
-      position: pos,
-      club: 'FC Bayern München',
-      birthDate: DateTime(1998, 3, 4),
-      nationality: 'DE',
-    );
+  id: id,
+  name: 'Spieler $id',
+  position: pos,
+  club: 'FC Bayern München',
+  birthDate: DateTime(1998, 3, 4),
+  nationality: 'DE',
+);
 
 /// Ein Kader, der 4-4-2 spielen kann und auf jeder Position eine Reserve hat.
 final _pool = <FantasyPlayer>[
@@ -93,8 +93,10 @@ final _liga = FantasyLeague(
   maxTeams: 10,
 );
 
-Future<_MerkendesRepo> _aufbauen(WidgetTester tester,
-    {int scheitertSooft = 0}) async {
+Future<_MerkendesRepo> _aufbauen(
+  WidgetTester tester, {
+  int scheitertSooft = 0,
+}) async {
   final vorher = AppConfig.supabaseInitialized;
   AppConfig.supabaseInitialized = true;
   addTearDown(() => AppConfig.supabaseInitialized = vorher);
@@ -103,20 +105,25 @@ Future<_MerkendesRepo> _aufbauen(WidgetTester tester,
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 
-  final client = SupabaseClient('http://localhost', 'anon',
-      authOptions: const AuthClientOptions(autoRefreshToken: false));
+  final client = SupabaseClient(
+    'http://localhost',
+    'anon',
+    authOptions: const AuthClientOptions(autoRefreshToken: false),
+  );
   final repo = _MerkendesRepo(client, scheitertSooft: scheitertSooft);
 
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        currentUserProvider.overrideWith((ref) => User(
-              id: 'ich',
-              appMetadata: const {},
-              userMetadata: const {},
-              aud: 'authenticated',
-              createdAt: DateTime(2026).toIso8601String(),
-            )),
+        currentUserProvider.overrideWith(
+          (ref) => User(
+            id: 'ich',
+            appMetadata: const {},
+            userMetadata: const {},
+            aud: 'authenticated',
+            createdAt: DateTime(2026).toIso8601String(),
+          ),
+        ),
         fantasyLeagueRepositoryProvider.overrideWithValue(repo),
         playerPoolProvider.overrideWith((ref) async => _pool),
         clubIconsProvider.overrideWith((ref) async => const {}),
@@ -152,16 +159,17 @@ Future<_MerkendesRepo> _aufbauen(WidgetTester tester,
 /// Ein Test, der an der Schreibweise einer Beschriftung hängt, prüft nicht
 /// das, was er prüfen soll.
 Finder _tauschKnopf(String name) => find.descendant(
-      of: find
-          .ancestor(
-            of: find.byWidgetPredicate((w) =>
-                w is Text &&
-                (w.data ?? '').toLowerCase() == name.toLowerCase()),
-            matching: find.byType(AnimatedContainer),
-          )
-          .first,
-      matching: find.byIcon(Icons.swap_horiz),
-    );
+  of: find
+      .ancestor(
+        of: find.byWidgetPredicate(
+          (w) =>
+              w is Text && (w.data ?? '').toLowerCase() == name.toLowerCase(),
+        ),
+        matching: find.byType(AnimatedContainer),
+      )
+      .first,
+  matching: find.byIcon(Icons.swap_horiz),
+);
 
 /// Tauscht auf dem Feld einen Spieler über die Spielerwahl aus.
 ///
@@ -178,8 +186,9 @@ Future<void> _wechsle(WidgetTester tester, String raus, String rein) async {
 void main() {
   setUpAll(ladeSchrift);
 
-  testWidgets('Ein Wechsel speichert sofort, nicht erst nach 700 ms',
-      (tester) async {
+  testWidgets('Ein Wechsel speichert sofort, nicht erst nach 700 ms', (
+    tester,
+  ) async {
     final repo = await _aufbauen(tester);
     final vorher = repo.versuche.length;
 
@@ -192,8 +201,11 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(repo.versuche.length, vorher + 1,
-        reason: 'Der Wechsel muss ohne Wartezeit beim Server sein');
+    expect(
+      repo.versuche.length,
+      vorher + 1,
+      reason: 'Der Wechsel muss ohne Wartezeit beim Server sein',
+    );
     expect(repo.versuche.last, contains('def5'));
     expect(repo.versuche.last, isNot(contains('def1')));
     expect(repo.versuche.last, hasLength(11));
@@ -213,8 +225,11 @@ void main() {
     expect(repo.versuche.length, vorher + 2, reason: 'zweiter Versuch');
 
     await tester.pump(const Duration(seconds: 5));
-    expect(repo.versuche.length, vorher + 3,
-        reason: 'dritter Versuch — und der gelingt');
+    expect(
+      repo.versuche.length,
+      vorher + 3,
+      reason: 'dritter Versuch — und der gelingt',
+    );
     expect(repo.versuche.last, contains('def5'));
 
     // Danach ist Ruhe: Ein geglücktes Speichern beendet die Kette.
@@ -236,16 +251,21 @@ void main() {
     /// verlässliches Merkmal. Seit dem 17.10.2026 trägt auch die Bank diese
     /// Kachel — gesucht wird deshalb in den Feldplätzen (`_Slot`).
     Set<String> aufDemPlatz() => {
-          for (final w in tester.widgetList<Text>(find.descendant(
-            of: find.byWidgetPredicate(
-                (w) => w.runtimeType.toString() == '_Slot'),
-            matching: find.byType(Text),
-          )))
-            if (w.data != null &&
-                RegExp(r'^(gk|def|mid|fwd)\d$', caseSensitive: false)
-                    .hasMatch(w.data!))
-              w.data!.toLowerCase(),
-        };
+      for (final w in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w.runtimeType.toString() == '_Slot',
+          ),
+          matching: find.byType(Text),
+        ),
+      ))
+        if (w.data != null &&
+            RegExp(
+              r'^(gk|def|mid|fwd)\d$',
+              caseSensitive: false,
+            ).hasMatch(w.data!))
+          w.data!.toLowerCase(),
+    };
 
     // Die Saat ist 3-4-3.
     final vorher = aufDemPlatz();
@@ -257,10 +277,14 @@ void main() {
     final nachher = aufDemPlatz();
     // Abwehr wächst um einen (ein Feld bleibt leer), Sturm schrumpft um einen.
     expect(nachher.length, 10, reason: 'ein Platz ist frei, keiner rückt nach');
-    expect(nachher.difference(vorher), isEmpty,
-        reason: 'es darf niemand Neues hereinkommen — genau das war der Fehler');
-    expect(vorher.difference(nachher), {'fwd3'},
-        reason: 'der letzte Stürmer der Reihe geht raus');
+    expect(
+      nachher.difference(vorher),
+      isEmpty,
+      reason: 'es darf niemand Neues hereinkommen — genau das war der Fehler',
+    );
+    expect(vorher.difference(nachher), {
+      'fwd3',
+    }, reason: 'der letzte Stürmer der Reihe geht raus');
 
     // Und weil die Elf jetzt unvollständig ist, sagt die Fußzeile das auch.
     expect(
@@ -269,49 +293,59 @@ void main() {
     );
   });
 
-  testWidgets('Die Fußzeile sagt, dass ein neuer Versuch läuft',
-      (tester) async {
+  testWidgets('Die Fußzeile sagt, dass ein neuer Versuch läuft', (
+    tester,
+  ) async {
     await _aufbauen(tester, scheitertSooft: 99);
     await _wechsle(tester, 'def1', 'def5');
     await tester.pump();
 
-    expect(find.text('Nicht gespeichert – neuer Versuch läuft'), findsOneWidget,
-        reason: '„Speichere …" wäre hier eine Lüge');
+    expect(
+      find.text('Nicht gespeichert – neuer Versuch läuft'),
+      findsOneWidget,
+      reason: '„Speichere …" wäre hier eine Lüge',
+    );
   });
 
   testWidgets(
-      'Ziehen von der Bank auf eine andere Gruppe passt die Formation an',
-      (tester) async {
-    final repo = await _aufbauen(tester);
-    Finder name(String n) => find.byWidgetPredicate(
-        (w) => w is Text && (w.data ?? '').toLowerCase() == n.toLowerCase());
-    Future<void> ziehe(String von, String auf) async {
-      final g = await tester.startGesture(tester.getCenter(name(von)));
-      await tester.pump(const Duration(milliseconds: 400));
-      await g.moveTo(tester.getCenter(name(auf).first));
-      await tester.pump();
-      await g.up();
-      await tester.pumpAndSettle();
-    }
+    'Ziehen von der Bank auf eine andere Gruppe passt die Formation an',
+    (tester) async {
+      final repo = await _aufbauen(tester);
+      Finder name(String n) => find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').toLowerCase() == n.toLowerCase(),
+      );
+      Future<void> ziehe(String von, String auf) async {
+        final g = await tester.startGesture(tester.getCenter(name(von)));
+        await tester.pump(const Duration(milliseconds: 400));
+        await g.moveTo(tester.getCenter(name(auf).first));
+        await tester.pump();
+        await g.up();
+        await tester.pumpAndSettle();
+      }
 
-    // Die Saat ohne Punkte ist 3-4-3; mid5 sitzt auf der Bank.
-    expect(name('mid5'), findsOneWidget, reason: 'mid5 muss auf der Bank sitzen');
-    final vorher = repo.versuche.length;
+      // Die Saat ohne Punkte ist 3-4-3; mid5 sitzt auf der Bank.
+      expect(
+        name('mid5'),
+        findsOneWidget,
+        reason: 'mid5 muss auf der Bank sitzen',
+      );
+      final vorher = repo.versuche.length;
 
-    // Auf einen Abwehrplatz wäre 2-5-3 — nicht erlaubt: Meldung, nichts gespeichert.
-    await ziehe('mid5', 'def1');
-    expect(find.textContaining('2-5-3'), findsOneWidget);
-    expect(repo.versuche.length, vorher);
+      // Auf einen Abwehrplatz wäre 2-5-3 — nicht erlaubt: Meldung, nichts gespeichert.
+      await ziehe('mid5', 'def1');
+      expect(find.textContaining('2-5-3'), findsOneWidget);
+      expect(repo.versuche.length, vorher);
 
-    // Auf einen Sturmplatz: 3-5-2, gespeichert, fwd1 auf der Bank.
-    await ziehe('mid5', 'fwd1');
-    expect(repo.versuche.length, greaterThan(vorher));
-    final elf = repo.versuche.last;
-    expect(elf, hasLength(11));
-    expect(elf, contains('mid5'));
-    expect(elf, isNot(contains('fwd1')));
-    expect(elf.where((id) => id.startsWith('def')).length, 3);
-    expect(elf.where((id) => id.startsWith('mid')).length, 5);
-    expect(elf.where((id) => id.startsWith('fwd')).length, 2);
-  });
+      // Auf einen Sturmplatz: 3-5-2, gespeichert, fwd1 auf der Bank.
+      await ziehe('mid5', 'fwd1');
+      expect(repo.versuche.length, greaterThan(vorher));
+      final elf = repo.versuche.last;
+      expect(elf, hasLength(11));
+      expect(elf, contains('mid5'));
+      expect(elf, isNot(contains('fwd1')));
+      expect(elf.where((id) => id.startsWith('def')).length, 3);
+      expect(elf.where((id) => id.startsWith('mid')).length, 5);
+      expect(elf.where((id) => id.startsWith('fwd')).length, 2);
+    },
+  );
 }

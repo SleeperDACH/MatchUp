@@ -10,7 +10,11 @@ void main() {
   group('Spielzeile', () {
     test('vor dem Anpfiff: Gegner und Anstoß', () {
       final z = spielZeile(
-        NaechstesSpiel(gegner: '1. FSV Mainz 05', anpfiff: anpfiff, heim: false),
+        NaechstesSpiel(
+          gegner: '1. FSV Mainz 05',
+          anpfiff: anpfiff,
+          heim: false,
+        ),
         jetzt: anpfiff.subtract(const Duration(hours: 1)),
       )!;
       expect(z.text, '@ M05');
@@ -22,7 +26,10 @@ void main() {
     test('läuft ab Anpfiff, auch wenn der Spielplan noch „geplant" sagt', () {
       final z = spielZeile(
         NaechstesSpiel(
-            gegner: 'Borussia Dortmund', anpfiff: anpfiff, heim: true),
+          gegner: 'Borussia Dortmund',
+          anpfiff: anpfiff,
+          heim: true,
+        ),
         jetzt: anpfiff.add(const Duration(minutes: 3)),
       )!;
       expect(z.laeuft, isTrue);
@@ -50,20 +57,22 @@ void main() {
     });
   });
 
-  test('Serie zählt den letzten Ausgang rückwärts, spielfrei unterbricht nicht',
-      () {
-    SaisonSpiel s(int r, String? g, double? a, double? b) =>
-        SaisonSpiel(runde: r, gegnerId: g, eigene: a, gegner: b);
-    final verlauf = [
-      s(1, 'x', 50, 60), // N
-      s(2, 'x', 70, 60), // S
-      s(3, null, null, null), // spielfrei
-      s(4, 'x', 80, 60), // S
-      s(5, 'x', null, null), // noch offen
-    ];
-    final r = serie(verlauf)!;
-    expect(r.ausgang, DuellAusgang.sieg);
-    expect(r.anzahl, 2);
-    expect(serie([s(1, 'x', null, null)]), isNull);
-  });
+  test(
+    'Serie zählt den letzten Ausgang rückwärts, spielfrei unterbricht nicht',
+    () {
+      SaisonSpiel s(int r, String? g, double? a, double? b) =>
+          SaisonSpiel(runde: r, gegnerId: g, eigene: a, gegner: b);
+      final verlauf = [
+        s(1, 'x', 50, 60), // N
+        s(2, 'x', 70, 60), // S
+        s(3, null, null, null), // spielfrei
+        s(4, 'x', 80, 60), // S
+        s(5, 'x', null, null), // noch offen
+      ];
+      final r = serie(verlauf)!;
+      expect(r.ausgang, DuellAusgang.sieg);
+      expect(r.anzahl, 2);
+      expect(serie([s(1, 'x', null, null)]), isNull);
+    },
+  );
 }

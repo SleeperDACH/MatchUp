@@ -13,8 +13,17 @@ import 'package:matchup/features/fantasy/ui/matchup_lineups.dart';
 /// rechnete mit irgendwelchen elf Spielern.
 void main() {
   const roster = RosterConfig(
-    gk: 1, def: 4, mid: 4, fwd: 2, bench: 5, //
-    defMin: 3, defMax: 5, midMin: 2, midMax: 5, fwdMin: 1, fwdMax: 4,
+    gk: 1,
+    def: 4,
+    mid: 4,
+    fwd: 2,
+    bench: 5, //
+    defMin: 3,
+    defMax: 5,
+    midMin: 2,
+    midMax: 5,
+    fwdMin: 1,
+    fwdMax: 4,
   );
   final liga = FantasyLeague(
     id: 'l1',
@@ -30,13 +39,13 @@ void main() {
     maxTeams: 4,
   );
   FantasyPlayer p(String id, PlayerPosition pos) => FantasyPlayer(
-        id: id,
-        name: 'Spieler $id',
-        position: pos,
-        club: 'FC Bayern München',
-        nationality: 'de',
-        birthDate: DateTime(2000),
-      );
+    id: id,
+    name: 'Spieler $id',
+    position: pos,
+    club: 'FC Bayern München',
+    nationality: 'de',
+    birthDate: DateTime(2000),
+  );
   final kader = [
     p('gk1', PlayerPosition.gk),
     p('gk2', PlayerPosition.gk),
@@ -53,7 +62,9 @@ void main() {
   final gestellt = {
     'gk2', 'd2', 'd3', 'd4', 'd5', 'm2', 'm3', 'm4', 'm5', 'f2', 'f3', //
   };
-  final lineups = [FantasyLineup(managerId: 'm', round: 2, playerIds: gestellt)];
+  final lineups = [
+    FantasyLineup(managerId: 'm', round: 2, playerIds: gestellt),
+  ];
 
   test('künftiger Spieltag ohne Daten: die zuletzt gestellte Elf', () {
     final seite = computeSideData(

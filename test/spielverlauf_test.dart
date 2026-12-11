@@ -25,8 +25,11 @@ void main() {
 
     gemessen.forEach((typ, symbol) {
       test('„$typ" bekommt ein Symbol', () {
-        expect(matchEventIcon(typ), symbol,
-            reason: 'Ohne Symbol fällt das Ereignis aus dem Verlauf');
+        expect(
+          matchEventIcon(typ),
+          symbol,
+          reason: 'Ohne Symbol fällt das Ereignis aus dem Verlauf',
+        );
       });
     });
 

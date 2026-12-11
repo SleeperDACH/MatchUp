@@ -27,7 +27,11 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    const heim = TeamRef(id: 'bvb', name: 'Borussia Dortmund', shortName: 'BVB');
+    const heim = TeamRef(
+      id: 'bvb',
+      name: 'Borussia Dortmund',
+      shortName: 'BVB',
+    );
     const gast = TeamRef(id: 'hsv', name: 'Hamburger SV', shortName: 'HSV');
 
     final detail = MatchDetail(
@@ -41,40 +45,45 @@ void main() {
       goals: const [],
       events: const [
         MatchEvent(
-            minute: 9,
-            type: 'Goal',
-            forHomeTeam: true,
-            player: 'Serhou Guirassy',
-            related: 'Konstantinos Karetsas',
-            result: '1:0'),
+          minute: 9,
+          type: 'Goal',
+          forHomeTeam: true,
+          player: 'Serhou Guirassy',
+          related: 'Konstantinos Karetsas',
+          result: '1:0',
+        ),
         MatchEvent(
-            minute: 45,
-            extra: 1,
-            // **Genau die Schreibweise der Quelle**, mit Leerzeichen.
-            type: 'Own Goal',
-            forHomeTeam: false,
-            player: 'Sebastiaan Bornauw',
-            // Die Quelle liefert hier trotzdem einen Spieler — er darf nicht
-            // als Vorlagengeber erscheinen.
-            related: 'Giannis Konstantelias',
-            result: '2:0'),
+          minute: 45,
+          extra: 1,
+          // **Genau die Schreibweise der Quelle**, mit Leerzeichen.
+          type: 'Own Goal',
+          forHomeTeam: false,
+          player: 'Sebastiaan Bornauw',
+          // Die Quelle liefert hier trotzdem einen Spieler — er darf nicht
+          // als Vorlagengeber erscheinen.
+          related: 'Giannis Konstantelias',
+          result: '2:0',
+        ),
         MatchEvent(
-            minute: 77,
-            type: 'Redcard',
-            forHomeTeam: true,
-            player: 'Samuele Inácio'),
+          minute: 77,
+          type: 'Redcard',
+          forHomeTeam: true,
+          player: 'Samuele Inácio',
+        ),
       ],
     );
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        matchDetailProvider.overrideWith((ref, id) async => detail),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: const MatchDetailScreen(fixtureId: 'sportmonks:19735196'),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          matchDetailProvider.overrideWith((ref, id) async => detail),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const MatchDetailScreen(fixtureId: 'sportmonks:19735196'),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -84,12 +93,17 @@ void main() {
     // … ist als solches benannt …
     expect(find.text('Eigentor'), findsOneWidget);
     // … und nennt keinen Vorlagengeber.
-    expect(find.text('Giannis Konstantelias'), findsNothing,
-        reason: 'Beim Eigentor gibt es keine Vorlage');
+    expect(
+      find.text('Giannis Konstantelias'),
+      findsNothing,
+      reason: 'Beim Eigentor gibt es keine Vorlage',
+    );
     // Der reguläre Treffer nennt seine weiter.
     expect(find.text('Konstantinos Karetsas'), findsOneWidget);
 
-    await expectLater(find.byType(MatchDetailScreen),
-        matchesGoldenFile('goldens/spielverlauf_eigentor.png'));
+    await expectLater(
+      find.byType(MatchDetailScreen),
+      matchesGoldenFile('goldens/spielverlauf_eigentor.png'),
+    );
   });
 }

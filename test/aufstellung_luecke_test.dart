@@ -15,11 +15,11 @@ import 'package:matchup/features/fantasy/models/fantasy_models.dart';
 /// Platz erfinden, sondern lässt die Lücke offen.
 void main() {
   Map<PlayerPosition, List<String?>> vierViertZwei() => {
-        PlayerPosition.gk: ['tw'],
-        PlayerPosition.def: ['d1', 'd2', 'd3', 'd4'],
-        PlayerPosition.mid: ['m1', 'm2', 'm3', 'm4'],
-        PlayerPosition.fwd: ['f1', 'f2'],
-      };
+    PlayerPosition.gk: ['tw'],
+    PlayerPosition.def: ['d1', 'd2', 'd3', 'd4'],
+    PlayerPosition.mid: ['m1', 'm2', 'm3', 'm4'],
+    PlayerPosition.fwd: ['f1', 'f2'],
+  };
 
   test('Fünferkette ohne fünften Verteidiger lässt den Platz leer', () {
     final neu = umbauAufFormation(

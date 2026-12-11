@@ -3,16 +3,16 @@ import 'package:matchup/core/models/models.dart';
 import 'package:matchup/features/fantasy/providers.dart';
 
 Fixture _fx(DateTime kickoff, FixtureStatus status) => Fixture(
-      id: 'openligadb:${kickoff.millisecondsSinceEpoch}',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: 1,
-      roundName: '1. Spieltag',
-      kickoff: kickoff,
-      home: const TeamRef(id: 'a', name: 'A', shortName: 'A'),
-      away: const TeamRef(id: 'b', name: 'B', shortName: 'B'),
-      status: status,
-    );
+  id: 'openligadb:${kickoff.millisecondsSinceEpoch}',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: 1,
+  roundName: '1. Spieltag',
+  kickoff: kickoff,
+  home: const TeamRef(id: 'a', name: 'A', shortName: 'A'),
+  away: const TeamRef(id: 'b', name: 'B', shortName: 'B'),
+  status: status,
+);
 
 void main() {
   // Spieltag mit Anstoß Sa 15:30 und So 17:30.
@@ -35,13 +35,16 @@ void main() {
     expect(roundIsLive(fx, sat.add(const Duration(minutes: 20))), isTrue);
   });
 
-  test('Pause zwischen den Spielen (erstes beendet, zweites noch offen) → live', () {
-    final fx = [
-      _fx(sat, FixtureStatus.finished),
-      _fx(sun, FixtureStatus.scheduled),
-    ];
-    expect(roundIsLive(fx, sat.add(const Duration(hours: 3))), isTrue);
-  });
+  test(
+    'Pause zwischen den Spielen (erstes beendet, zweites noch offen) → live',
+    () {
+      final fx = [
+        _fx(sat, FixtureStatus.finished),
+        _fx(sun, FixtureStatus.scheduled),
+      ];
+      expect(roundIsLive(fx, sat.add(const Duration(hours: 3))), isTrue);
+    },
+  );
 
   test('alle Partien beendet → nicht live (Ergebnis steht)', () {
     final fx = [

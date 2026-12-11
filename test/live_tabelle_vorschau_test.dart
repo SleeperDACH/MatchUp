@@ -88,23 +88,29 @@ final _laufend = laufendeTeams([
 ]);
 
 Widget _zeile(StandingRow r, bool live) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        children: [
-          SizedBox(
-              width: 24,
-              child: Text('${r.rank}',
-                  style: const TextStyle(fontWeight: FontWeight.w600))),
-          const SizedBox(width: 8),
-          Expanded(child: Text(r.team.name, maxLines: 1)),
-          SizedBox(
-              width: 30,
-              child: Text('${r.played}', textAlign: TextAlign.center)),
-          SizedBox(
-              width: 34, child: TabellenPunkte(punkte: r.points, live: live)),
-        ],
+  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  child: Row(
+    children: [
+      SizedBox(
+        width: 24,
+        child: Text(
+          '${r.rank}',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
-    );
+      const SizedBox(width: 8),
+      Expanded(child: Text(r.team.name, maxLines: 1)),
+      SizedBox(
+        width: 30,
+        child: Text('${r.played}', textAlign: TextAlign.center),
+      ),
+      SizedBox(
+        width: 34,
+        child: TabellenPunkte(punkte: r.points, live: live),
+      ),
+    ],
+  ),
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -114,21 +120,25 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(MaterialApp(
-      theme: buildAppTheme(),
-      home: Scaffold(
-        backgroundColor: MatchUpColors.base,
-        body: ListView(
-          children: [
-            for (final r in _tabelle) _zeile(r, _laufend.contains(r.team.id)),
-          ],
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          backgroundColor: MatchUpColors.base,
+          body: ListView(
+            children: [
+              for (final r in _tabelle) _zeile(r, _laufend.contains(r.team.id)),
+            ],
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump();
 
-    await expectLater(find.byType(Scaffold),
-        matchesGoldenFile('goldens/live_tabelle.png'));
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/live_tabelle.png'),
+    );
   });
 
   test('nur laufende Mannschaften zählen', () {
@@ -141,17 +151,22 @@ void main() {
   });
 
   testWidgets('ohne laufendes Spiel ist keine Zahl rot', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      theme: buildAppTheme(),
-      home: Scaffold(
-        body: Column(children: [for (final r in _tabelle) _zeile(r, false)]),
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: Column(children: [for (final r in _tabelle) _zeile(r, false)]),
+        ),
       ),
-    ));
+    );
     await tester.pump();
 
     for (final w in tester.widgetList<Text>(find.byType(Text))) {
-      expect(w.style?.color, isNot(MatchUpColors.red),
-          reason: 'an einem spielfreien Tag ist die Tabelle einfarbig');
+      expect(
+        w.style?.color,
+        isNot(MatchUpColors.red),
+        reason: 'an einem spielfreien Tag ist die Tabelle einfarbig',
+      );
     }
   });
 }

@@ -25,8 +25,17 @@ import 'support/schrift.dart';
 /// nicht wohin ein Tipp führt. Deshalb eine Zusicherung statt eines Bildes.
 
 const _roster = RosterConfig(
-  gk: 1, def: 4, mid: 4, fwd: 2, bench: 5,
-  defMin: 3, defMax: 5, midMin: 2, midMax: 5, fwdMin: 1, fwdMax: 4,
+  gk: 1,
+  def: 4,
+  mid: 4,
+  fwd: 2,
+  bench: 5,
+  defMin: 3,
+  defMax: 5,
+  midMin: 2,
+  midMax: 5,
+  fwdMin: 1,
+  fwdMax: 4,
 );
 
 final _liga = FantasyLeague(
@@ -44,38 +53,42 @@ final _liga = FantasyLeague(
 );
 
 FantasyPlayer _p(String id, String name, PlayerPosition pos) => FantasyPlayer(
-      id: id,
-      name: name,
-      position: pos,
-      club: 'FC Bayern München',
-      nationality: 'de',
-      birthDate: DateTime(1998, 5, 4),
-    );
+  id: id,
+  name: name,
+  position: pos,
+  club: 'FC Bayern München',
+  nationality: 'de',
+  birthDate: DateTime(1998, 5, 4),
+);
 
 List<FantasyPlayer> _elf(String p) => [
-      _p('${p}gk', 'Jonas Urbig', PlayerPosition.gk),
-      for (var i = 0; i < 4; i++)
-        _p('${p}d$i', 'Robin Koch $i', PlayerPosition.def),
-      for (var i = 0; i < 4; i++)
-        _p('${p}m$i', 'Rani Khedira $i', PlayerPosition.mid),
-      for (var i = 0; i < 2; i++)
-        _p('${p}f$i', 'Michael Olise $i', PlayerPosition.fwd),
-    ];
+  _p('${p}gk', 'Jonas Urbig', PlayerPosition.gk),
+  for (var i = 0; i < 4; i++)
+    _p('${p}d$i', 'Robin Koch $i', PlayerPosition.def),
+  for (var i = 0; i < 4; i++)
+    _p('${p}m$i', 'Rani Khedira $i', PlayerPosition.mid),
+  for (var i = 0; i < 2; i++)
+    _p('${p}f$i', 'Michael Olise $i', PlayerPosition.fwd),
+];
 
 /// **Mit Bank** — ohne Bankspieler gäbe es keinen Spaltenkopf und damit nichts
 /// anzutippen.
 List<FantasyPlayer> _bank(String p) => [
-      _p('${p}b1', 'Sacha Boey', PlayerPosition.def),
-      _p('${p}b2', 'Aleks Pavlovic', PlayerPosition.mid),
-    ];
+  _p('${p}b1', 'Sacha Boey', PlayerPosition.def),
+  _p('${p}b2', 'Aleks Pavlovic', PlayerPosition.mid),
+];
 
 MatchupSideData _seite(String p) => MatchupSideData(
-      _elf(p),
-      _bank(p),
-      {for (final x in [..._elf(p), ..._bank(p)]) x.id: 12.0},
-      132,
-      {for (final x in [..._elf(p), ..._bank(p)]) x.id},
-    );
+  _elf(p),
+  _bank(p),
+  {
+    for (final x in [..._elf(p), ..._bank(p)]) x.id: 12.0,
+  },
+  132,
+  {
+    for (final x in [..._elf(p), ..._bank(p)]) x.id,
+  },
+);
 
 final _spiele = [
   Fixture(
@@ -94,43 +107,48 @@ final _spiele = [
 ];
 
 Widget _rahmen() => ProviderScope(
-      overrides: [
-        fantasySeasonFixturesProvider.overrideWith((ref) async => _spiele),
-        clubIconsProvider.overrideWith((ref) async => const {}),
-        playerPoolProvider.overrideWith((ref) async => _elf('h')),
-        leagueRosterProvider
-            .overrideWith((ref, id) => Stream.value(const <RosterEntry>[])),
-        leagueLineupsProvider
-            .overrideWith((ref, id) => Stream.value(const <FantasyLineup>[])),
-        fantasyManagersProvider
-            .overrideWith((ref, id) => Stream.value(const <FantasyManager>[])),
-        currentUserProvider.overrideWith((ref) => User(
-              id: 'u1',
-              appMetadata: const {},
-              userMetadata: const {},
-              aud: 'authenticated',
-              createdAt: DateTime(2026).toIso8601String(),
-            )),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(
-          backgroundColor: MatchUpColors.base,
-          body: SingleChildScrollView(
-            child: MatchupLineups(
-              league: _liga,
-              runde: 2,
-              home: _seite('h'),
-              away: _seite('a'),
-              homeId: 'u1',
-              awayId: 'u2',
-              homeName: 'SFV03',
-              awayName: 'Lewin9',
-            ),
-          ),
+  overrides: [
+    fantasySeasonFixturesProvider.overrideWith((ref) async => _spiele),
+    clubIconsProvider.overrideWith((ref) async => const {}),
+    playerPoolProvider.overrideWith((ref) async => _elf('h')),
+    leagueRosterProvider.overrideWith(
+      (ref, id) => Stream.value(const <RosterEntry>[]),
+    ),
+    leagueLineupsProvider.overrideWith(
+      (ref, id) => Stream.value(const <FantasyLineup>[]),
+    ),
+    fantasyManagersProvider.overrideWith(
+      (ref, id) => Stream.value(const <FantasyManager>[]),
+    ),
+    currentUserProvider.overrideWith(
+      (ref) => User(
+        id: 'u1',
+        appMetadata: const {},
+        userMetadata: const {},
+        aud: 'authenticated',
+        createdAt: DateTime(2026).toIso8601String(),
+      ),
+    ),
+  ],
+  child: MaterialApp(
+    theme: buildAppTheme(),
+    home: Scaffold(
+      backgroundColor: MatchUpColors.base,
+      body: SingleChildScrollView(
+        child: MatchupLineups(
+          league: _liga,
+          runde: 2,
+          home: _seite('h'),
+          away: _seite('a'),
+          homeId: 'u1',
+          awayId: 'u2',
+          homeName: 'SFV03',
+          awayName: 'Lewin9',
         ),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -141,8 +159,9 @@ void main() {
     AppConfig.supabaseInitialized = true;
   });
 
-  testWidgets('Ein Tipp auf den Namen über der Bank öffnet das Ligaprofil',
-      (tester) async {
+  testWidgets('Ein Tipp auf den Namen über der Bank öffnet das Ligaprofil', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(402 * 3, 1400 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -152,8 +171,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.byType(ManagerProfileScreen), findsNothing,
-        reason: 'Vorher steht nur das MatchUp');
+    expect(
+      find.byType(ManagerProfileScreen),
+      findsNothing,
+      reason: 'Vorher steht nur das MatchUp',
+    );
 
     // **Getippt wird auf den sichtbaren Namen**, nicht auf eine
     // Vorlese-Beschriftung: Das ist der Weg, den ein Mensch nimmt, und er
@@ -167,7 +189,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.byType(ManagerProfileScreen), findsOneWidget,
-        reason: 'Der Name führt ins Ligaprofil des Managers');
+    expect(
+      find.byType(ManagerProfileScreen),
+      findsOneWidget,
+      reason: 'Der Name führt ins Ligaprofil des Managers',
+    );
   });
 }

@@ -32,26 +32,24 @@ void main() {
     final jetzt = DateTime.now();
     final morgen = DateTime(jetzt.year, jetzt.month, jetzt.day + 1, 15, 30);
     Fixture fx(String id, DateTime k, {int? h, int? a}) => Fixture(
-          id: id,
-          leagueId: 'bundesliga',
-          season: 2026,
-          round: 10,
-          roundName: '10. Spieltag',
-          kickoff: k,
-          home: TeamRef(id: 'h$id', name: 'Heim $id', shortName: 'H'),
-          away: TeamRef(id: 'g$id', name: 'Gast $id', shortName: 'G'),
-          status:
-              h == null ? FixtureStatus.scheduled : FixtureStatus.finished,
-          homeScore: h,
-          awayScore: a,
-        );
+      id: id,
+      leagueId: 'bundesliga',
+      season: 2026,
+      round: 10,
+      roundName: '10. Spieltag',
+      kickoff: k,
+      home: TeamRef(id: 'h$id', name: 'Heim $id', shortName: 'H'),
+      away: TeamRef(id: 'g$id', name: 'Gast $id', shortName: 'G'),
+      status: h == null ? FixtureStatus.scheduled : FixtureStatus.finished,
+      homeScore: h,
+      awayScore: a,
+    );
     final spiele = [
       fx('a', jetzt.subtract(const Duration(days: 8)), h: 2, a: 1),
       fx('b', jetzt.subtract(const Duration(days: 8)), h: 0, a: 0),
       // Gewertet in der laufenden Woche, damit der Spieltag Balken zeigt.
       fx('c', jetzt.subtract(const Duration(hours: 3)), h: 2, a: 1),
-      for (var i = 0; i < 5; i++)
-        fx('n$i', morgen.add(Duration(hours: i))),
+      for (var i = 0; i < 5; i++) fx('n$i', morgen.add(Duration(hours: i))),
     ];
     const namen = ['ana', 'SFV03', 'JojoAcz44', 'Spitzenreiter04', 'Majusch'];
     final mitglieder = [
@@ -64,12 +62,22 @@ void main() {
       const MemberTip(userId: 'm1', fixtureId: 'a', homeGoals: 1, awayGoals: 0),
       const MemberTip(userId: 'm1', fixtureId: 'b', homeGoals: 1, awayGoals: 1),
       const MemberTip(userId: 'm2', fixtureId: 'a', homeGoals: 3, awayGoals: 1),
-      const MemberTip(userId: 'm1', fixtureId: 'n0', homeGoals: 2, awayGoals: 0),
+      const MemberTip(
+        userId: 'm1',
+        fixtureId: 'n0',
+        homeGoals: 2,
+        awayGoals: 0,
+      ),
       const MemberTip(userId: 'm0', fixtureId: 'c', homeGoals: 2, awayGoals: 1),
       const MemberTip(userId: 'm1', fixtureId: 'c', homeGoals: 1, awayGoals: 0),
       const MemberTip(userId: 'm2', fixtureId: 'c', homeGoals: 1, awayGoals: 1),
       const MemberTip(userId: 'm4', fixtureId: 'c', homeGoals: 3, awayGoals: 0),
-      const MemberTip(userId: 'm1', fixtureId: 'n1', homeGoals: 1, awayGoals: 1),
+      const MemberTip(
+        userId: 'm1',
+        fixtureId: 'n1',
+        homeGoals: 1,
+        awayGoals: 1,
+      ),
     ];
     const runde = TipRound(
       id: 'r1',
@@ -84,13 +92,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'm1',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'm1',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           leagueSeasonFixturesProvider.overrideWith((ref, id) async => spiele),
           roundMembersProvider.overrideWith((ref, id) async => mitglieder),
           allRoundTipsProvider.overrideWith((ref, id) async => tipps),
@@ -116,12 +126,17 @@ void main() {
     expect(find.text('PLATZ'), findsOneWidget, reason: 'Anzeigetafel');
     expect(find.text('Ganze Tabelle'), findsOneWidget, reason: 'Podest');
     expect(find.text('Liga-Chat'), findsOneWidget, reason: 'Kachel');
-    expect(find.text('Spieler einladen'), findsNothing,
-        reason: 'Einladen steht im Zahnrad, nicht in der Übersicht');
+    expect(
+      find.text('Spieler einladen'),
+      findsNothing,
+      reason: 'Einladen steht im Zahnrad, nicht in der Übersicht',
+    );
 
     // Hängt am Wochentag (die Spiele liegen relativ zu jetzt): nur Vorschau.
     if (!autoUpdateGoldenFiles) return;
-    await expectLater(find.byType(TippUebersichtTab),
-        matchesGoldenFile('goldens/tipp_uebersicht.png'));
+    await expectLater(
+      find.byType(TippUebersichtTab),
+      matchesGoldenFile('goldens/tipp_uebersicht.png'),
+    );
   });
 }

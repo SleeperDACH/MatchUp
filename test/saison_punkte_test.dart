@@ -4,21 +4,26 @@ import 'package:matchup/features/fantasy/logic/fantasy_scoring_rules.dart';
 import 'package:matchup/features/fantasy/logic/saison_punkte.dart';
 import 'package:matchup/features/fantasy/models/fantasy_models.dart';
 
-FantasyPlayer _p(String id, String name, [PlayerPosition pos = PlayerPosition.mid]) =>
-    FantasyPlayer(
-      id: id,
-      name: name,
-      position: pos,
-      club: 'FC Test',
-      birthDate: DateTime(1998),
-      nationality: 'DE',
-    );
+FantasyPlayer _p(
+  String id,
+  String name, [
+  PlayerPosition pos = PlayerPosition.mid,
+]) => FantasyPlayer(
+  id: id,
+  name: name,
+  position: pos,
+  club: 'FC Test',
+  birthDate: DateTime(1998),
+  nationality: 'DE',
+);
 
 void main() {
   const regeln = FantasyScoringRules();
 
   test('Saisonpunkte summieren über alle Spieltage', () {
-    final spieler = {for (final p in [_p('a', 'A'), _p('b', 'B')]) p.id: p};
+    final spieler = {
+      for (final p in [_p('a', 'A'), _p('b', 'B')]) p.id: p,
+    };
     final saison = {
       1: {'a': const PlayerMatchStats(minutes: 90, played: true, goals: 1)},
       2: {
@@ -28,12 +33,16 @@ void main() {
     };
 
     final punkte = saisonPunkte(
-        saison: saison, spieler: spieler, regeln: regeln);
+      saison: saison,
+      spieler: spieler,
+      regeln: regeln,
+    );
 
     final einTor = scorePlayer(
-        const PlayerMatchStats(minutes: 90, played: true, goals: 1),
-        PlayerPosition.mid,
-        regeln);
+      const PlayerMatchStats(minutes: 90, played: true, goals: 1),
+      PlayerPosition.mid,
+      regeln,
+    );
     expect(punkte['a'], einTor * 2, reason: 'Zwei Spieltage, zweimal gewertet');
     expect(punkte['b'], isNotNull);
   });
@@ -42,10 +51,12 @@ void main() {
     // **Kein Eintrag ist etwas anderes als null Punkte.** Wer nie gespielt
     // hat, bekommt in der Liste keine Zahl hingeschrieben — „0" wäre eine
     // Behauptung über jemanden, der gar nicht auf dem Platz stand.
-    final spieler = {for (final p in [_p('a', 'A'), _p('x', 'X')]) p.id: p};
+    final spieler = {
+      for (final p in [_p('a', 'A'), _p('x', 'X')]) p.id: p,
+    };
     final punkte = saisonPunkte(
       saison: {
-        1: {'a': const PlayerMatchStats(minutes: 90, played: true)}
+        1: {'a': const PlayerMatchStats(minutes: 90, played: true)},
       },
       spieler: spieler,
       regeln: regeln,
@@ -59,7 +70,9 @@ void main() {
     // die Summe mit einer geratenen Position zu verfälschen.
     final punkte = saisonPunkte(
       saison: {
-        1: {'fremd': const PlayerMatchStats(minutes: 90, played: true, goals: 3)}
+        1: {
+          'fremd': const PlayerMatchStats(minutes: 90, played: true, goals: 3),
+        },
       },
       spieler: {'a': _p('a', 'A')},
       regeln: regeln,
@@ -80,15 +93,23 @@ void main() {
         inKadern: {'k1', 'k2'},
         punkte: {'k1': 500, 'k2': 400, 'f1': 10, 'f2': 20},
       );
-      expect(sortiert.map((p) => p.id).toList(), ['f2', 'f1', 'k1', 'k2'],
-          reason: 'Erst die Gruppe, dann die Punkte — der beste Spieler der '
-              'Liga steht nicht oben, wenn er nicht zu haben ist');
+      expect(
+        sortiert.map((p) => p.id).toList(),
+        ['f2', 'f1', 'k1', 'k2'],
+        reason:
+            'Erst die Gruppe, dann die Punkte — der beste Spieler der '
+            'Liga steht nicht oben, wenn er nicht zu haben ist',
+      );
     });
 
     test('ohne Punkte entscheidet der Name, und zwar stabil', () {
       final sortiert = freieZuerst(alle, inKadern: const {}, punkte: const {});
-      expect(sortiert.map((p) => p.name).toList(),
-          ['Frei Eins', 'Frei Zwei', 'Kader Eins', 'Kader Zwei']);
+      expect(sortiert.map((p) => p.name).toList(), [
+        'Frei Eins',
+        'Frei Zwei',
+        'Kader Eins',
+        'Kader Zwei',
+      ]);
     });
 
     test('die Eingabeliste bleibt unangetastet', () {

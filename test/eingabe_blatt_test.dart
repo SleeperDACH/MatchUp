@@ -17,11 +17,13 @@ void main() {
     tester.view.physicalSize = const Size(402 * 3, 640 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: Scaffold(body: kind),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        home: Scaffold(body: kind),
+      ),
+    );
   }
 
   testWidgets('Vorschau: Passwort ändern mit Fehler', (tester) async {
@@ -46,11 +48,14 @@ void main() {
     expect(find.text('Bitte alle Felder ausfüllen.'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
-        find.byType(Scaffold), matchesGoldenFile('goldens/eingabe_blatt.png'));
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/eingabe_blatt.png'),
+    );
   });
 
-  testWidgets('Fehler lässt offen, gültige Eingabe kommt zurück',
-      (tester) async {
+  testWidgets('Fehler lässt offen, gültige Eingabe kommt zurück', (
+    tester,
+  ) async {
     String? ergebnis = 'unberührt';
     await baue(
       tester,

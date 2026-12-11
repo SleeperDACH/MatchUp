@@ -16,15 +16,15 @@ import 'support/schrift.dart';
 /// Zeitpunkt nur schätzt, solange die Zeilen verschieden hoch sind. Je länger
 /// der Verlauf, desto weiter daneben.
 ChatMessage _msg(int i) => ChatMessage(
-      id: 'm$i',
-      userId: i.isEven ? 'ich' : 'du',
-      body: i.isEven
-          ? 'Nachricht $i'
-          : 'Nachricht $i mit deutlich mehr Text, damit die Blasen '
-              'verschieden hoch sind und die Schätzung der Liste daneben '
-              'liegen kann.',
-      createdAt: DateTime.now().subtract(Duration(minutes: 120 - i)),
-    );
+  id: 'm$i',
+  userId: i.isEven ? 'ich' : 'du',
+  body: i.isEven
+      ? 'Nachricht $i'
+      : 'Nachricht $i mit deutlich mehr Text, damit die Blasen '
+            'verschieden hoch sind und die Schätzung der Liste daneben '
+            'liegen kann.',
+  createdAt: DateTime.now().subtract(Duration(minutes: 120 - i)),
+);
 
 void main() {
   setUpAll(() async {
@@ -32,8 +32,9 @@ void main() {
     await initializeDateFormatting('de_DE');
   });
 
-  testWidgets('Beim Öffnen steht die neueste Nachricht im Bild',
-      (tester) async {
+  testWidgets('Beim Öffnen steht die neueste Nachricht im Bild', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(402 * 3, 700 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

@@ -37,20 +37,20 @@ final _nachrichten = <ChatMessage>[
 ];
 
 Widget _chat({required bool enableReply}) => ProviderScope(
-      child: MaterialApp(
-        theme: buildAppTheme(brightness: Brightness.dark),
-        home: Scaffold(
-          body: LeagueChat(
-            messages: AsyncValue.data(_nachrichten),
-            names: const {'u1': 'SFV03', 'u2': 'Eric'},
-            myId: 'u1',
-            enableReply: enableReply,
-            onSend: (_, _) async {},
-            onRetry: () {},
-          ),
-        ),
+  child: MaterialApp(
+    theme: buildAppTheme(brightness: Brightness.dark),
+    home: Scaffold(
+      body: LeagueChat(
+        messages: AsyncValue.data(_nachrichten),
+        names: const {'u1': 'SFV03', 'u2': 'Eric'},
+        myId: 'u1',
+        enableReply: enableReply,
+        onSend: (_, _) async {},
+        onRetry: () {},
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   setUpAll(() async {
@@ -74,13 +74,18 @@ void main() {
         return null;
       },
     );
-    addTearDown(() => tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     return abgelegt;
   }
 
-  testWidgets('Long-Press kopiert die Nachricht (Liga, mit Antworten)',
-      (tester) async {
+  testWidgets('Long-Press kopiert die Nachricht (Liga, mit Antworten)', (
+    tester,
+  ) async {
     final abgelegt = zwischenablage(tester);
     await tester.pumpWidget(_chat(enableReply: true));
     await tester.pumpAndSettle();
@@ -99,8 +104,9 @@ void main() {
     expect(find.text('Nachricht kopiert'), findsOneWidget);
   });
 
-  testWidgets('Auch ohne Antworten öffnet der Long-Press das Blatt (DM)',
-      (tester) async {
+  testWidgets('Auch ohne Antworten öffnet der Long-Press das Blatt (DM)', (
+    tester,
+  ) async {
     final abgelegt = zwischenablage(tester);
     await tester.pumpWidget(_chat(enableReply: false));
     await tester.pumpAndSettle();

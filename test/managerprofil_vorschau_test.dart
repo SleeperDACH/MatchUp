@@ -100,22 +100,22 @@ final _feldspieler = [
 /// das hinge das Bild am Kalender, und genau das ist in diesem Projekt schon
 /// zweimal passiert.
 List<Fixture> _spielplan() => [
-      for (var r = 1; r <= 3; r++)
-        for (var i = 0; i < 2; i++)
-          Fixture(
-            id: 'sportmonks:$r$i',
-            leagueId: 'bundesliga',
-            season: 2026,
-            round: r,
-            roundName: 'Spieltag $r',
-            kickoff: DateTime(2026, 8, 7 + r * 7, 15, 30),
-            home: TeamRef(id: 'h$r$i', name: 'Heim $i', shortName: 'H$i'),
-            away: TeamRef(id: 'a$r$i', name: 'Gast $i', shortName: 'G$i'),
-            status: r < 3 ? FixtureStatus.finished : FixtureStatus.scheduled,
-            homeScore: r < 3 ? 1 : null,
-            awayScore: r < 3 ? 0 : null,
-          ),
-    ];
+  for (var r = 1; r <= 3; r++)
+    for (var i = 0; i < 2; i++)
+      Fixture(
+        id: 'sportmonks:$r$i',
+        leagueId: 'bundesliga',
+        season: 2026,
+        round: r,
+        roundName: 'Spieltag $r',
+        kickoff: DateTime(2026, 8, 7 + r * 7, 15, 30),
+        home: TeamRef(id: 'h$r$i', name: 'Heim $i', shortName: 'H$i'),
+        away: TeamRef(id: 'a$r$i', name: 'Gast $i', shortName: 'G$i'),
+        status: r < 3 ? FixtureStatus.finished : FixtureStatus.scheduled,
+        homeScore: r < 3 ? 1 : null,
+        awayScore: r < 3 ? 0 : null,
+      ),
+];
 
 Widget _rahmen({
   required List<FantasyPlayer> kader,
@@ -123,48 +123,46 @@ Widget _rahmen({
   List<FantasyManager> managers = const [],
   Map<String, FantasyPlayer> fremde = const {},
   Map<int, Map<String, PlayerMatchStats>> saison = const {},
-}) =>
-    ProviderScope(
-      overrides: [
-        playerPoolProvider
-            .overrideWith((ref) async => [...kader, ...fremde.values]),
-        leagueRosterProvider.overrideWith((ref, id) => Stream.value([
-              for (final p in kader)
-                RosterEntry(
-                  managerId: 'mgr',
-                  playerId: p.id,
-                  acquiredVia: 'draft',
-                ),
-              for (final e in fremde.entries)
-                RosterEntry(
-                  managerId: e.key,
-                  playerId: e.value.id,
-                  acquiredVia: 'draft',
-                ),
-            ])),
-        seasonStatsProvider.overrideWith((ref) async => saison),
-        leagueLineupsProvider.overrideWith((ref, id) => Stream.value(elfen)),
-        fantasySeasonFixturesProvider.overrideWith((ref) async => _spielplan()),
-        roundStatsProvider.overrideWith(
-            (ref, r) async => const <String, PlayerMatchStats>{}),
-        clubIconsProvider.overrideWith((ref) async => const <String, String?>{}),
-        fantasyManagersProvider
-            .overrideWith((ref, id) => Stream.value(managers)),
-        // **Ohne diesen Ersatz greift der Schirm auf `Supabase.instance` zu**,
-        // die es im Test nicht gibt — dieselbe Falle wie bei den
-        // Fantasy-Einstellungen. `null` heißt hier „ein anderer schaut zu",
-        // und genau darum geht es: Das Profil wird von jemand anderem geöffnet.
-        currentUserProvider.overrideWith((ref) => null),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: ManagerProfileScreen(
-          league: _liga,
-          managerId: 'mgr',
-          managerName: 'Lewin9',
-        ),
-      ),
-    );
+}) => ProviderScope(
+  overrides: [
+    playerPoolProvider.overrideWith(
+      (ref) async => [...kader, ...fremde.values],
+    ),
+    leagueRosterProvider.overrideWith(
+      (ref, id) => Stream.value([
+        for (final p in kader)
+          RosterEntry(managerId: 'mgr', playerId: p.id, acquiredVia: 'draft'),
+        for (final e in fremde.entries)
+          RosterEntry(
+            managerId: e.key,
+            playerId: e.value.id,
+            acquiredVia: 'draft',
+          ),
+      ]),
+    ),
+    seasonStatsProvider.overrideWith((ref) async => saison),
+    leagueLineupsProvider.overrideWith((ref, id) => Stream.value(elfen)),
+    fantasySeasonFixturesProvider.overrideWith((ref) async => _spielplan()),
+    roundStatsProvider.overrideWith(
+      (ref, r) async => const <String, PlayerMatchStats>{},
+    ),
+    clubIconsProvider.overrideWith((ref) async => const <String, String?>{}),
+    fantasyManagersProvider.overrideWith((ref, id) => Stream.value(managers)),
+    // **Ohne diesen Ersatz greift der Schirm auf `Supabase.instance` zu**,
+    // die es im Test nicht gibt — dieselbe Falle wie bei den
+    // Fantasy-Einstellungen. `null` heißt hier „ein anderer schaut zu",
+    // und genau darum geht es: Das Profil wird von jemand anderem geöffnet.
+    currentUserProvider.overrideWith((ref) => null),
+  ],
+  child: MaterialApp(
+    theme: buildAppTheme(),
+    home: ManagerProfileScreen(
+      league: _liga,
+      managerId: 'mgr',
+      managerName: 'Lewin9',
+    ),
+  ),
+);
 
 Future<void> _zeichne(WidgetTester tester, Widget w) async {
   await tester.pumpWidget(w);
@@ -205,15 +203,20 @@ void main() {
       ),
     );
 
-    expect(find.text('Aufstellung · Spieltag 3'), findsOneWidget,
-        reason: 'die Aufstellungsrunde, nicht die Anzeigerunde');
+    expect(
+      find.text('Aufstellung · Spieltag 3'),
+      findsOneWidget,
+      reason: 'die Aufstellungsrunde, nicht die Anzeigerunde',
+    );
     // **Elf gleiche Schlösser, keine vier Positionsfarben.** Das Feld ist zum
     // Ansehen da; die Marke sagt das für alle Plätze gleich, statt eine
     // Position zu wiederholen, die die Reihe ohnehin sagt.
     expect(find.byType(GesperrtMarke), findsNWidgets(11));
     expect(find.textContaining('Noch nicht gestellt'), findsNothing);
-    await expectLater(find.byType(ManagerProfileScreen),
-        matchesGoldenFile('goldens/managerprofil_gestellt.png'));
+    await expectLater(
+      find.byType(ManagerProfileScreen),
+      matchesGoldenFile('goldens/managerprofil_gestellt.png'),
+    );
   });
 
   testWidgets('Vorschau: noch nicht gestellt', (tester) async {
@@ -230,8 +233,10 @@ void main() {
     // gerechnete Elf, und niemand könnte sie von einer gestellten
     // unterscheiden.
     expect(find.textContaining('Noch nicht gestellt'), findsOneWidget);
-    await expectLater(find.byType(ManagerProfileScreen),
-        matchesGoldenFile('goldens/managerprofil_offen.png'));
+    await expectLater(
+      find.byType(ManagerProfileScreen),
+      matchesGoldenFile('goldens/managerprofil_offen.png'),
+    );
   });
 
   testWidgets('Vorschau: Elf ohne Torwart', (tester) async {
@@ -256,10 +261,15 @@ void main() {
       ),
     );
 
-    expect(find.text('Kein Torwart'), findsOneWidget,
-        reason: 'eine leere Torwartreihe ist sonst gar nicht zu sehen');
-    await expectLater(find.byType(ManagerProfileScreen),
-        matchesGoldenFile('goldens/managerprofil_ohne_torwart.png'));
+    expect(
+      find.text('Kein Torwart'),
+      findsOneWidget,
+      reason: 'eine leere Torwartreihe ist sonst gar nicht zu sehen',
+    );
+    await expectLater(
+      find.byType(ManagerProfileScreen),
+      matchesGoldenFile('goldens/managerprofil_ohne_torwart.png'),
+    );
   });
 
   testWidgets('Vorschau: Saisonverlauf', (tester) async {
@@ -278,8 +288,12 @@ void main() {
     final fremde = {
       'b': _p('xb', 'Harry Kane', PlayerPosition.fwd, 'FC Bayern München'),
       'c': _p('xc', 'Serhou Guirassy', PlayerPosition.fwd, 'Borussia Dortmund'),
-      'd': _p('xd', 'Tim Kleindienst', PlayerPosition.fwd,
-          'Borussia Mönchengladbach'),
+      'd': _p(
+        'xd',
+        'Tim Kleindienst',
+        PlayerPosition.fwd,
+        'Borussia Mönchengladbach',
+      ),
     };
     const neunzig = PlayerMatchStats(minutes: 90);
     final saison = {
@@ -290,10 +304,7 @@ void main() {
       },
       // Spieltag 2: Lewins Elf sitzt draußen, tamaras Stürmer trifft
       // fünfmal — eine Niederlage, damit beide Ausgänge im Bild stehen.
-      2: {
-        'gk1': neunzig,
-        'xc': const PlayerMatchStats(minutes: 90, goals: 5),
-      },
+      2: {'gk1': neunzig, 'xc': const PlayerMatchStats(minutes: 90, goals: 5)},
     };
 
     await _zeichne(
@@ -317,13 +328,18 @@ void main() {
     // die Namen stehen über die Saison also mehrfach da.
     expect(find.text('Benni030'), findsWidgets);
     expect(find.text('tamara'), findsWidgets);
-    expect(find.text('ana'), findsWidgets,
-        reason: 'der nächste Gegner steht im Spielplan');
+    expect(
+      find.text('ana'),
+      findsWidgets,
+      reason: 'der nächste Gegner steht im Spielplan',
+    );
     expect(find.text('S'), findsOneWidget, reason: 'Sieg an Spieltag 1');
     expect(find.text('N'), findsOneWidget, reason: 'Niederlage an Spieltag 2');
     // Spieltag 3 ist noch nicht gewertet: kein Ergebnis, kein Ausgang.
     expect(find.text('ST 3'), findsOneWidget);
-    await expectLater(find.byType(ManagerProfileScreen),
-        matchesGoldenFile('goldens/managerprofil_saison.png'));
+    await expectLater(
+      find.byType(ManagerProfileScreen),
+      matchesGoldenFile('goldens/managerprofil_saison.png'),
+    );
   });
 }

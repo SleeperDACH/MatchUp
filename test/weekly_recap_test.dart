@@ -10,14 +10,16 @@ List<FantasyPlayer> _squad(String prefix) {
   final players = <FantasyPlayer>[];
   void add(PlayerPosition pos, int n) {
     for (var i = 0; i < n; i++) {
-      players.add(FantasyPlayer(
-        id: '$prefix-${pos.name}$i',
-        name: '$prefix ${pos.short}$i',
-        position: pos,
-        club: 'Verein',
-        birthDate: DateTime(1995, 1, 1),
-        nationality: 'de',
-      ));
+      players.add(
+        FantasyPlayer(
+          id: '$prefix-${pos.name}$i',
+          name: '$prefix ${pos.short}$i',
+          position: pos,
+          club: 'Verein',
+          birthDate: DateTime(1995, 1, 1),
+          nationality: 'de',
+        ),
+      );
     }
   }
 
@@ -35,7 +37,9 @@ void main() {
   // Zwei Manager mit vollständigem Kader.
   final aSquad = _squad('a');
   final bSquad = _squad('b');
-  final playerById = {for (final p in [...aSquad, ...bSquad]) p.id: p};
+  final playerById = {
+    for (final p in [...aSquad, ...bSquad]) p.id: p,
+  };
   final rosterEntries = [
     for (final p in aSquad)
       RosterEntry(managerId: 'a', playerId: p.id, acquiredVia: 'draft'),
@@ -47,10 +51,13 @@ void main() {
   // 90 Minuten für alle, damit die Einsatzpunkte (höchste Stufe, 10) greifen —
   // die Wertung hängt an Minuten, nicht mehr an einem `played`-Flag.
   Map<String, PlayerMatchStats> statsWithGoals(Map<String, int> goals) => {
-        for (final p in playerById.values)
-          p.id: PlayerMatchStats(
-              played: true, minutes: 90, goals: goals[p.id] ?? 0),
-      };
+    for (final p in playerById.values)
+      p.id: PlayerMatchStats(
+        played: true,
+        minutes: 90,
+        goals: goals[p.id] ?? 0,
+      ),
+  };
 
   group('computeWeeklyRecap – Grundfälle', () {
     test('ohne Stats: kein hasData, keine Spieler-Awards', () {
@@ -92,60 +99,69 @@ void main() {
   });
 
   group('MVP & Bank-Held', () {
-    test('MVP ist der punktbeste Starter, Bank-Held der beste Nicht-Starter',
-        () {
-      // b hat fünf treffende Stürmer: fwd0..3 je 3 Tore (58 Pkt, Startelf),
-      // fwd4 mit 2 Toren (42 Pkt). Da seit Migration 0085 höchstens **vier**
-      // Stürmer starten (3-3-4), fällt fwd4 in der besten Elf auf die Bank ->
-      // Bank-Held. MVP ist mit 58 Pkt bei Gleichstand der kleinste
-      // Spieler-ID: a-fwd0.
-      //
-      // Vorher stand hier ein Stürmer weniger, weil die Grenze bei drei lag.
-      // Der Test hängt also bewusst an der Formationsspanne — wer sie wieder
-      // anfasst, muss hier vorbeikommen.
-      final recap = computeWeeklyRecap(
-        round: 1,
-        ids: ['a', 'b'],
-        roster: rosterEntries,
-        playerById: playerById,
-        lineups: const [],
-        stats: statsWithGoals(
-            {'a-fwd0': 3, 'b-fwd0': 3, 'b-fwd1': 3, 'b-fwd2': 3, 'b-fwd3': 3,
-              'b-fwd4': 2}),
-        scoring: scoring,
-        rosterConfig: roster,
-      );
-      expect(recap.mvp!.playerId, 'a-fwd0');
-      expect(recap.mvp!.managerId, 'a');
-      // 10 (Einsatz 90 Min) + 3*15 (Tore) = 55
-      expect(recap.mvp!.points, 55);
+    test(
+      'MVP ist der punktbeste Starter, Bank-Held der beste Nicht-Starter',
+      () {
+        // b hat fünf treffende Stürmer: fwd0..3 je 3 Tore (58 Pkt, Startelf),
+        // fwd4 mit 2 Toren (42 Pkt). Da seit Migration 0085 höchstens **vier**
+        // Stürmer starten (3-3-4), fällt fwd4 in der besten Elf auf die Bank ->
+        // Bank-Held. MVP ist mit 58 Pkt bei Gleichstand der kleinste
+        // Spieler-ID: a-fwd0.
+        //
+        // Vorher stand hier ein Stürmer weniger, weil die Grenze bei drei lag.
+        // Der Test hängt also bewusst an der Formationsspanne — wer sie wieder
+        // anfasst, muss hier vorbeikommen.
+        final recap = computeWeeklyRecap(
+          round: 1,
+          ids: ['a', 'b'],
+          roster: rosterEntries,
+          playerById: playerById,
+          lineups: const [],
+          stats: statsWithGoals({
+            'a-fwd0': 3,
+            'b-fwd0': 3,
+            'b-fwd1': 3,
+            'b-fwd2': 3,
+            'b-fwd3': 3,
+            'b-fwd4': 2,
+          }),
+          scoring: scoring,
+          rosterConfig: roster,
+        );
+        expect(recap.mvp!.playerId, 'a-fwd0');
+        expect(recap.mvp!.managerId, 'a');
+        // 10 (Einsatz 90 Min) + 3*15 (Tore) = 55
+        expect(recap.mvp!.points, 55);
 
-      // fwd4: 10 (Einsatz) + 2*15 = 40 -> bester Bankspieler der Liga.
-      expect(recap.benchHero!.playerId, 'b-fwd4');
-      expect(recap.benchHero!.managerId, 'b');
-      expect(recap.benchHero!.points, 40);
-    });
+        // fwd4: 10 (Einsatz) + 2*15 = 40 -> bester Bankspieler der Liga.
+        expect(recap.benchHero!.playerId, 'b-fwd4');
+        expect(recap.benchHero!.managerId, 'b');
+        expect(recap.benchHero!.points, 40);
+      },
+    );
   });
 
   group('Nervenkrimi & Klatsche', () {
-    test('bei einem entschiedenen Spiel sind knappster = deutlichster Sieg',
-        () {
-      final recap = computeWeeklyRecap(
-        round: 1,
-        ids: ['a', 'b'],
-        roster: rosterEntries,
-        playerById: playerById,
-        lineups: const [],
-        stats: statsWithGoals({'a-fwd0': 1}),
-        scoring: scoring,
-        rosterConfig: roster,
-      );
-      expect(recap.closestWin, isNotNull);
-      expect(recap.closestWin!.winnerId, 'a');
-      expect(recap.closestWin!.loserId, 'b');
-      expect(recap.blowout!.winnerId, 'a');
-      expect(recap.closestWin!.margin, recap.blowout!.margin);
-    });
+    test(
+      'bei einem entschiedenen Spiel sind knappster = deutlichster Sieg',
+      () {
+        final recap = computeWeeklyRecap(
+          round: 1,
+          ids: ['a', 'b'],
+          roster: rosterEntries,
+          playerById: playerById,
+          lineups: const [],
+          stats: statsWithGoals({'a-fwd0': 1}),
+          scoring: scoring,
+          rosterConfig: roster,
+        );
+        expect(recap.closestWin, isNotNull);
+        expect(recap.closestWin!.winnerId, 'a');
+        expect(recap.closestWin!.loserId, 'b');
+        expect(recap.blowout!.winnerId, 'a');
+        expect(recap.closestWin!.margin, recap.blowout!.margin);
+      },
+    );
 
     test('Gleichstand liefert keinen Sieger', () {
       final recap = computeWeeklyRecap(
@@ -178,9 +194,7 @@ void main() {
         ids: ['a', 'b'],
         roster: rosterEntries,
         playerById: playerById,
-        lineups: [
-          FantasyLineup(managerId: 'a', round: 1, playerIds: starters),
-        ],
+        lineups: [FantasyLineup(managerId: 'a', round: 1, playerIds: starters)],
         stats: statsWithGoals({'a-fwd0': 3}),
         scoring: scoring,
         rosterConfig: roster,

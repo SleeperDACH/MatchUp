@@ -20,8 +20,11 @@ void main() {
       // Spieltag 1 und 2 sind abgepfiffen, für 3 liegen schon Zahlen vor.
       final gewertet = gewerteteRunden([1, 2], [1, 2, 3]);
       expect(gewertet, {1, 2});
-      expect(gewertet.contains(3), isFalse,
-          reason: 'Spieltag 3 läuft noch — sein Ergebnis steht nicht fest');
+      expect(
+        gewertet.contains(3),
+        isFalse,
+        reason: 'Spieltag 3 läuft noch — sein Ergebnis steht nicht fest',
+      );
     });
 
     test('ein abgepfiffener Spieltag ohne Daten zählt auch nicht', () {

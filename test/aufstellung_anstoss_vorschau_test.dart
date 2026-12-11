@@ -54,8 +54,11 @@ void main() {
     // Vergleich wäre täglich rot.
     final spiele = [
       // Lange vorbei → Punkte.
-      _f('FC Bayern München', 'Borussia Dortmund',
-          DateTime(2020, 9, 12, 15, 30)),
+      _f(
+        'FC Bayern München',
+        'Borussia Dortmund',
+        DateTime(2020, 9, 12, 15, 30),
+      ),
       // Weit in der Zukunft → Anstoß-Hinweis, und zwar immer derselbe.
       _f('SV Werder Bremen', '1. FSV Mainz 05', DateTime(2030, 9, 14, 15, 30)),
     ];

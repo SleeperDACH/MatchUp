@@ -14,8 +14,10 @@ void main() {
     );
     expect(verlauf.map((s) => s.runde), [1, 2, 3, 4, 5, 6]);
     for (final s in verlauf) {
-      final paar = roundPairings(ids, s.runde)
-          .firstWhere((m) => m.home == 'a' || m.away == 'a');
+      final paar = roundPairings(
+        ids,
+        s.runde,
+      ).firstWhere((m) => m.home == 'a' || m.away == 'a');
       expect(s.gegnerId, paar.home == 'a' ? paar.away : paar.home);
     }
     // Bei vier Teilnehmern spielt jeder in drei Runden gegen jeden.
@@ -54,35 +56,53 @@ void main() {
     };
     for (final id in ids) {
       final verlauf = saisonverlauf(
-          ids: ids, managerId: id, gewertet: gewertet, letzteRunde: 3);
-      final rec = h2hStandings(ids, gewertet)
-          .firstWhere((r) => r.managerId == id);
-      int zaehle(DuellAusgang a) =>
-          verlauf.where((s) => s.ausgang == a).length;
+        ids: ids,
+        managerId: id,
+        gewertet: gewertet,
+        letzteRunde: 3,
+      );
+      final rec = h2hStandings(
+        ids,
+        gewertet,
+      ).firstWhere((r) => r.managerId == id);
+      int zaehle(DuellAusgang a) => verlauf.where((s) => s.ausgang == a).length;
       expect(zaehle(DuellAusgang.sieg), rec.wins, reason: id);
       expect(zaehle(DuellAusgang.unentschieden), rec.ties, reason: id);
       expect(zaehle(DuellAusgang.niederlage), rec.losses, reason: id);
     }
   });
 
-  test('bei ungerader Zahl ist man auch mal spielfrei — und das zählt nicht',
-      () {
-    const drei = ['a', 'b', 'c'];
-    final gewertet = <int, Map<String, num>>{
-      for (var r = 1; r <= 3; r++) r: {'a': 50, 'b': 40, 'c': 30},
-    };
-    final verlauf = saisonverlauf(
-        ids: drei, managerId: 'a', gewertet: gewertet, letzteRunde: 3);
-    final frei = verlauf.where((s) => s.spielfrei).toList();
-    expect(frei, hasLength(1));
-    expect(frei.single.gewertet, isFalse,
-        reason: 'Spielfrei hat keinen Gegner und keine Punkte im Duell');
-  });
+  test(
+    'bei ungerader Zahl ist man auch mal spielfrei — und das zählt nicht',
+    () {
+      const drei = ['a', 'b', 'c'];
+      final gewertet = <int, Map<String, num>>{
+        for (var r = 1; r <= 3; r++) r: {'a': 50, 'b': 40, 'c': 30},
+      };
+      final verlauf = saisonverlauf(
+        ids: drei,
+        managerId: 'a',
+        gewertet: gewertet,
+        letzteRunde: 3,
+      );
+      final frei = verlauf.where((s) => s.spielfrei).toList();
+      expect(frei, hasLength(1));
+      expect(
+        frei.single.gewertet,
+        isFalse,
+        reason: 'Spielfrei hat keinen Gegner und keine Punkte im Duell',
+      );
+    },
+  );
 
   test('unbekannter Manager ergibt keinen Verlauf', () {
     expect(
       saisonverlauf(
-          ids: ids, managerId: 'x', gewertet: const {}, letzteRunde: 34),
+        ids: ids,
+        managerId: 'x',
+        gewertet: const {},
+        letzteRunde: 34,
+      ),
       isEmpty,
     );
   });

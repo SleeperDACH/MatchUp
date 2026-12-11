@@ -16,11 +16,15 @@ void main() {
     tester.view.physicalSize = const Size(402 * 3, 520 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: Scaffold(body: Align(alignment: Alignment.bottomCenter, child: blatt)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: Align(alignment: Alignment.bottomCenter, child: blatt),
+        ),
+      ),
+    );
     expect(tester.takeException(), isNull);
     await expectLater(find.byType(Scaffold), matchesGoldenFile(datei));
   }
@@ -34,8 +38,10 @@ void main() {
         inhalt: ListTile(
           contentPadding: EdgeInsets.zero,
           leading: CircleAvatar(radius: 22, child: Text('BVB')),
-          title: Text('Nico Schlotterbeck',
-              style: TextStyle(fontWeight: FontWeight.w800)),
+          title: Text(
+            'Nico Schlotterbeck',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
           subtitle: Text('Abwehr · Dortmund · Ø 8,4'),
         ),
       ),
@@ -49,7 +55,8 @@ void main() {
       tester,
       const RueckfrageBlatt(
         titel: 'Nico Schlotterbeck droppen?',
-        text: 'Der Spieler verlässt deinen Kader und kommt für 24 Stunden '
+        text:
+            'Der Spieler verlässt deinen Kader und kommt für 24 Stunden '
             'auf den Waiver-Wire.',
         ja: 'Droppen',
         gefahr: true,

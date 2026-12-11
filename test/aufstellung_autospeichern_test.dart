@@ -9,7 +9,10 @@ void main() {
     test('gültige Elf, nichts unterwegs, Spieltag bekannt → speichern', () {
       expect(
         naechsterSpeicherSchritt(
-            gueltig: true, laeuftGerade: false, spieltag: 1),
+          gueltig: true,
+          laeuftGerade: false,
+          spieltag: 1,
+        ),
         SpeicherSchritt.speichern,
       );
     });
@@ -19,7 +22,10 @@ void main() {
       // hintereinander, und der zweite kam nie an.
       expect(
         naechsterSpeicherSchritt(
-            gueltig: true, laeuftGerade: true, spieltag: 1),
+          gueltig: true,
+          laeuftGerade: true,
+          spieltag: 1,
+        ),
         SpeicherSchritt.spaeterErneut,
       );
     });
@@ -29,7 +35,10 @@ void main() {
       // Spieltag 34 geschrieben — angenommen, unsichtbar, ohne Fehler.
       expect(
         naechsterSpeicherSchritt(
-            gueltig: true, laeuftGerade: false, spieltag: null),
+          gueltig: true,
+          laeuftGerade: false,
+          spieltag: null,
+        ),
         SpeicherSchritt.spaeterErneut,
       );
     });
@@ -37,19 +46,27 @@ void main() {
     test('unvollständige Elf → nichts senden, aber melden', () {
       expect(
         naechsterSpeicherSchritt(
-            gueltig: false, laeuftGerade: false, spieltag: 1),
+          gueltig: false,
+          laeuftGerade: false,
+          spieltag: 1,
+        ),
         SpeicherSchritt.unvollstaendig,
       );
     });
 
-    test('unterwegs schlägt unvollständig — sonst ginge der Nachzügler verloren',
-        () {
-      expect(
-        naechsterSpeicherSchritt(
-            gueltig: false, laeuftGerade: true, spieltag: 1),
-        SpeicherSchritt.spaeterErneut,
-      );
-    });
+    test(
+      'unterwegs schlägt unvollständig — sonst ginge der Nachzügler verloren',
+      () {
+        expect(
+          naechsterSpeicherSchritt(
+            gueltig: false,
+            laeuftGerade: true,
+            spieltag: 1,
+          ),
+          SpeicherSchritt.spaeterErneut,
+        );
+      },
+    );
   });
 }
 
@@ -76,24 +93,40 @@ void _fehlerfall() {
     test('sagt die Fußzeile etwas anderes als „Speichere …"', () {
       expect(
         speicherAnzeige(
-            gueltig: true, laeuftGerade: false, offen: true, fehlversuche: 1),
+          gueltig: true,
+          laeuftGerade: false,
+          offen: true,
+          fehlversuche: 1,
+        ),
         SpeicherAnzeige.fehlgeschlagen,
       );
       expect(
         speicherAnzeige(
-            gueltig: true, laeuftGerade: true, offen: true, fehlversuche: 0),
+          gueltig: true,
+          laeuftGerade: true,
+          offen: true,
+          fehlversuche: 0,
+        ),
         SpeicherAnzeige.laeuft,
       );
       expect(
         speicherAnzeige(
-            gueltig: true, laeuftGerade: false, offen: false, fehlversuche: 0),
+          gueltig: true,
+          laeuftGerade: false,
+          offen: false,
+          fehlversuche: 0,
+        ),
         SpeicherAnzeige.gespeichert,
       );
       // Eine unvollständige Elf schlägt alles: Sie *kann* nicht gespeichert
       // werden, ein Wiederholversuch wäre die falsche Auskunft.
       expect(
         speicherAnzeige(
-            gueltig: false, laeuftGerade: false, offen: true, fehlversuche: 3),
+          gueltig: false,
+          laeuftGerade: false,
+          offen: true,
+          fehlversuche: 3,
+        ),
         SpeicherAnzeige.unvollstaendig,
       );
     });

@@ -41,20 +41,21 @@ void main() {
     expect(s.punkteJeSpieltag, s.punkteJeEinsatz);
   });
 
-  test('ein Nichteinsatz drückt den Spieltags-Schnitt, nicht den je Einsatz',
-      () {
-    // **Der Kern.** Zwei Spieltage, einmal 90 Minuten, einmal gar nicht.
-    final s = _schnitt({
-      1: {'p': _voll},
-      2: {'p': _ohne},
-    });
-    expect(s.spieltage, 2);
-    expect(s.einsaetze, 1);
-    expect(s.minutenJeSpieltag, 45);
-    expect(s.minutenJeEinsatz, 90,
-        reason: 'Wenn er spielt, spielt er durch');
-    expect(s.punkteJeEinsatz, greaterThan(s.punkteJeSpieltag));
-  });
+  test(
+    'ein Nichteinsatz drückt den Spieltags-Schnitt, nicht den je Einsatz',
+    () {
+      // **Der Kern.** Zwei Spieltage, einmal 90 Minuten, einmal gar nicht.
+      final s = _schnitt({
+        1: {'p': _voll},
+        2: {'p': _ohne},
+      });
+      expect(s.spieltage, 2);
+      expect(s.einsaetze, 1);
+      expect(s.minutenJeSpieltag, 45);
+      expect(s.minutenJeEinsatz, 90, reason: 'Wenn er spielt, spielt er durch');
+      expect(s.punkteJeEinsatz, greaterThan(s.punkteJeSpieltag));
+    },
+  );
 
   test('wer im Datensatz fehlt, zählt als Null — nicht als „gab es nicht"', () {
     // Ein gewerteter Spieltag ohne seine Zeile heißt: Er war nicht dabei.

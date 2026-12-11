@@ -22,13 +22,13 @@ Fixture _spiel(String heim, String aus, DateTime kickoff, {int runde = 1}) =>
     );
 
 FantasyPlayer _spieler(String verein) => FantasyPlayer(
-      id: 'p-$verein',
-      name: 'Spieler $verein',
-      position: PlayerPosition.mid,
-      club: verein,
-      birthDate: DateTime(2000),
-      nationality: 'DE',
-    );
+  id: 'p-$verein',
+  name: 'Spieler $verein',
+  position: PlayerPosition.mid,
+  club: verein,
+  birthDate: DateTime(2000),
+  nationality: 'DE',
+);
 
 void main() {
   final freitag = DateTime(2026, 8, 28, 20, 30);
@@ -71,10 +71,14 @@ void main() {
         nationality: 'de',
         birthDate: DateTime(1996, 7, 20),
       );
-      expect(spielerGesperrt(koelner, a, freitag.add(const Duration(hours: 1))),
-          isTrue);
-      expect(spielerGesperrt(koelner, a, freitag.subtract(const Duration(hours: 1))),
-          isFalse);
+      expect(
+        spielerGesperrt(koelner, a, freitag.add(const Duration(hours: 1))),
+        isTrue,
+      );
+      expect(
+        spielerGesperrt(koelner, a, freitag.subtract(const Duration(hours: 1))),
+        isFalse,
+      );
     });
 
     test('nach dem Freitagsspiel ist nur der Freitagsspieler gesperrt', () {
@@ -119,8 +123,10 @@ void main() {
         _spiel('SC Freiburg', 'FC Augsburg', samstag),
         _spiel('SC Freiburg', 'FC Augsburg', freitag),
       ];
-      expect(anpfiffJeVerein(doppelt, 1)[vereinKanonisch('SC Freiburg')],
-          freitag);
+      expect(
+        anpfiffJeVerein(doppelt, 1)[vereinKanonisch('SC Freiburg')],
+        freitag,
+      );
     });
   });
 }

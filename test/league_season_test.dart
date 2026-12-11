@@ -8,7 +8,6 @@ void main() {
       expect(Leagues.bundesliga.seasonFor(DateTime(2026, 7, 1)), 2026);
       expect(Leagues.bundesliga.seasonFor(DateTime(2027, 2, 1)), 2026);
     });
-
   });
 
   group('Leagues.byId', () {

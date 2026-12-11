@@ -22,8 +22,9 @@ void main() {
   // trägt. Ein ungethemter Golden ist als Urteilsgrundlage wertlos.
   setUpAll(ladeSchrift);
 
-  testWidgets('Vorschau: Trikots in Vereinsfarben mit Rückennummer',
-      (tester) async {
+  testWidgets('Vorschau: Trikots in Vereinsfarben mit Rückennummer', (
+    tester,
+  ) async {
     const vereine = <(String, int)>[
       ('FC Bayern München', 9),
       ('Borussia Dortmund', 7),
@@ -60,9 +61,11 @@ void main() {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        for (final n in ['Borussia Dortmund',
-                                         'Eintracht Frankfurt',
-                                         'Borussia Mönchengladbach'])
+                        for (final n in [
+                          'Borussia Dortmund',
+                          'Eintracht Frankfurt',
+                          'Borussia Mönchengladbach',
+                        ])
                           JerseyIcon(
                             colors: clubColors(n, fallback: _fallback),
                             number: 10,
@@ -72,41 +75,43 @@ void main() {
                     ),
                     const SizedBox(height: 18),
                     Wrap(
-                  spacing: 14,
-                  runSpacing: 12,
-                  children: [
-                    for (final (name, nummer) in vereine)
-                      SizedBox(
-                        width: 72,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            JerseyIcon(
-                              colors:
-                                  clubColors(name, fallback: _fallback),
-                              number: nummer,
-                              size: 34,
+                      spacing: 14,
+                      runSpacing: 12,
+                      children: [
+                        for (final (name, nummer) in vereine)
+                          SizedBox(
+                            width: 72,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                JerseyIcon(
+                                  colors: clubColors(name, fallback: _fallback),
+                                  number: nummer,
+                                  size: 34,
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  name.split(' ').last,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black,
+                                        blurRadius: 2,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              name.split(' ').last,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                shadows: [
-                                  Shadow(color: Colors.black, blurRadius: 2)
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -116,8 +121,10 @@ void main() {
       ),
     );
     await tester.pump();
-    await expectLater(find.byKey(const Key('preview')),
-        matchesGoldenFile('goldens/jersey_preview.png'));
+    await expectLater(
+      find.byKey(const Key('preview')),
+      matchesGoldenFile('goldens/jersey_preview.png'),
+    );
   });
 
   test('Vereinsfarben werden tolerant zugeordnet', () {
@@ -137,14 +144,22 @@ void main() {
   });
 
   test('unbekannter Verein bekommt die Ausweichfarbe', () {
-    expect(clubColors('FC Irgendwo', fallback: _fallback).primary,
-        _fallback.primary);
+    expect(
+      clubColors('FC Irgendwo', fallback: _fallback).primary,
+      _fallback.primary,
+    );
   });
 
   test('Nummernfarbe richtet sich nach der Helligkeit des Trikots', () {
-    expect(jerseyTextColor(const Color(0xFFFDE100)).computeLuminance(),
-        lessThan(0.2), reason: 'dunkle Schrift auf gelbem Trikot');
-    expect(jerseyTextColor(const Color(0xFF15171E)).computeLuminance(),
-        greaterThan(0.7), reason: 'helle Schrift auf dunklem Trikot');
+    expect(
+      jerseyTextColor(const Color(0xFFFDE100)).computeLuminance(),
+      lessThan(0.2),
+      reason: 'dunkle Schrift auf gelbem Trikot',
+    );
+    expect(
+      jerseyTextColor(const Color(0xFF15171E)).computeLuminance(),
+      greaterThan(0.7),
+      reason: 'helle Schrift auf dunklem Trikot',
+    );
   });
 }

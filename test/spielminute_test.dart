@@ -39,13 +39,15 @@ Future<void> _zeige(WidgetTester tester, MatchDetail d) async {
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(ProviderScope(
-    overrides: [matchDetailProvider.overrideWith((ref, id) async => d)],
-    child: MaterialApp(
-      theme: buildAppTheme(),
-      home: const MatchDetailScreen(fixtureId: 'sportmonks:1'),
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [matchDetailProvider.overrideWith((ref, id) async => d)],
+      child: MaterialApp(
+        theme: buildAppTheme(),
+        home: const MatchDetailScreen(fixtureId: 'sportmonks:1'),
+      ),
     ),
-  ));
+  );
   for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 200));
   }
@@ -82,8 +84,9 @@ void main() {
 
   testWidgets('ein beendetes Spiel zeigt keine Minute', (tester) async {
     await _zeige(
-        tester,
-        _spiel(minute: 103, phase: 'FT', status: FixtureStatus.finished));
+      tester,
+      _spiel(minute: 103, phase: 'FT', status: FixtureStatus.finished),
+    );
 
     expect(find.text("103'"), findsNothing);
     expect(find.text('beendet'), findsOneWidget);

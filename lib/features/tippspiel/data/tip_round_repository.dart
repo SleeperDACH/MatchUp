@@ -198,6 +198,33 @@ class TipRoundRepository {
     ];
   }
 
+  /// Spieltag-Wertung vom Server (0171): Punkte aus [spiele]
+  /// (`{id, h, a}` — Spiel-ID mit Stand, auch laufende), die ersten [oben]
+  /// Plätze und [umfeld] um mich.
+  Future<List<RanglistenZeile>> spieltag(
+    String roundId,
+    List<dynamic> spiele, {
+    int oben = 5,
+    int umfeld = 1,
+  }) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'tipp_spieltag',
+      params: {
+        'p_round': roundId,
+        'p_spiele': spiele,
+        'p_oben': oben,
+        'p_umfeld': umfeld,
+      },
+    );
+    return [
+      for (final r in rows)
+        RanglistenZeile.fromJson({
+          ...(r as Map<String, dynamic>),
+          'platz_vorher': r['platz'],
+        }),
+    ];
+  }
+
   /// **Alle Seiten einer Abfrage.** Der Server liefert je Abfrage höchstens
   /// 1000 Zeilen (`max_rows`) und schneidet still ab. Gefunden am
   /// 18.11.2026: Ein Tippspiel mit 4 Mitgliedern hätte gegen Saisonende mehr

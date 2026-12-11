@@ -11,9 +11,15 @@ void main() {
     test('die Vorgabe erlaubt neun Aufstellungen', () {
       final f = const RosterConfig().validFormations().map(_kurz).toList();
       expect(f, [
-        '3-4-3', '3-5-2',
-        '4-2-4', '4-3-3', '4-4-2', '4-5-1',
-        '5-2-3', '5-3-2', '5-4-1',
+        '3-4-3',
+        '3-5-2',
+        '4-2-4',
+        '4-3-3',
+        '4-4-2',
+        '4-5-1',
+        '5-2-3',
+        '5-3-2',
+        '5-4-1',
       ]);
     });
 
@@ -38,18 +44,20 @@ void main() {
 
       const r = RosterConfig();
       expect(
-          r.isValidFormation(
-              gkCount: 1, defCount: 3, midCount: 3, fwdCount: 4),
-          isFalse);
+        r.isValidFormation(gkCount: 1, defCount: 3, midCount: 3, fwdCount: 4),
+        isFalse,
+      );
       expect(
-          r.isValidFormation(
-              gkCount: 1, defCount: 4, midCount: 2, fwdCount: 4),
-          isTrue);
+        r.isValidFormation(gkCount: 1, defCount: 4, midCount: 2, fwdCount: 4),
+        isTrue,
+      );
     });
 
     test('sechs Mittelfeldspieler gibt es nicht mehr', () {
-      expect(const RosterConfig().validFormations().any((f) => f.$2 > 5),
-          isFalse);
+      expect(
+        const RosterConfig().validFormations().any((f) => f.$2 > 5),
+        isFalse,
+      );
     });
 
     test('jede Formation ergibt genau elf Spieler', () {
@@ -66,7 +74,11 @@ void main() {
       for (final f in r.validFormations()) {
         expect(
           r.isValidFormation(
-              gkCount: r.gk, defCount: f.$1, midCount: f.$2, fwdCount: f.$3),
+            gkCount: r.gk,
+            defCount: f.$1,
+            midCount: f.$2,
+            fwdCount: f.$3,
+          ),
           isTrue,
           reason: _kurz(f),
         );

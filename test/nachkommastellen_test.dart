@@ -40,20 +40,24 @@ void pruefeNachkommastellen(WidgetTester tester) {
     final t = w.data ?? w.textSpan?.toPlainText() ?? '';
     if (_rattenschwanz.hasMatch(t)) schlimm.add(t);
   }
-  expect(schlimm, isEmpty,
-      reason: 'Diese Texte tragen mehr als zwei Nachkommastellen — sie kommen '
-          'aus roher Interpolation eines `double` statt aus `formatPoints` '
-          'oder `Punktzahl`');
+  expect(
+    schlimm,
+    isEmpty,
+    reason:
+        'Diese Texte tragen mehr als zwei Nachkommastellen — sie kommen '
+        'aus roher Interpolation eines `double` statt aus `formatPoints` '
+        'oder `Punktzahl`',
+  );
 }
 
 FantasyPlayer _p(String id, PlayerPosition pos) => FantasyPlayer(
-      id: id,
-      name: 'Spieler $id',
-      position: pos,
-      club: 'FC Test',
-      birthDate: DateTime(1998),
-      nationality: 'DE',
-    );
+  id: id,
+  name: 'Spieler $id',
+  position: pos,
+  club: 'FC Test',
+  birthDate: DateTime(1998),
+  nationality: 'DE',
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -100,14 +104,15 @@ void main() {
         final pos = i == 0
             ? PlayerPosition.gk
             : i < 5
-                ? PlayerPosition.def
-                : i < 9
-                    ? PlayerPosition.mid
-                    : PlayerPosition.fwd;
+            ? PlayerPosition.def
+            : i < 9
+            ? PlayerPosition.mid
+            : PlayerPosition.fwd;
         final id = 'm$m-p$i';
         pool.add(_p(id, pos));
         roster.add(
-            RosterEntry(managerId: 'm$m', playerId: id, acquiredVia: 'draft'));
+          RosterEntry(managerId: 'm$m', playerId: id, acquiredVia: 'draft'),
+        );
         stats[id] = PlayerMatchStats(
           minutes: 90,
           played: true,
@@ -139,30 +144,38 @@ void main() {
       ),
     ];
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        currentUserProvider.overrideWith((ref) => User(
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWith(
+            (ref) => User(
               id: 'm0',
               appMetadata: const {},
               userMetadata: const {},
               aud: 'authenticated',
               createdAt: DateTime(2026).toIso8601String(),
-            )),
-        fantasyManagersProvider.overrideWith((ref, id) => Stream.value(manager)),
-        playerPoolProvider.overrideWith((ref) async => pool),
-        leagueRosterProvider.overrideWith((ref, id) => Stream.value(roster)),
-        leagueLineupsProvider.overrideWith((ref, id) => Stream.value(lineups)),
-        clubIconsProvider.overrideWith((ref) async => const {}),
-        roundStatsProvider.overrideWith((ref, r) async => stats),
-        fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
-        fantasyCurrentRoundProvider.overrideWith((ref) async => 1),
-        fantasyRecapRundeProvider.overrideWith((ref) async => 1),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: WeeklyRecapScreen(league: liga, initialRound: 1),
+            ),
+          ),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(manager),
+          ),
+          playerPoolProvider.overrideWith((ref) async => pool),
+          leagueRosterProvider.overrideWith((ref, id) => Stream.value(roster)),
+          leagueLineupsProvider.overrideWith(
+            (ref, id) => Stream.value(lineups),
+          ),
+          clubIconsProvider.overrideWith((ref) async => const {}),
+          roundStatsProvider.overrideWith((ref, r) async => stats),
+          fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
+          fantasyCurrentRoundProvider.overrideWith((ref) async => 1),
+          fantasyRecapRundeProvider.overrideWith((ref) async => 1),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: WeeklyRecapScreen(league: liga, initialRound: 1),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -170,8 +183,11 @@ void main() {
     // Vorbedingung: Es steht überhaupt etwas da. Ohne die wäre jede Prüfung
     // darauf auf einem leeren Schirm still grün — genau der Fehler, den sie
     // fangen soll, versteckt sich in Zahlen, die es geben muss.
-    expect(find.textContaining('SFV03'), findsWidgets,
-        reason: 'Der Rückblick muss Inhalt haben, sonst prüft der Test nichts');
+    expect(
+      find.textContaining('SFV03'),
+      findsWidgets,
+      reason: 'Der Rückblick muss Inhalt haben, sonst prüft der Test nichts',
+    );
   }
 
   testWidgets('Wochenrückblick zeigt keine krummen Zahlen', (tester) async {
@@ -184,7 +200,9 @@ void main() {
     // Folge: krumme Zahlen, ein falsch gerechneter Kader und farbige
     // Kartenränder. Jetzt gibt es ein Bild.
     await baueRueckblick(tester);
-    await expectLater(find.byType(Scaffold),
-        matchesGoldenFile('goldens/wochenrueckblick.png'));
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/wochenrueckblick.png'),
+    );
   });
 }

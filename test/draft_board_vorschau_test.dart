@@ -21,19 +21,19 @@ import 'support/schrift.dart';
 const _teams = ['Nord', 'Süd', 'Ost', 'West'];
 
 FantasyLeague _liga() => FantasyLeague(
-      id: 'l1',
-      name: 'MatchUp! #1',
-      mode: FantasyMode.liga,
-      season: 2026,
-      pickTime: DraftPickTime.h2,
-      scoring: const FantasyScoringRules(),
-      roster: RosterConfig.standard,
-      inviteCode: 'ABC123',
-      draftStatus: DraftStatus.done,
-      createdBy: 'u0',
-      maxTeams: 4,
-      tipEnabled: true,
-    );
+  id: 'l1',
+  name: 'MatchUp! #1',
+  mode: FantasyMode.liga,
+  season: 2026,
+  pickTime: DraftPickTime.h2,
+  scoring: const FantasyScoringRules(),
+  roster: RosterConfig.standard,
+  inviteCode: 'ABC123',
+  draftStatus: DraftStatus.done,
+  createdBy: 'u0',
+  maxTeams: 4,
+  tipEnabled: true,
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -51,7 +51,10 @@ void main() {
     final manager = [
       for (var i = 0; i < _teams.length; i++)
         FantasyManager(
-            userId: 'u$i', username: _teams[i], draftPosition: i + 1),
+          userId: 'u$i',
+          username: _teams[i],
+          draftPosition: i + 1,
+        ),
     ];
     // Vier Runden Snake: 1..4, dann 4..1, usw.
     // **Echte Namen, nicht „Spieler 1".** Die Zelle teilt seit dem 12.09.2026
@@ -60,37 +63,50 @@ void main() {
     // (Schlotterbeck) und ein zweiteiliger (Sané), damit auch das Schrumpfen
     // im Bild steht.
     const namen = [
-      'Nico Schlotterbeck', 'Joshua Kimmich', 'Florian Wirtz',
-      'Manuel Neuer', 'Jamal Musiala', 'Leroy Sané',
-      'Serhou Guirassy', 'Robin Koch', 'Karim Adeyemi',
-      'Maximilian Beier', 'Felix Nmecha', 'Waldemar Anton',
-      'Gregor Kobel', 'Julian Brandt', 'Emre Can', 'Yan Couto',
+      'Nico Schlotterbeck',
+      'Joshua Kimmich',
+      'Florian Wirtz',
+      'Manuel Neuer',
+      'Jamal Musiala',
+      'Leroy Sané',
+      'Serhou Guirassy',
+      'Robin Koch',
+      'Karim Adeyemi',
+      'Maximilian Beier',
+      'Felix Nmecha',
+      'Waldemar Anton',
+      'Gregor Kobel',
+      'Julian Brandt',
+      'Emre Can',
+      'Yan Couto',
     ];
     final picks = <DraftPick>[];
     final spieler = <FantasyPlayer>[];
     var nr = 1;
     for (var r = 1; r <= 4; r++) {
-      final reihe = r.isOdd
-          ? [0, 1, 2, 3]
-          : [3, 2, 1, 0];
+      final reihe = r.isOdd ? [0, 1, 2, 3] : [3, 2, 1, 0];
       for (final slot in reihe) {
         final id = 'p$nr';
-        spieler.add(FantasyPlayer(
-          id: id,
-          name: namen[(nr - 1) % namen.length],
-          position: PlayerPosition.values[nr % PlayerPosition.values.length],
-          club: 'FC Test',
-          birthDate: DateTime(2000),
-          nationality: 'DE',
-        ));
-        picks.add(DraftPick(
-          pickNumber: nr,
-          round: r,
-          managerId: 'u$slot',
-          playerId: id,
-          // Jeder dritte Pick kam automatisch — zeigt das AUTO-Abzeichen.
-          isAuto: nr % 3 == 0,
-        ));
+        spieler.add(
+          FantasyPlayer(
+            id: id,
+            name: namen[(nr - 1) % namen.length],
+            position: PlayerPosition.values[nr % PlayerPosition.values.length],
+            club: 'FC Test',
+            birthDate: DateTime(2000),
+            nationality: 'DE',
+          ),
+        );
+        picks.add(
+          DraftPick(
+            pickNumber: nr,
+            round: r,
+            managerId: 'u$slot',
+            playerId: id,
+            // Jeder dritte Pick kam automatisch — zeigt das AUTO-Abzeichen.
+            isAuto: nr % 3 == 0,
+          ),
+        );
         nr++;
       }
     }
@@ -98,17 +114,20 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'u1',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'u1',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           draftLeagueProvider.overrideWith((ref, id) => Stream.value(liga)),
           draftPicksProvider.overrideWith((ref, id) => Stream.value(picks)),
-          fantasyManagersProvider
-              .overrideWith((ref, id) => Stream.value(manager)),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(manager),
+          ),
           playerPoolProvider.overrideWith((ref) async => spieler),
         ],
         child: MaterialApp(

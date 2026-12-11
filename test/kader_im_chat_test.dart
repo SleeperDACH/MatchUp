@@ -21,17 +21,22 @@ import 'support/schrift.dart';
 /// zwischen den Nachrichten.
 final _jetzt = DateTime(2026, 10, 17, 15);
 
-RosterMove _m(int id, String mgr, String spieler, bool rein, String? weg,
-        DateTime wann) =>
-    RosterMove(
-      id: id,
-      leagueId: 'l1',
-      managerId: mgr,
-      playerId: spieler,
-      zugang: rein,
-      weg: weg,
-      passiertAm: wann,
-    );
+RosterMove _m(
+  int id,
+  String mgr,
+  String spieler,
+  bool rein,
+  String? weg,
+  DateTime wann,
+) => RosterMove(
+  id: id,
+  leagueId: 'l1',
+  managerId: mgr,
+  playerId: spieler,
+  zugang: rein,
+  weg: weg,
+  passiertAm: wann,
+);
 
 final _t1 = _jetzt.subtract(const Duration(hours: 5));
 final _t2 = _jetzt.subtract(const Duration(hours: 3));
@@ -108,59 +113,76 @@ void main() {
     );
     final nachrichten = [
       ChatMessage(
-          id: 'n1',
-          userId: 'b',
-          body: 'Wer holt eigentlich noch einen Torwart?',
-          createdAt: _jetzt.subtract(const Duration(hours: 6))),
+        id: 'n1',
+        userId: 'b',
+        body: 'Wer holt eigentlich noch einen Torwart?',
+        createdAt: _jetzt.subtract(const Duration(hours: 6)),
+      ),
       ChatMessage(
-          id: 'n2',
-          userId: 'a',
-          body: 'Uduokhai war zu billig 😄',
-          createdAt: _jetzt.subtract(const Duration(hours: 4))),
+        id: 'n2',
+        userId: 'a',
+        body: 'Uduokhai war zu billig 😄',
+        createdAt: _jetzt.subtract(const Duration(hours: 4)),
+      ),
     ];
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        currentUserProvider.overrideWith((ref) => User(
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWith(
+            (ref) => User(
               id: 'a',
               appMetadata: const {},
               userMetadata: const {},
               aud: 'authenticated',
               createdAt: DateTime(2026).toIso8601String(),
-            )),
-        fantasyMessagesProvider
-            .overrideWith((ref, id) => Stream.value(nachrichten)),
-        rosterMovesProvider.overrideWith((ref, id) => Stream.value(_moves)),
-        fantasyManagersProvider.overrideWith((ref, id) => Stream.value(const [
+            ),
+          ),
+          fantasyMessagesProvider.overrideWith(
+            (ref, id) => Stream.value(nachrichten),
+          ),
+          rosterMovesProvider.overrideWith((ref, id) => Stream.value(_moves)),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(const [
               FantasyManager(userId: 'a', username: 'MatchUp!'),
               FantasyManager(userId: 'b', username: 'Leonardo'),
-            ])),
-        playerPoolProvider.overrideWith((ref) async => _pool),
-        clubIconsProvider.overrideWith((ref) async => const {}),
-        leagueRosterProvider.overrideWith((ref, id) => Stream.value(const [])),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: FantasyChatScreen(league: liga),
+            ]),
+          ),
+          playerPoolProvider.overrideWith((ref) async => _pool),
+          clubIconsProvider.overrideWith((ref) async => const {}),
+          leagueRosterProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: FantasyChatScreen(league: liga),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
     expect(find.byType(KaderMeldung), findsNWidgets(3));
     expect(find.text('@MatchUp! hat den Kader geändert.'), findsOneWidget);
-    expect(find.text('@Leonardo hat einen Waiver-Antrag gewonnen.'),
-        findsOneWidget);
-    expect(find.text('@MatchUp! und @Leonardo haben getauscht.'),
-        findsOneWidget);
+    expect(
+      find.text('@Leonardo hat einen Waiver-Antrag gewonnen.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('@MatchUp! und @Leonardo haben getauscht.'),
+      findsOneWidget,
+    );
     expect(find.text('F. UDUOKHAI'), findsOneWidget);
     expect(find.text('ABW · FCU'), findsOneWidget);
 
     // Das Bild trägt Tage relativ zu heute — verglichen wird nur beim
     // Aufnehmen, die Messungen darüber laufen immer.
     if (!autoUpdateGoldenFiles) return;
-    await expectLater(find.byType(FantasyChatScreen),
-        matchesGoldenFile('goldens/kader_im_chat.png'));
+    await expectLater(
+      find.byType(FantasyChatScreen),
+      matchesGoldenFile('goldens/kader_im_chat.png'),
+    );
   });
 }

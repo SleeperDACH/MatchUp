@@ -17,46 +17,56 @@ void main() {
   setUpAll(ladeSchrift);
 
   Widget karte(String text) => Container(
-        margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-        height: 56,
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A1D27),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF2A2E3A)),
-        ),
-        alignment: Alignment.center,
-        child: Text(text,
-            style: const TextStyle(color: Colors.white54, fontSize: 12)),
-      );
+    margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+    height: 56,
+    decoration: BoxDecoration(
+      color: const Color(0xFF1A1D27),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0xFF2A2E3A)),
+    ),
+    alignment: Alignment.center,
+    child: Text(
+      text,
+      style: const TextStyle(color: Colors.white54, fontSize: 12),
+    ),
+  );
 
   // Liga-Leiste: nur Wörter, in Versalien (seit 14.10.2026; davor trug jeder
   // Reiter ein Symbol darüber).
-  Widget fall(String titel, List<String> reiter, int aktiv,
-          {bool versalien = false}) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-              child: Text(titel,
-                  style: const TextStyle(
-                      color: Colors.white38, fontSize: 10, letterSpacing: 1)),
+  Widget fall(
+    String titel,
+    List<String> reiter,
+    int aktiv, {
+    bool versalien = false,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+          child: Text(
+            titel,
+            style: const TextStyle(
+              color: Colors.white38,
+              fontSize: 10,
+              letterSpacing: 1,
             ),
-            DefaultTabController(
-              length: reiter.length,
-              initialIndex: aktiv,
-              child: LeiseReiter(
-                titel: reiter,
-                horizontal: 12,
-                versalien: versalien,
-              ),
-            ),
-            karte('Inhalt beginnt hier'),
-          ],
+          ),
         ),
-      );
+        DefaultTabController(
+          length: reiter.length,
+          initialIndex: aktiv,
+          child: LeiseReiter(
+            titel: reiter,
+            horizontal: 12,
+            versalien: versalien,
+          ),
+        ),
+        karte('Inhalt beginnt hier'),
+      ],
+    ),
+  );
 
   testWidgets('Vorschau: Reiterleiste', (tester) async {
     tester.view.physicalSize = const Size(402 * 3, 860 * 3);
@@ -70,24 +80,24 @@ void main() {
           body: ListView(
             padding: const EdgeInsets.only(top: 16),
             children: [
-              fall('FANTASY-LIGA · ERSTER REITER', const [
-                'Übersicht',
-                'MatchUp',
-                'Kader',
-                'Tabelle',
-              ], 0, versalien: true),
-              fall('FANTASY-LIGA · DRITTER REITER', const [
-                'Übersicht',
-                'MatchUp',
-                'Kader',
-                'Tabelle',
-              ], 2, versalien: true),
-              fall('FANTASY-LIGA · MATCHUP AKTIV', const [
-                'Übersicht',
-                'MatchUp',
-                'Kader',
-                'Tabelle',
-              ], 1, versalien: true),
+              fall(
+                'FANTASY-LIGA · ERSTER REITER',
+                const ['Übersicht', 'MatchUp', 'Kader', 'Tabelle'],
+                0,
+                versalien: true,
+              ),
+              fall(
+                'FANTASY-LIGA · DRITTER REITER',
+                const ['Übersicht', 'MatchUp', 'Kader', 'Tabelle'],
+                2,
+                versalien: true,
+              ),
+              fall(
+                'FANTASY-LIGA · MATCHUP AKTIV',
+                const ['Übersicht', 'MatchUp', 'Kader', 'Tabelle'],
+                1,
+                versalien: true,
+              ),
               fall('FAVORITEN-TAB', const ['Spielplan', 'News'], 0),
             ],
           ),

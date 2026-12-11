@@ -26,16 +26,21 @@ void main() {
     // gewählt wird, entscheidet `sportsProviderFor(league)` anhand von
     // `LeagueInfo.providerId` — genau wie beim Live-Tab. Ein fest verdrahtetes
     // `OpenLigaDbProvider()` an dieser Stelle wäre die Rückkehr zum Riss.
-    final quelle =
-        File('lib/features/fantasy/providers.dart').readAsStringSync();
+    final quelle = File(
+      'lib/features/fantasy/providers.dart',
+    ).readAsStringSync();
     final start = quelle.indexOf('final fantasySeasonFixturesProvider');
     expect(start, greaterThan(-1), reason: 'Provider umbenannt?');
     final ende = quelle.indexOf('});', start);
     final rumpf = quelle.substring(start, ende);
 
-    expect(rumpf.contains('OpenLigaDbProvider('), isFalse,
-        reason: 'Der Fantasy-Spielplan muss dieselbe Quelle lesen wie der '
-            'Live-Tab, sonst zeigen die Fixture-IDs ins Leere.');
+    expect(
+      rumpf.contains('OpenLigaDbProvider('),
+      isFalse,
+      reason:
+          'Der Fantasy-Spielplan muss dieselbe Quelle lesen wie der '
+          'Live-Tab, sonst zeigen die Fixture-IDs ins Leere.',
+    );
     expect(rumpf.contains('sportsProviderFor'), isTrue);
   });
 
@@ -62,8 +67,11 @@ void main() {
     };
     paare.forEach((kader, spielplan) {
       expect(kader, isNot(spielplan), reason: 'sonst wäre der Test sinnlos');
-      expect(vereinKanonisch(kader), vereinKanonisch(spielplan),
-          reason: '$kader und $spielplan müssen als derselbe Verein gelten');
+      expect(
+        vereinKanonisch(kader),
+        vereinKanonisch(spielplan),
+        reason: '$kader und $spielplan müssen als derselbe Verein gelten',
+      );
     });
   });
 
@@ -91,7 +99,10 @@ void main() {
       'Eintracht Frankfurt',
     ];
     final formen = vereine.map(vereinKanonisch).toSet();
-    expect(formen.length, vereine.length,
-        reason: 'jeder Verein braucht eine eigene kanonische Form');
+    expect(
+      formen.length,
+      vereine.length,
+      reason: 'jeder Verein braucht eine eigene kanonische Form',
+    );
   });
 }

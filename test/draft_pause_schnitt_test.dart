@@ -11,8 +11,10 @@ void main() {
     test('liest Postgres-Intervalle', () {
       expect(intervallAusText('00:00:50'), const Duration(seconds: 50));
       expect(intervallAusText('01:30:00'), const Duration(minutes: 90));
-      expect(intervallAusText('1 day 02:00:00'),
-          const Duration(days: 1, hours: 2));
+      expect(
+        intervallAusText('1 day 02:00:00'),
+        const Duration(days: 1, hours: 2),
+      );
       expect(intervallAusText('00:00:12.345'), const Duration(seconds: 12));
       expect(intervallAusText(null), isNull);
     });

@@ -130,8 +130,10 @@ void main() {
   testWidgets('Ohne Favoriten steht oben die Vereinswahl', (tester) async {
     await _bauen(tester, ohneFavoriten: true);
     expect(find.text('Wähle deinen Verein'), findsOneWidget);
-    expect(find.bySemanticsLabel('Hamburger SV als Favorit wählen'),
-        findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Hamburger SV als Favorit wählen'),
+      findsOneWidget,
+    );
     if (!autoUpdateGoldenFiles) return;
     await expectLater(
       find.byType(HomeScreen),
@@ -173,8 +175,11 @@ void main() {
     // steht auf **einer** Zeile — höher als anderthalb Zeilen darf es nicht
     // sein.
     final wort = tester.renderObject<RenderBox>(find.text('Übungsliga'));
-    expect(wort.size.height, lessThan(zeile * 1.5),
-        reason: '„Übungsliga" bricht mitten im Wort um');
+    expect(
+      wort.size.height,
+      lessThan(zeile * 1.5),
+      reason: '„Übungsliga" bricht mitten im Wort um',
+    );
   });
 }
 
@@ -261,31 +266,40 @@ Future<void> _bauen(WidgetTester tester, {bool ohneFavoriten = false}) async {
         incomingRequestsProvider.overrideWith((ref) => const []),
         // Geladen und leer — der Fall, für den die Favoriten-Leiste da ist.
         if (ohneFavoriten)
-          favoritesProvider
-              .overrideWith((ref) => FavoritesNotifier(null)..geladen = true),
+          favoritesProvider.overrideWith(
+            (ref) => FavoritesNotifier(null)..geladen = true,
+          ),
         if (ohneFavoriten)
-          leagueTeamsProvider.overrideWith((ref, id) => AsyncValue.data([
-                for (final (i, n) in const [
-                  'FC Bayern München',
-                  'Borussia Dortmund',
-                  'Hamburger SV',
-                  'FC Schalke 04',
-                  'Borussia Mönchengladbach',
-                  'SC Freiburg',
-                  'VfB Stuttgart',
-                ].indexed)
-                  TeamRef(id: 't$i', name: n, shortName: n.substring(0, 3)),
-              ])),
+          leagueTeamsProvider.overrideWith(
+            (ref, id) => AsyncValue.data([
+              for (final (i, n) in const [
+                'FC Bayern München',
+                'Borussia Dortmund',
+                'Hamburger SV',
+                'FC Schalke 04',
+                'Borussia Mönchengladbach',
+                'SC Freiburg',
+                'VfB Stuttgart',
+              ].indexed)
+                TeamRef(id: 't$i', name: n, shortName: n.substring(0, 3)),
+            ]),
+          ),
         currentUsernameProvider.overrideWith((ref) async => 'SFV03'),
         unreadDmCountProvider.overrideWith((ref) => 18),
         myFantasyLeaguesProvider.overrideWith((ref) => Stream.value(ligen)),
         myRoundsProvider.overrideWith((ref) async => runden),
         // Die Tippliga, noch nicht beigetreten — der Zustand mit „Mitspielen".
-        tippligaProvider.overrideWith((ref) async => const Tippliga(
-            id: 'tippliga', name: 'Globales Tippspiel', mitglied: false,
-            mitspieler: 27)),
-        favoritenSpieleProvider
-            .overrideWith((ref) async => ohneFavoriten ? const [] : spiele),
+        tippligaProvider.overrideWith(
+          (ref) async => const Tippliga(
+            id: 'tippliga',
+            name: 'Globales Tippspiel',
+            mitglied: false,
+            mitspieler: 27,
+          ),
+        ),
+        favoritenSpieleProvider.overrideWith(
+          (ref) async => ohneFavoriten ? const [] : spiele,
+        ),
         fantasyManagersProvider.overrideWith(
           (ref, id) => Stream.value(const []),
         ),
@@ -300,24 +314,28 @@ Future<void> _bauen(WidgetTester tester, {bool ohneFavoriten = false}) async {
         // Block des Schirms — mit leerer Liste sah man von ihm gar nichts.
         // Die Bilder selbst erscheinen in Vorschauen nicht (Dekodieren ist
         // echtes I/O); zu sehen ist die Ersatzfläche und die Anordnung.
-        newsProvider.overrideWith((ref, topic) async => [
-              NewsItem(
-                title: 'Karetsas, Banzuzi und Co. — wer wird der '
-                    '„neue Diomande"?',
-                url: 'https://example.org/1',
-                source: 'Sportschau',
-                publishedAt: DateTime(2026, 9, 3, 9, 26),
-                imageUrl: 'https://example.org/1.jpg',
-              ),
-              NewsItem(
-                title: 'Atubolu spricht über Wechsel-Posse: '
-                    '„Keine einfache Zeit"',
-                url: 'https://example.org/2',
-                source: 'Sportschau',
-                publishedAt: DateTime(2026, 9, 3, 8, 10),
-                imageUrl: 'https://example.org/2.jpg',
-              ),
-            ]),
+        newsProvider.overrideWith(
+          (ref, topic) async => [
+            NewsItem(
+              title:
+                  'Karetsas, Banzuzi und Co. — wer wird der '
+                  '„neue Diomande"?',
+              url: 'https://example.org/1',
+              source: 'Sportschau',
+              publishedAt: DateTime(2026, 9, 3, 9, 26),
+              imageUrl: 'https://example.org/1.jpg',
+            ),
+            NewsItem(
+              title:
+                  'Atubolu spricht über Wechsel-Posse: '
+                  '„Keine einfache Zeit"',
+              url: 'https://example.org/2',
+              source: 'Sportschau',
+              publishedAt: DateTime(2026, 9, 3, 8, 10),
+              imageUrl: 'https://example.org/2.jpg',
+            ),
+          ],
+        ),
       ],
       child: MaterialApp(theme: buildAppTheme(), home: const HomeScreen()),
     ),

@@ -8,16 +8,16 @@ import 'package:matchup/features/tippspiel/providers.dart';
 import 'package:matchup/features/tippspiel/ui/round_selector.dart';
 
 Fixture _fx(String id, DateTime kickoff) => Fixture(
-      id: id,
-      leagueId: 'bl1',
-      season: 2025,
-      round: 1,
-      roundName: 'Spieltag 1',
-      kickoff: kickoff,
-      home: const TeamRef(id: 'h', name: 'Heim', shortName: 'HEI'),
-      away: const TeamRef(id: 'a', name: 'Aus', shortName: 'AUS'),
-      status: FixtureStatus.scheduled,
-    );
+  id: id,
+  leagueId: 'bl1',
+  season: 2025,
+  round: 1,
+  roundName: 'Spieltag 1',
+  kickoff: kickoff,
+  home: const TeamRef(id: 'h', name: 'Heim', shortName: 'HEI'),
+  away: const TeamRef(id: 'a', name: 'Aus', shortName: 'AUS'),
+  status: FixtureStatus.scheduled,
+);
 
 void main() {
   setUpAll(() => initializeDateFormatting('de_DE'));
@@ -33,7 +33,9 @@ void main() {
       ProviderScope(
         overrides: overrides,
         child: MaterialApp(
-          home: Scaffold(body: WeekSelector(weeks: weeks, index: index)),
+          home: Scaffold(
+            body: WeekSelector(weeks: weeks, index: index),
+          ),
         ),
       );
 
@@ -42,27 +44,33 @@ void main() {
     expect(find.textContaining('Woche 2 · 12.–14.'), findsOneWidget);
   });
 
-  testWidgets('Pfeile begrenzt: erste Woche kein Zurück, letzte kein Vor',
-      (tester) async {
+  testWidgets('Pfeile begrenzt: erste Woche kein Zurück, letzte kein Vor', (
+    tester,
+  ) async {
     await tester.pumpWidget(harness(1));
     final left = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.chevron_left));
+      find.widgetWithIcon(IconButton, Icons.chevron_left),
+    );
     final right = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.chevron_right));
+      find.widgetWithIcon(IconButton, Icons.chevron_right),
+    );
     expect(left.onPressed, isNull, reason: 'Woche 1: kein Zurück');
     expect(right.onPressed, isNotNull);
   });
 
-  testWidgets('Vor-Pfeil setzt selectedWeekProvider auf die nächste Woche',
-      (tester) async {
+  testWidgets('Vor-Pfeil setzt selectedWeekProvider auf die nächste Woche', (
+    tester,
+  ) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: Scaffold(body: WeekSelector(weeks: weeks, index: 2)),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(body: WeekSelector(weeks: weeks, index: 2)),
+        ),
       ),
-    ));
+    );
     await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_right));
     expect(container.read(selectedWeekProvider), 3);
   });

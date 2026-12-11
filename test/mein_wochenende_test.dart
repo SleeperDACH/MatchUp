@@ -15,16 +15,16 @@ import 'package:matchup/features/favorites/logic/next_favorite_fixtures.dart';
 /// noch zum vergangenen Wochenende, nachmittags schon zum kommenden.
 
 TeamFixture _f(String heim, DateTime anstoss, {int? tore}) => TeamFixture(
-      id: 'sportmonks:$heim${anstoss.day}${anstoss.hour}',
-      kickoff: anstoss,
-      status: tore == null ? FixtureStatus.scheduled : FixtureStatus.finished,
-      leagueName: 'Bundesliga',
-      round: 3,
-      home: TeamRef(id: heim, name: heim, shortName: heim),
-      away: const TeamRef(id: 'gast', name: 'FC Gast', shortName: 'GAS'),
-      homeScore: tore,
-      awayScore: tore == null ? null : 0,
-    );
+  id: 'sportmonks:$heim${anstoss.day}${anstoss.hour}',
+  kickoff: anstoss,
+  status: tore == null ? FixtureStatus.scheduled : FixtureStatus.finished,
+  leagueName: 'Bundesliga',
+  round: 3,
+  home: TeamRef(id: heim, name: heim, shortName: heim),
+  away: const TeamRef(id: 'gast', name: 'FC Gast', shortName: 'GAS'),
+  homeScore: tore,
+  awayScore: tore == null ? null : 0,
+);
 
 void main() {
   group('fussballWoche', () {
@@ -80,8 +80,10 @@ void main() {
       );
       // Am Samstag ist die Englische Woche vorbei: Das Donnerstagsspiel steht
       // nicht mehr drin, nur das Wochenende.
-      expect([for (final f in spiele) f.home.name],
-          ['Freitag', 'Samstag', 'Sonntag', 'Montag']);
+      expect(
+        [for (final f in spiele) f.home.name],
+        ['Freitag', 'Samstag', 'Sonntag', 'Montag'],
+      );
     });
 
     test('ein Montagabendspiel fällt heraus', () {
@@ -111,8 +113,10 @@ void main() {
         ],
         jetzt: samstag,
       );
-      expect([for (final f in spiele) f.home.name],
-          ['Freitag', 'Samstag', 'Sonntag']);
+      expect(
+        [for (final f in spiele) f.home.name],
+        ['Freitag', 'Samstag', 'Sonntag'],
+      );
     });
 
     test('ohne Spiele im Fenster bleibt es leer', () {
@@ -141,15 +145,17 @@ void main() {
       expect(w.bis, DateTime(2026, 10, 30)); // Freitag 00:00
     });
 
-    test('auch nach dem Pokalspiel bleibt es bis Freitag die Englische Woche',
-        () {
-      final gespielt = _f('Pokal', DateTime(2026, 10, 27, 20, 45), tore: 2);
-      final spiele = wochenendSpiele(
-        fixtures: [liga, gespielt],
-        jetzt: DateTime(2026, 10, 29, 12), // Donnerstag
-      );
-      expect([for (final f in spiele) f.home.name], ['Pokal']);
-    });
+    test(
+      'auch nach dem Pokalspiel bleibt es bis Freitag die Englische Woche',
+      () {
+        final gespielt = _f('Pokal', DateTime(2026, 10, 27, 20, 45), tore: 2);
+        final spiele = wochenendSpiele(
+          fixtures: [liga, gespielt],
+          jetzt: DateTime(2026, 10, 29, 12), // Donnerstag
+        );
+        expect([for (final f in spiele) f.home.name], ['Pokal']);
+      },
+    );
 
     test('ab Freitag zeigt Mein Wochenende nur noch das Wochenende', () {
       final w = favoritenFenster(
@@ -158,7 +164,9 @@ void main() {
       );
       expect(w.englisch, isFalse);
       final spiele = wochenendSpiele(
-          fixtures: [pokal, liga], jetzt: DateTime(2026, 10, 30, 8));
+        fixtures: [pokal, liga],
+        jetzt: DateTime(2026, 10, 30, 8),
+      );
       expect([for (final f in spiele) f.home.name], ['Liga']);
     });
 

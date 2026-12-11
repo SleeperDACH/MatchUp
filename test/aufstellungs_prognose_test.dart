@@ -29,18 +29,18 @@ void main() {
   List<Fixture> saison({
     required FixtureStatus bvbSpiel1,
     required FixtureStatus letztesSpiel1,
-  }) =>
-      [
-        _f(1, bvb, hsv, bvbSpiel1, DateTime(2026, 8, 28, 20, 30)),
-        _f(1, fcb, s04, letztesSpiel1, DateTime(2026, 8, 30, 17, 30)),
-        _f(2, s04, bvb, FixtureStatus.scheduled, DateTime(2026, 9, 5, 15, 30)),
-        _f(2, hsv, fcb, FixtureStatus.scheduled, DateTime(2026, 9, 5, 15, 30)),
-      ];
+  }) => [
+    _f(1, bvb, hsv, bvbSpiel1, DateTime(2026, 8, 28, 20, 30)),
+    _f(1, fcb, s04, letztesSpiel1, DateTime(2026, 8, 30, 17, 30)),
+    _f(2, s04, bvb, FixtureStatus.scheduled, DateTime(2026, 9, 5, 15, 30)),
+    _f(2, hsv, fcb, FixtureStatus.scheduled, DateTime(2026, 9, 5, 15, 30)),
+  ];
 
   test('vor dem Spieltag: das eigene Spiel dieses Spieltags', () {
     final s = saison(
-        bvbSpiel1: FixtureStatus.scheduled,
-        letztesSpiel1: FixtureStatus.scheduled);
+      bvbSpiel1: FixtureStatus.scheduled,
+      letztesSpiel1: FixtureStatus.scheduled,
+    );
     expect(spielFuerPrognose(s, bvb)?.round, 1);
   });
 
@@ -56,8 +56,9 @@ void main() {
     // abgepfiffenen Spiel nichts zu zeigen gab; seit Migration 0118 steht
     // dort die gemeldete Aufstellung samt Bank.
     final s = saison(
-        bvbSpiel1: FixtureStatus.finished,
-        letztesSpiel1: FixtureStatus.scheduled);
+      bvbSpiel1: FixtureStatus.finished,
+      letztesSpiel1: FixtureStatus.scheduled,
+    );
     expect(spielFuerPrognose(s, bvb)?.round, 1);
   });
 
@@ -66,21 +67,25 @@ void main() {
     // Spieltags noch aussteht, darf nichts vorgreifen — auch nicht, wenn
     // andere Partien der Runde schon gelaufen sind.
     final s = saison(
-        bvbSpiel1: FixtureStatus.scheduled,
-        letztesSpiel1: FixtureStatus.finished);
+      bvbSpiel1: FixtureStatus.scheduled,
+      letztesSpiel1: FixtureStatus.finished,
+    );
     expect(spielFuerPrognose(s, bvb)?.round, 1);
   });
 
   test('nach dem Abpfiff des letzten Spiels: Spieltag 2', () {
     final s = saison(
-        bvbSpiel1: FixtureStatus.finished,
-        letztesSpiel1: FixtureStatus.finished);
+      bvbSpiel1: FixtureStatus.finished,
+      letztesSpiel1: FixtureStatus.finished,
+    );
     expect(spielFuerPrognose(s, bvb)?.round, 2);
   });
 
   test('ein laufendes Spiel haelt den Spieltag offen', () {
     final s = saison(
-        bvbSpiel1: FixtureStatus.finished, letztesSpiel1: FixtureStatus.live);
+      bvbSpiel1: FixtureStatus.finished,
+      letztesSpiel1: FixtureStatus.live,
+    );
     expect(aktiveRunde(s), 1);
   });
 
@@ -105,37 +110,50 @@ void main() {
 
   group('Die Elf in Reihen', () {
     PrognoseSpieler sp(String id, int fp, {int? r, int? c}) => PrognoseSpieler(
-        playerId: id,
-        name: id,
-        formationsPosition: fp,
-        reihe: r,
-        spalte: c);
+      playerId: id,
+      name: id,
+      formationsPosition: fp,
+      reihe: r,
+      spalte: c,
+    );
 
     test('aus dem Raster von Sportmonks', () {
       // 4-2-3-1: Reihe 1 Torwart, dann 4, 2, 3, 1.
-      final elf = PrognoseElf(club: 'x', formation: '4-2-3-1', elf: [
-        sp('tw', 1, r: 1, c: 1),
-        for (var i = 0; i < 4; i++) sp('abw$i', 2 + i, r: 2, c: i + 1),
-        for (var i = 0; i < 2; i++) sp('sechs$i', 6 + i, r: 3, c: i + 1),
-        for (var i = 0; i < 3; i++) sp('zehn$i', 8 + i, r: 4, c: i + 1),
-        sp('st', 11, r: 5, c: 1),
-      ]);
+      final elf = PrognoseElf(
+        club: 'x',
+        formation: '4-2-3-1',
+        elf: [
+          sp('tw', 1, r: 1, c: 1),
+          for (var i = 0; i < 4; i++) sp('abw$i', 2 + i, r: 2, c: i + 1),
+          for (var i = 0; i < 2; i++) sp('sechs$i', 6 + i, r: 3, c: i + 1),
+          for (var i = 0; i < 3; i++) sp('zehn$i', 8 + i, r: 4, c: i + 1),
+          sp('st', 11, r: 5, c: 1),
+        ],
+      );
       expect(elf.reihen.map((r) => r.length).toList(), [1, 4, 2, 3, 1]);
       // Innerhalb der Reihe nach Spalte, nicht nach Eingangsreihenfolge.
-      expect(elf.reihen[1].map((s) => s.playerId).toList(),
-          ['abw0', 'abw1', 'abw2', 'abw3']);
+      expect(elf.reihen[1].map((s) => s.playerId).toList(), [
+        'abw0',
+        'abw1',
+        'abw2',
+        'abw3',
+      ]);
     });
 
     test('ohne Raster: nach der Formationszeichenkette geschnitten', () {
-      final elf = PrognoseElf(club: 'x', formation: '3-4-3', elf: [
-        for (var i = 1; i <= 11; i++) sp('p$i', i)
-      ]);
+      final elf = PrognoseElf(
+        club: 'x',
+        formation: '3-4-3',
+        elf: [for (var i = 1; i <= 11; i++) sp('p$i', i)],
+      );
       expect(elf.reihen.map((r) => r.length).toList(), [1, 3, 4, 3]);
     });
 
     test('ohne Raster und ohne Formation: eine Reihe, keiner faellt weg', () {
       final elf = PrognoseElf(
-          club: 'x', elf: [for (var i = 1; i <= 11; i++) sp('p$i', i)]);
+        club: 'x',
+        elf: [for (var i = 1; i <= 11; i++) sp('p$i', i)],
+      );
       expect(elf.reihen.length, 1);
       expect(elf.reihen.first.length, 11);
     });
@@ -143,11 +161,12 @@ void main() {
     test('eine Formation, die nicht aufgeht, verliert niemanden', () {
       // Sportmonks meldet eine Formation, die nicht zu elf Spielern passt —
       // dann ist die Darstellung schief, aber niemand verschwindet.
-      final elf = PrognoseElf(club: 'x', formation: '4-4-1', elf: [
-        for (var i = 1; i <= 11; i++) sp('p$i', i)
-      ]);
-      final gesamt =
-          elf.reihen.fold<int>(0, (n, r) => n + r.length);
+      final elf = PrognoseElf(
+        club: 'x',
+        formation: '4-4-1',
+        elf: [for (var i = 1; i <= 11; i++) sp('p$i', i)],
+      );
+      final gesamt = elf.reihen.fold<int>(0, (n, r) => n + r.length);
       expect(gesamt, 11);
     });
   });
@@ -233,7 +252,7 @@ void _parsen() {
           'formation_position': null,
           'formation': null,
           'updated_at': null,
-        }
+        },
       ];
       final elf = PrognoseElf.ausZeilen('Borussia Dortmund', duenn)!;
       expect(elf.elf.single.name, '');

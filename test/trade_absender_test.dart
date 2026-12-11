@@ -29,30 +29,29 @@ import 'support/schrift.dart';
 /// sondern fällt auf die neutrale Marke zurück.
 
 FantasyPlayer _spieler(String id) => FantasyPlayer(
-      id: id,
-      name: 'Spieler $id',
-      position: PlayerPosition.mid,
-      club: 'FC Bayern München',
-      birthDate: DateTime(1998, 3, 4),
-      nationality: 'DE',
-    );
+  id: id,
+  name: 'Spieler $id',
+  position: PlayerPosition.mid,
+  club: 'FC Bayern München',
+  birthDate: DateTime(1998, 3, 4),
+  nationality: 'DE',
+);
 
 TradeOffer _angebot(String id, String von, String an) => TradeOffer(
-      id: id,
-      leagueId: 'l1',
-      fromManager: von,
-      toManager: an,
-      status: TradeStatus.pending,
-      createdAt: DateTime(2026, 8, 29, 12),
-    );
+  id: id,
+  leagueId: 'l1',
+  fromManager: von,
+  toManager: an,
+  status: TradeStatus.pending,
+  createdAt: DateTime(2026, 8, 29, 12),
+);
 
 const _manager = [
   FantasyManager(userId: 'ich', username: 'SFV03'),
   FantasyManager(userId: 'gegner', username: 'eric', teamName: 'Erics Elf'),
 ];
 
-Widget _karte(String tradeId,
-    {List<FantasyManager> manager = _manager}) {
+Widget _karte(String tradeId, {List<FantasyManager> manager = _manager}) {
   final details = {
     // Eingehend: gegner → ich.
     'rein': (
@@ -74,26 +73,32 @@ Widget _karte(String tradeId,
 
   return ProviderScope(
     overrides: [
-      currentUserProvider.overrideWith((ref) => User(
-            id: 'ich',
-            appMetadata: const {},
-            userMetadata: const {},
-            aud: 'authenticated',
-            createdAt: DateTime(2026).toIso8601String(),
-          )),
-      playerPoolProvider.overrideWith((ref) async => [_spieler('p1'), _spieler('p2')]),
+      currentUserProvider.overrideWith(
+        (ref) => User(
+          id: 'ich',
+          appMetadata: const {},
+          userMetadata: const {},
+          aud: 'authenticated',
+          createdAt: DateTime(2026).toIso8601String(),
+        ),
+      ),
+      playerPoolProvider.overrideWith(
+        (ref) async => [_spieler('p1'), _spieler('p2')],
+      ),
       clubIconsProvider.overrideWith((ref) async => const {}),
       fantasyManagersProvider.overrideWith((ref, id) => Stream.value(manager)),
       tradeDetailProvider.overrideWith((ref, id) async {
-            final d = details[id];
-            return d == null
-                ? null
-                : (trade: d.trade, items: d.items, picks: const <TradePick>[]);
-          }),
+        final d = details[id];
+        return d == null
+            ? null
+            : (trade: d.trade, items: d.items, picks: const <TradePick>[]);
+      }),
     ],
     child: MaterialApp(
       theme: buildAppTheme(),
-      home: Scaffold(body: ListView(children: [TradeCard(tradeId: tradeId)])),
+      home: Scaffold(
+        body: ListView(children: [TradeCard(tradeId: tradeId)]),
+      ),
     ),
   );
 }
@@ -124,8 +129,7 @@ void main() {
     expect(find.textContaining('Trade-Angebot'), findsOneWidget);
   });
 
-  testWidgets('Selbst gestellt: die Karte nennt den Empfänger',
-      (tester) async {
+  testWidgets('Selbst gestellt: die Karte nennt den Empfänger', (tester) async {
     await _zeige(tester, _karte('raus'));
 
     expect(find.text('An Erics Elf'), findsOneWidget);
@@ -135,9 +139,12 @@ void main() {
   testWidgets('Unbekannter Manager: kein geratener Name', (tester) async {
     // Die Liste kennt nur mich — der Handelspartner hat die Liga verlassen.
     await _zeige(
-        tester,
-        _karte('rein',
-            manager: const [FantasyManager(userId: 'ich', username: 'SFV03')]));
+      tester,
+      _karte(
+        'rein',
+        manager: const [FantasyManager(userId: 'ich', username: 'SFV03')],
+      ),
+    );
 
     expect(find.text('Trade-Angebot'), findsOneWidget);
     expect(find.textContaining('Von '), findsNothing);

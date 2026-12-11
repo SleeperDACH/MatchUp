@@ -80,8 +80,9 @@ void main() {
     );
   });
 
-  testWidgets('Ohne eingerichtete Anbieter bleibt das Formular allein',
-      (tester) async {
+  testWidgets('Ohne eingerichtete Anbieter bleibt das Formular allein', (
+    tester,
+  ) async {
     await tester.pumpWidget(_screen(google: false, apple: false));
     await tester.pumpAndSettle();
 
@@ -95,8 +96,9 @@ void main() {
     expect(find.text('Willkommen zurück'), findsNothing);
   });
 
-  testWidgets('Apple allein — kein Platzhalter, wo Google fehlt',
-      (tester) async {
+  testWidgets('Apple allein — kein Platzhalter, wo Google fehlt', (
+    tester,
+  ) async {
     await tester.pumpWidget(_screen(google: false, apple: true));
     await tester.pumpAndSettle();
 
@@ -105,15 +107,17 @@ void main() {
     expect(find.byType(SocialDivider), findsOneWidget);
   });
 
-  testWidgets('Wer schon angemeldet war, landet auf „Anmelden"',
-      (tester) async {
+  testWidgets('Wer schon angemeldet war, landet auf „Anmelden"', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2100);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-        _screen(google: true, apple: true, email: 'felix@example.de'));
+      _screen(google: true, apple: true, email: 'felix@example.de'),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Willkommen zurück'), findsOneWidget);
     expect(find.text('Passwort vergessen?'), findsOneWidget);
@@ -132,8 +136,9 @@ void main() {
     );
   });
 
-  testWidgets('„Erst mal reinschauen" steht unter dem Formular',
-      (tester) async {
+  testWidgets('„Erst mal reinschauen" steht unter dem Formular', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1206, 2622);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -146,8 +151,10 @@ void main() {
     await tester.pumpWidget(_screen(google: true, apple: true));
     await tester.pumpAndSettle();
     expect(find.text('ERST MAL REINSCHAUEN'), findsOneWidget);
-    expect(tester.getBottomLeft(find.text('ERST MAL REINSCHAUEN')).dy,
-        lessThan(874 - 34));
+    expect(
+      tester.getBottomLeft(find.text('ERST MAL REINSCHAUEN')).dy,
+      lessThan(874 - 34),
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/login_iphone.png'),

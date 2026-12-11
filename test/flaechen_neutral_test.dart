@@ -28,9 +28,13 @@ void main() {
         'surfaceBright': s.surfaceBright,
       };
       flaechen.forEach((name, c) {
-        expect(c.g > c.r && c.g > c.b, isFalse,
-            reason: '$name ist bei $helligkeit grün gestochen '
-                '(r=${c.r}, g=${c.g}, b=${c.b})');
+        expect(
+          c.g > c.r && c.g > c.b,
+          isFalse,
+          reason:
+              '$name ist bei $helligkeit grün gestochen '
+              '(r=${c.r}, g=${c.g}, b=${c.b})',
+        );
       });
     }
   });

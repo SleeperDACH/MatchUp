@@ -21,8 +21,10 @@ void main() {
   });
 
   test('Suche trifft Begriff und Text, ohne Groß/Klein', () {
-    expect(glossarSuche('waiver').map((g) => g.e.titel),
-        containsAll(['Waiver', 'Waiver-Priorität']));
+    expect(
+      glossarSuche('waiver').map((g) => g.e.titel),
+      containsAll(['Waiver', 'Waiver-Priorität']),
+    );
     expect(glossarSuche('ÄLTESTE'), hasLength(1)); // nur „Form"
     expect(glossarSuche(''), hasLength(glossar.length));
   });
@@ -46,14 +48,18 @@ void main() {
     tester.view.physicalSize = const Size(402 * 3, 874 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: const GlossarScreen(),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        home: const GlossarScreen(),
+      ),
+    );
     expect(find.text('Draft'), findsOneWidget);
     await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('goldens/glossar.png'));
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/glossar.png'),
+    );
 
     await tester.enterText(find.byType(TextField), 'snake');
     await tester.pump();

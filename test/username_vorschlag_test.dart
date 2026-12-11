@@ -29,15 +29,18 @@ void main() {
     });
 
     test('fällt auf den Teil vor dem @ zurück', () {
-      expect(nutzernameVorschlag(email: 'tippkoenig@example.com'),
-          'tippkoenig');
+      expect(
+        nutzernameVorschlag(email: 'tippkoenig@example.com'),
+        'tippkoenig',
+      );
     });
 
     // Apple gibt bei „E-Mail verbergen" eine Wegwerfadresse und keinen Namen.
     // Übrig bleibt die Kennung davor — hässlich, aber gültig und eindeutig.
     test('kommt mit Apples verborgener E-Mail zurecht', () {
-      final name =
-          nutzernameVorschlag(email: 'ab12cd34ef@privaterelay.appleid.com');
+      final name = nutzernameVorschlag(
+        email: 'ab12cd34ef@privaterelay.appleid.com',
+      );
       expect(name, 'ab12cd34ef');
       expect(name.length, lessThanOrEqualTo(maxNutzernameLaenge));
     });

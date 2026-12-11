@@ -2,21 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matchup/core/models/models.dart';
 import 'package:matchup/features/tippspiel/logic/team_form.dart';
 
-Fixture _spiel(int tag, String heim, String gast, int? h, int? g,
-        {FixtureStatus status = FixtureStatus.finished}) =>
-    Fixture(
-      id: 'sportmonks:$tag$heim$gast',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: tag,
-      roundName: '$tag. Spieltag',
-      kickoff: DateTime.utc(2026, 9, tag),
-      home: TeamRef(id: heim, name: heim, shortName: heim),
-      away: TeamRef(id: gast, name: gast, shortName: gast),
-      status: status,
-      homeScore: h,
-      awayScore: g,
-    );
+Fixture _spiel(
+  int tag,
+  String heim,
+  String gast,
+  int? h,
+  int? g, {
+  FixtureStatus status = FixtureStatus.finished,
+}) => Fixture(
+  id: 'sportmonks:$tag$heim$gast',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: tag,
+  roundName: '$tag. Spieltag',
+  kickoff: DateTime.utc(2026, 9, tag),
+  home: TeamRef(id: heim, name: heim, shortName: heim),
+  away: TeamRef(id: gast, name: gast, shortName: gast),
+  status: status,
+  homeScore: h,
+  awayScore: g,
+);
 
 void main() {
   final saison = [

@@ -21,32 +21,37 @@ import 'support/schrift.dart';
 /// diese Datei an mehreren Stellen: Was keine Vorschau hat, sieht sich niemand
 /// an.
 TipRound _runde() => TipRound(
-      id: 'r1',
-      name: 'MatchUp! Tipprunde',
-      leagueId: 'bundesliga',
-      season: 2026,
-      inviteCode: 'ABC123',
-      scoring: ScoringRules.kicktippDefault,
-      createdBy: 'ich',
-    );
+  id: 'r1',
+  name: 'MatchUp! Tipprunde',
+  leagueId: 'bundesliga',
+  season: 2026,
+  inviteCode: 'ABC123',
+  scoring: ScoringRules.kicktippDefault,
+  createdBy: 'ich',
+);
 
-Fixture _fx(String id, String h, String a,
-        {int? hs, int? as, bool live = false}) =>
-    Fixture(
-      id: id,
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: 3,
-      roundName: 'Spieltag 3',
-      kickoff: DateTime(2026, 9, 12, 20, 30),
-      home: TeamRef(id: h, name: h, shortName: h.substring(0, 3)),
-      away: TeamRef(id: a, name: a, shortName: a.substring(0, 3)),
-      homeScore: hs,
-      awayScore: as,
-      status: live
-          ? FixtureStatus.live
-          : (hs == null ? FixtureStatus.scheduled : FixtureStatus.finished),
-    );
+Fixture _fx(
+  String id,
+  String h,
+  String a, {
+  int? hs,
+  int? as,
+  bool live = false,
+}) => Fixture(
+  id: id,
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: 3,
+  roundName: 'Spieltag 3',
+  kickoff: DateTime(2026, 9, 12, 20, 30),
+  home: TeamRef(id: h, name: h, shortName: h.substring(0, 3)),
+  away: TeamRef(id: a, name: a, shortName: a.substring(0, 3)),
+  homeScore: hs,
+  awayScore: as,
+  status: live
+      ? FixtureStatus.live
+      : (hs == null ? FixtureStatus.scheduled : FixtureStatus.finished),
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -88,12 +93,24 @@ void main() {
     final tipps = <MemberTip>[
       for (final (i, _) in namen.indexed) ...[
         MemberTip(
-            userId: 'm$i', fixtureId: 'f1', homeGoals: 2, awayGoals: i % 3),
+          userId: 'm$i',
+          fixtureId: 'f1',
+          homeGoals: 2,
+          awayGoals: i % 3,
+        ),
         MemberTip(
-            userId: 'm$i', fixtureId: 'f2', homeGoals: i % 2, awayGoals: 0),
+          userId: 'm$i',
+          fixtureId: 'f2',
+          homeGoals: i % 2,
+          awayGoals: 0,
+        ),
         if (i != 2)
           MemberTip(
-              userId: 'm$i', fixtureId: 'f3', homeGoals: 3 - (i % 2), awayGoals: 1),
+            userId: 'm$i',
+            fixtureId: 'f3',
+            homeGoals: 3 - (i % 2),
+            awayGoals: 1,
+          ),
         if (i < 4)
           MemberTip(userId: 'm$i', fixtureId: 'f4', homeGoals: 1, awayGoals: 1),
       ],
@@ -102,13 +119,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'm0',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'm0',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           currentRoundProvider.overrideWith((ref) async => 3),
           selectedRoundProvider.overrideWith((ref) => 3),
           roundFixturesProvider.overrideWith((ref, r) async => spiele),
@@ -128,14 +147,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    await expectLater(find.byType(TipsTableTab),
-        matchesGoldenFile('goldens/tipp_tabelle_vorschau.png'));
+    await expectLater(
+      find.byType(TipsTableTab),
+      matchesGoldenFile('goldens/tipp_tabelle_vorschau.png'),
+    );
 
     // **Rot sagt „läuft", ohne es hinzuschreiben.** Unter dem Live-Stand stand
     // zusätzlich „● LIVE" in 9 Punkt — dieselbe Auskunft ein zweites Mal, in
     // einer Kopfzeile, die schon Paarung und Ergebnis trägt.
-    expect(find.textContaining('LIVE'), findsNothing,
-        reason: 'der rote Stand trägt den Zustand allein');
+    expect(
+      find.textContaining('LIVE'),
+      findsNothing,
+      reason: 'der rote Stand trägt den Zustand allein',
+    );
 
     // **Der Einladungscode wohnt in den Einstellungen**, nicht über der
     // Rangliste: Man braucht ihn einmal beim Anlegen, die Tabelle sieht man

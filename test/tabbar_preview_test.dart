@@ -13,9 +13,9 @@ import 'package:matchup/app/widgets/segmented_tab_bar.dart';
 void main() {
   testWidgets('Vorschau: Segment-Tableiste', (tester) async {
     Widget leiste(List<String> titel) => DefaultTabController(
-          length: titel.length,
-          child: SegmentedTabBar(tabs: [for (final t in titel) Tab(text: t)]),
-        );
+      length: titel.length,
+      child: SegmentedTabBar(tabs: [for (final t in titel) Tab(text: t)]),
+    );
 
     await tester.pumpWidget(
       MaterialApp(
@@ -34,31 +34,41 @@ void main() {
                   color: MatchUpColors.base,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    leiste(
-                        ['Übersicht', 'Aufstellung', 'Statistik', 'Tabelle']),
-                    const SizedBox(height: 10),
-                    leiste(['Übersicht', 'Aufstellung', 'Statistik']),
-                    const SizedBox(height: 10),
-                    // Fantasy-Liga und Draft-Raum: Symbol über dem Text.
-                    DefaultTabController(
-                      length: 4,
-                      child: SegmentedTabBar(tabs: const [
-                        Tab(
-                            icon: Icon(Icons.dashboard_outlined, size: 20),
-                            text: 'Übersicht'),
-                        Tab(
-                            icon: Icon(Icons.swap_horiz, size: 20),
-                            text: 'MatchUp'),
-                        Tab(
-                            icon: Icon(Icons.shield_outlined, size: 20),
-                            text: 'Kader'),
-                        Tab(
-                            icon: Icon(Icons.leaderboard_outlined, size: 20),
-                            text: 'Tabelle'),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      leiste([
+                        'Übersicht',
+                        'Aufstellung',
+                        'Statistik',
+                        'Tabelle',
                       ]),
-                    ),
+                      const SizedBox(height: 10),
+                      leiste(['Übersicht', 'Aufstellung', 'Statistik']),
+                      const SizedBox(height: 10),
+                      // Fantasy-Liga und Draft-Raum: Symbol über dem Text.
+                      DefaultTabController(
+                        length: 4,
+                        child: SegmentedTabBar(
+                          tabs: const [
+                            Tab(
+                              icon: Icon(Icons.dashboard_outlined, size: 20),
+                              text: 'Übersicht',
+                            ),
+                            Tab(
+                              icon: Icon(Icons.swap_horiz, size: 20),
+                              text: 'MatchUp',
+                            ),
+                            Tab(
+                              icon: Icon(Icons.shield_outlined, size: 20),
+                              text: 'Kader',
+                            ),
+                            Tab(
+                              icon: Icon(Icons.leaderboard_outlined, size: 20),
+                              text: 'Tabelle',
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -69,7 +79,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await expectLater(find.byKey(const Key('preview')),
-        matchesGoldenFile('goldens/tabbar_preview.png'));
+    await expectLater(
+      find.byKey(const Key('preview')),
+      matchesGoldenFile('goldens/tabbar_preview.png'),
+    );
   });
 }

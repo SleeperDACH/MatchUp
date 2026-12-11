@@ -101,58 +101,71 @@ void main() {
         kickoff: jetzt.add(const Duration(days: 2)),
         home: const TeamRef(id: bvb, name: bvb, shortName: 'BVB'),
         away: const TeamRef(
-            id: 'FC Augsburg', name: 'FC Augsburg', shortName: 'FCA'),
+          id: 'FC Augsburg',
+          name: 'FC Augsburg',
+          shortName: 'FCA',
+        ),
         status: FixtureStatus.scheduled,
       ),
     ];
   }
 
   Widget rahmen(Map<String, PlayerAbsence> ausfaelle) => ProviderScope(
-        overrides: [
-          fantasyLeagueRepositoryProvider.overrideWithValue(
-            _StillesRepo(SupabaseClient(
-              'http://localhost',
-              'anon',
-              authOptions: const AuthClientOptions(autoRefreshToken: false),
-            )),
-          ),
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
-          playerPoolProvider.overrideWith((ref) async => pool),
-          clubIconsProvider.overrideWith((ref) async => const {}),
-          fantasyAufstellungsRundeProvider.overrideWith((ref) async => 1),
-          leagueRosterProvider.overrideWith((ref, id) => Stream.value([
-                for (final p in pool)
-                  RosterEntry(
-                      managerId: 'ich', playerId: p.id, acquiredVia: 'draft'),
-              ])),
-          leagueLineupsProvider.overrideWith((ref, id) => Stream.value([
-                FantasyLineup(
-                  managerId: 'ich',
-                  round: 1,
-                  playerIds: {for (final p in elf) p.id},
-                ),
-              ])),
-          roundStatsProvider.overrideWith(
-              (ref, round) async => const <String, PlayerMatchStats>{}),
-          fantasySeasonFixturesProvider.overrideWith((ref) async => spiele()),
-          absencesProvider.overrideWith((ref) => Stream.value(ausfaelle)),
-        ],
-        child: MaterialApp(
-          theme: buildAppTheme(),
-          home: Scaffold(
-            body: SingleChildScrollView(child: LineupEditor(league: liga)),
+    overrides: [
+      fantasyLeagueRepositoryProvider.overrideWithValue(
+        _StillesRepo(
+          SupabaseClient(
+            'http://localhost',
+            'anon',
+            authOptions: const AuthClientOptions(autoRefreshToken: false),
           ),
         ),
-      );
+      ),
+      currentUserProvider.overrideWith(
+        (ref) => User(
+          id: 'ich',
+          appMetadata: const {},
+          userMetadata: const {},
+          aud: 'authenticated',
+          createdAt: DateTime(2026).toIso8601String(),
+        ),
+      ),
+      playerPoolProvider.overrideWith((ref) async => pool),
+      clubIconsProvider.overrideWith((ref) async => const {}),
+      fantasyAufstellungsRundeProvider.overrideWith((ref) async => 1),
+      leagueRosterProvider.overrideWith(
+        (ref, id) => Stream.value([
+          for (final p in pool)
+            RosterEntry(managerId: 'ich', playerId: p.id, acquiredVia: 'draft'),
+        ]),
+      ),
+      leagueLineupsProvider.overrideWith(
+        (ref, id) => Stream.value([
+          FantasyLineup(
+            managerId: 'ich',
+            round: 1,
+            playerIds: {for (final p in elf) p.id},
+          ),
+        ]),
+      ),
+      roundStatsProvider.overrideWith(
+        (ref, round) async => const <String, PlayerMatchStats>{},
+      ),
+      fantasySeasonFixturesProvider.overrideWith((ref) async => spiele()),
+      absencesProvider.overrideWith((ref) => Stream.value(ausfaelle)),
+    ],
+    child: MaterialApp(
+      theme: buildAppTheme(),
+      home: Scaffold(
+        body: SingleChildScrollView(child: LineupEditor(league: liga)),
+      ),
+    ),
+  );
 
   Future<SemanticsHandle> zeichne(
-      WidgetTester tester, Map<String, PlayerAbsence> ausfaelle) async {
+    WidgetTester tester,
+    Map<String, PlayerAbsence> ausfaelle,
+  ) async {
     // **Ohne diesen Griff gibt es im Test gar keinen Semantik-Baum** —
     // `find.bySemanticsLabel` fände dann auch dort nichts, wo ein Label steht,
     // und der Test hätte eine Lücke gemeldet, die es nicht gibt.
@@ -172,17 +185,24 @@ void main() {
     return semantik;
   }
 
-  testWidgets('Bank: verletzt und gesperrt stehen an der Karte',
-      (tester) async {
+  testWidgets('Bank: verletzt und gesperrt stehen an der Karte', (
+    tester,
+  ) async {
     final vorher = AppConfig.supabaseInitialized;
     AppConfig.supabaseInitialized = true;
     addTearDown(() => AppConfig.supabaseInitialized = vorher);
 
     final semantik = await zeichne(tester, {
       'b2': const PlayerAbsence(
-          playerId: 'b2', gesperrt: true, grundQuelle: 'Red Card Suspension'),
+        playerId: 'b2',
+        gesperrt: true,
+        grundQuelle: 'Red Card Suspension',
+      ),
       'b3': const PlayerAbsence(
-          playerId: 'b3', gesperrt: false, grundQuelle: 'Hamstring Injury'),
+        playerId: 'b3',
+        gesperrt: false,
+        grundQuelle: 'Hamstring Injury',
+      ),
     });
 
     // Zwei Bankspieler, zwei Zeichen — und kein drittes für die Elf.

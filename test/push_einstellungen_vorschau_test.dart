@@ -64,15 +64,18 @@ void main() {
     );
   });
 
-  testWidgets('Ein Bereich öffnet seine Schalter, und nur seine',
-      (tester) async {
+  testWidgets('Ein Bereich öffnet seine Schalter, und nur seine', (
+    tester,
+  ) async {
     await baue(tester);
     await tester.tap(find.text('Live'));
     await tester.pumpAndSettle();
 
     expect(find.byType(PushBereichScreen), findsOneWidget);
-    expect(find.byType(SwitchListTile),
-        findsNWidgets(PushKategorie.imBereich(PushBereich.live).length));
+    expect(
+      find.byType(SwitchListTile),
+      findsNWidgets(PushKategorie.imBereich(PushBereich.live).length),
+    );
     // Darüber der Weg zu Vereinen und Ligen ohne Favorit (0142).
     expect(find.text('Vereine & Ligen'), findsOneWidget);
     expect(find.text('Nur Favoriten'), findsOneWidget);

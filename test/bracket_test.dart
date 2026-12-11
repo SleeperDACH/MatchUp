@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matchup/features/fantasy/logic/bracket.dart';
 
 /// Hilfsfunktion: Endplatzierung als Liste von managerIds (null = offen).
-List<String?> _order(PlayoffBracket b) =>
-    [for (final p in b.placements) p.managerId];
+List<String?> _order(PlayoffBracket b) => [
+  for (final p in b.placements) p.managerId,
+];
 
 void main() {
   group('buildPlayoffBracket — 6 Teams, 4 Playoff, 1 Woche', () {
@@ -46,8 +47,10 @@ void main() {
       // 2 Teams → 1 Runde (Spiel um Platz 5).
       expect(b.consolation.length, 1);
       expect(b.consolation.first.matches.single.label, 'Spiel um Platz 5');
-      expect(b.winners.last.matches.map((m) => m.label),
-          containsAll(['Finale', 'Spiel um Platz 3']));
+      expect(
+        b.winners.last.matches.map((m) => m.label),
+        containsAll(['Finale', 'Spiel um Platz 3']),
+      );
     });
 
     test('offene Runde → betroffene Plätze bleiben unbestimmt', () {

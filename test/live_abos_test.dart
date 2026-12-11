@@ -41,7 +41,11 @@ void main() {
 
     test('Wettbewerbe passen zum Check der Datenbank', () {
       expect(LiveAbos.wettbewerbe.map((l) => l.id).toSet(), {
-        'bundesliga', 'bundesliga2', 'liga3', 'frauen_bundesliga', 'dfb_pokal',
+        'bundesliga',
+        'bundesliga2',
+        'liga3',
+        'frauen_bundesliga',
+        'dfb_pokal',
       });
     });
   });
@@ -50,21 +54,25 @@ void main() {
     tester.view.physicalSize = const Size(402 * 3, 640 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        liveAbosProvider.overrideWith((ref) async => abos),
-        leagueTeamsProvider
-            .overrideWith((ref, id) => const AsyncValue.data(_teams)),
-        favoritesProvider.overrideWith((ref) => _FesteFavoriten([
-              Favorite.team(_teams.first, 'bundesliga'),
-            ])),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        home: const LiveAboLigaScreen(liga: Leagues.bundesliga),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          liveAbosProvider.overrideWith((ref) async => abos),
+          leagueTeamsProvider.overrideWith(
+            (ref, id) => const AsyncValue.data(_teams),
+          ),
+          favoritesProvider.overrideWith(
+            (ref) =>
+                _FesteFavoriten([Favorite.team(_teams.first, 'bundesliga')]),
+          ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(),
+          home: const LiveAboLigaScreen(liga: Leagues.bundesliga),
+        ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);
@@ -80,12 +88,17 @@ void main() {
     final s = schalter(tester);
     expect(s, hasLength(4));
     expect(s[0].value, isFalse);
-    expect(find.byIcon(Icons.check), findsOneWidget,
-        reason: 'Favorit meldet ohnehin');
+    expect(
+      find.byIcon(Icons.check),
+      findsOneWidget,
+      reason: 'Favorit meldet ohnehin',
+    );
     expect(s[1].value, isTrue);
     expect(s[2].value, isFalse);
     await expectLater(
-        find.byType(Scaffold), matchesGoldenFile('goldens/live_abos_liga.png'));
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/live_abos_liga.png'),
+    );
   });
 
   testWidgets('Ganze Liga: jeder Verein an und gesperrt', (tester) async {

@@ -27,10 +27,10 @@ void main() {
   group('resetPicks', () {
     test('Snake: Runde 1 vorwärts, Runde 2 rückwärts', () {
       final alle = resetPicks(reihenfolge: folge, runden: 2, rechte: const {});
-      expect([for (final p in alle) '${p.code}:${p.ursprung}'], [
-        '1.01:c', '1.02:b', '1.03:a',
-        '2.01:a', '2.02:b', '2.03:c',
-      ]);
+      expect(
+        [for (final p in alle) '${p.code}:${p.ursprung}'],
+        ['1.01:c', '1.02:b', '1.03:a', '2.01:a', '2.02:b', '2.03:c'],
+      );
       expect(alle.every((p) => p.besitzer == p.ursprung), isTrue);
     });
 
@@ -39,8 +39,10 @@ void main() {
         DraftRecht(runde: 1, ursprung: 'c', besitzer: 'a'),
       ]);
       final alle = resetPicks(reihenfolge: folge, runden: 2, rechte: rechte);
-      expect([for (final p in picksVon(alle, 'a')) p.code],
-          ['1.01', '1.03', '2.01']);
+      expect(
+        [for (final p in picksVon(alle, 'a')) p.code],
+        ['1.01', '1.03', '2.01'],
+      );
       expect([for (final p in picksVon(alle, 'c')) p.code], ['2.03']);
       expect(alle.first.gehandelt, isTrue);
     });
@@ -54,14 +56,20 @@ void main() {
       ]);
       // Heute ist Big Bang Letzter: Der Pick ist die 1.01.
       final heute = resetPicks(
-          reihenfolge: const ['c', 'b', 'a'], runden: 1, rechte: rechte);
+        reihenfolge: const ['c', 'b', 'a'],
+        runden: 1,
+        rechte: rechte,
+      );
       final vorher = heute.firstWhere((p) => p.ursprung == 'c');
       expect(vorher.code, '1.01');
       expect(vorher.besitzer, 'a');
       // Big Bang klettert nach oben: derselbe Pick ist jetzt die 1.03 —
       // und gehört weiter SFV.
       final spaeter = resetPicks(
-          reihenfolge: const ['b', 'a', 'c'], runden: 1, rechte: rechte);
+        reihenfolge: const ['b', 'a', 'c'],
+        runden: 1,
+        rechte: rechte,
+      );
       final nachher = spaeter.firstWhere((p) => p.ursprung == 'c');
       expect(nachher.code, '1.03');
       expect(nachher.besitzer, 'a');
@@ -72,7 +80,11 @@ void main() {
       expect(offen.titel, 'Runde 1 · Big Bang');
       expect(offen.zusatz, 'aktuell 1.01');
       final fest = pickBeschriftung(
-          runde: 1, team: 'Big Bang', code: '1.11', fest: true);
+        runde: 1,
+        team: 'Big Bang',
+        code: '1.11',
+        fest: true,
+      );
       expect(fest.titel, 'Pick 1.11');
       expect(fest.zusatz, 'Runde 1 · Big Bang');
     });
@@ -113,28 +125,29 @@ void main() {
       bool reset = true,
       DraftStatus status = DraftStatus.done,
       DateTime? erfolgt,
-    }) =>
-        FantasyLeague(
-          id: 'l',
-          name: 'L',
-          mode: FantasyMode.liga,
-          season: 2026,
-          pickTime: DraftPickTime.h2,
-          scoring: const FantasyScoringRules(),
-          roster: RosterConfig.standard,
-          inviteCode: 'X',
-          draftStatus: status,
-          createdBy: 'a',
-          resetAktiv: reset,
-          resetErfolgtAt: erfolgt,
-        );
+    }) => FantasyLeague(
+      id: 'l',
+      name: 'L',
+      mode: FantasyMode.liga,
+      season: 2026,
+      pickTime: DraftPickTime.h2,
+      scoring: const FantasyScoringRules(),
+      roster: RosterConfig.standard,
+      inviteCode: 'X',
+      draftStatus: status,
+      createdBy: 'a',
+      resetAktiv: reset,
+      resetErfolgtAt: erfolgt,
+    );
     expect(picksHandelbar(liga()), isTrue);
     expect(picksHandelbar(liga(reset: false)), isFalse);
     expect(picksHandelbar(liga(status: DraftStatus.setup)), isFalse);
     expect(picksHandelbar(liga(erfolgt: DateTime(2026, 12, 24))), isFalse);
   });
 
-  testWidgets('Vorschau: Board mit gehandeltem Pick, eigene Picks', (tester) async {
+  testWidgets('Vorschau: Board mit gehandeltem Pick, eigene Picks', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(402 * 3, 760 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -162,66 +175,78 @@ void main() {
       resetAktiv: true,
     );
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        currentUserProvider.overrideWith((ref) => User(
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWith(
+            (ref) => User(
               id: 'a',
               appMetadata: const {},
               userMetadata: const {},
               aud: 'authenticated',
               createdAt: DateTime(2026).toIso8601String(),
-            )),
-        fantasyManagersProvider
-            .overrideWith((ref, id) => Stream.value(managers)),
-        resetPicksProvider.overrideWith((ref, id) =>
-            resetPicks(reihenfolge: folge, runden: 4, rechte: rechte)),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        home: Scaffold(
-          body: Column(
-            children: [
-              SizedBox(
-                height: 300,
-                child: DraftBoard(
-                  picks: const [],
-                  playerById: const {},
-                  managers: managers,
-                  maxTeams: 3,
-                  rounds: 4,
-                  currentManagerId: null,
-                  currentRound: 0,
-                  myId: 'a',
-                  showPlaceholders: false,
-                  rechte: rechte,
+            ),
+          ),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(managers),
+          ),
+          resetPicksProvider.overrideWith(
+            (ref, id) =>
+                resetPicks(reihenfolge: folge, runden: 4, rechte: rechte),
+          ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(),
+          home: Scaffold(
+            body: Column(
+              children: [
+                SizedBox(
+                  height: 300,
+                  child: DraftBoard(
+                    picks: const [],
+                    playerById: const {},
+                    managers: managers,
+                    maxTeams: 3,
+                    rounds: 4,
+                    currentManagerId: null,
+                    currentRound: 0,
+                    myId: 'a',
+                    showPlaceholders: false,
+                    rechte: rechte,
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: MeinePicks(league: liga, kompakt: true),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: MeinePicks(league: liga),
-              ),
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: PickKachel(
-                    runde: 1, team: 'lennart', code: '1.01', hervor: true),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: MeinePicks(league: liga, kompakt: true),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: MeinePicks(league: liga),
+                ),
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: PickKachel(
+                    runde: 1,
+                    team: 'lennart',
+                    code: '1.01',
+                    hervor: true,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     expect(tester.takeException(), isNull);
 
     // **Kopf und Felder fluchten** — der Kopf trug einmal mehr Außenabstand,
     // und je Spalte verrutschte das Raster um einen Punkt.
     Rect kasten(Finder text) => tester.getRect(
-        find.ancestor(of: text, matching: find.byType(Container)).first);
+      find.ancestor(of: text, matching: find.byType(Container)).first,
+    );
     for (final (kopf, feld) in [
       ('lennart', '1.01'),
       ('eric', '1.02'),
@@ -245,6 +270,8 @@ void main() {
     expect(find.textContaining('1 abgegeben'), findsOneWidget);
 
     await expectLater(
-        find.byType(Scaffold), matchesGoldenFile('goldens/picks_handeln.png'));
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/picks_handeln.png'),
+    );
   });
 }

@@ -84,6 +84,10 @@ class TippUebersicht {
     // [members] dort nur der Ausschnitt ist.
     Map<String, int>? raenge,
     int? mitgliederGesamt,
+    // Globales Tippspiel: Spieltag vom Server (0171) — Plätze und Punkte des
+    // Ausschnitts, dazu dessen Mitglieder für die Namen.
+    List<RanglistenZeile>? spieltagServer,
+    List<RoundMember> spieltagMitglieder = const [],
   }) {
     final totals = totalPointsByMember(
       members: members,
@@ -140,7 +144,23 @@ class TippUebersicht {
             frozenOdds: frozenOdds,
           );
     final spieltag = <UebersichtPlatz>[];
-    if (stWoche != null && raenge == null) {
+    if (stWoche != null && spieltagServer != null) {
+      final namen = {
+        for (final m in [...spieltagMitglieder, ...members]) m.userId: m,
+      };
+      for (final z in spieltagServer) {
+        final m = namen[z.userId];
+        if (m == null) continue;
+        spieltag.add(
+          UebersichtPlatz(
+            rang: z.platz,
+            mitglied: m,
+            punkte: z.punkte,
+            ich: z.userId == myId,
+          ),
+        );
+      }
+    } else if (stWoche != null && raenge == null) {
       final stRaenge = ranksByPoints(members, stPunkte);
       final reihe = [...members]
         ..sort((a, b) {
@@ -175,7 +195,10 @@ class TippUebersicht {
       );
       // Dieselbe Zahl wie in der Spieltag-Liste, nicht die Tipp-Woche —
       // sonst stünde dort „+5" und darüber „0 diese Woche".
-      wochePunkte = stPunkte[ich.userId] ?? 0;
+      wochePunkte =
+          spieltag.where((p) => p.ich).firstOrNull?.punkte ??
+          stPunkte[ich.userId] ??
+          0;
       final meine = {
         for (final t in tips)
           if (t.userId == ich.userId) t.fixtureId,

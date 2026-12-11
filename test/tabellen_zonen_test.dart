@@ -14,8 +14,9 @@ import 'support/schrift.dart';
 void main() {
   setUpAll(ladeSchrift);
 
-  List<TabellenZone?> zonen(String liga, int teams) =>
-      [for (var r = 1; r <= teams; r++) tabellenZone(liga, r, teams)];
+  List<TabellenZone?> zonen(String liga, int teams) => [
+    for (var r = 1; r <= teams; r++) tabellenZone(liga, r, teams),
+  ];
 
   test('Bundesliga: Meister, CL, EL, Conference, Relegation, Abstieg', () {
     final z = zonen('bundesliga', 18);
@@ -31,8 +32,11 @@ void main() {
   test('2. Bundesliga: kein Europa, Aufstieg und Relegation oben', () {
     final z = zonen('bundesliga2', 18);
     expect(z, isNot(contains(TabellenZone.championsLeague)));
-    expect(z, isNot(contains(TabellenZone.meister)),
-        reason: 'kein Meister-Strich in der 2. Liga');
+    expect(
+      z,
+      isNot(contains(TabellenZone.meister)),
+      reason: 'kein Meister-Strich in der 2. Liga',
+    );
     expect(z[0], TabellenZone.aufstieg);
     expect(z[1], TabellenZone.aufstieg);
     expect(z[2], TabellenZone.relegation);
@@ -86,26 +90,30 @@ void main() {
           points: 40 - 2 * r,
         ),
     ];
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: Scaffold(
-        body: ListView(
-          children: [
-            for (final row in rows)
-              TabellenZeile(
-                row: row,
-                eigene: row.rank == 9,
-                zone: tabellenZone('bundesliga', row.rank, rows.length),
-              ),
-            const ZonenLegende(leagueId: 'bundesliga', teams: 18),
-          ],
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              for (final row in rows)
+                TabellenZeile(
+                  row: row,
+                  eigene: row.rank == 9,
+                  zone: tabellenZone('bundesliga', row.rank, rows.length),
+                ),
+              const ZonenLegende(leagueId: 'bundesliga', teams: 18),
+            ],
+          ),
         ),
       ),
-    ));
+    );
     expect(find.text('Champions League'), findsOneWidget);
     expect(find.text('Abstieg'), findsOneWidget);
     await expectLater(
-        find.byType(Scaffold), matchesGoldenFile('goldens/tabellen_zonen.png'));
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/tabellen_zonen.png'),
+    );
   });
 }

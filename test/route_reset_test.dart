@@ -8,11 +8,11 @@ import 'package:matchup/app/widgets/route_reset.dart';
 
 /// Baut das Gate nach: erste Route = [wert] entscheidet über den Inhalt.
 Widget _app(String? wert) => MaterialApp(
-      home: RouteReset<String?>(
-        wert: wert,
-        child: Scaffold(body: Text(wert == null ? 'Login' : 'Shell $wert')),
-      ),
-    );
+  home: RouteReset<String?>(
+    wert: wert,
+    child: Scaffold(body: Text(wert == null ? 'Login' : 'Shell $wert')),
+  ),
+);
 
 void main() {
   testWidgets('Abmelden räumt aufgeschobene Screens weg', (tester) async {
@@ -33,8 +33,9 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
   });
 
-  testWidgets('Kontowechsel räumt auch einen zweiten Login weg',
-      (tester) async {
+  testWidgets('Kontowechsel räumt auch einen zweiten Login weg', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(null));
     final nav = tester.state<NavigatorState>(find.byType(Navigator));
     unawaitedPush(nav, 'Zweiter Login');
@@ -63,6 +64,7 @@ void main() {
 }
 
 void unawaitedPush(NavigatorState nav, String titel) {
-  nav.push(MaterialPageRoute<void>(
-      builder: (_) => Scaffold(body: Text(titel))));
+  nav.push(
+    MaterialPageRoute<void>(builder: (_) => Scaffold(body: Text(titel))),
+  );
 }

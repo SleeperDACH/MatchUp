@@ -10,18 +10,23 @@ void main() {
     // Heimsieg-Quoten: krasser Außenseiter daheim (6.0), Favorit auswärts (1.4).
     const homeUnderdog = {'home': 6.0, 'draw': 4.2, 'away': 1.4};
 
-    int bonusFor(Map<String, double> o, int th, int ta, int rh, int ra,
-            {ScoringRules r = rules}) =>
-        oddsBonus(
-          tipHome: th,
-          tipAway: ta,
-          resultHome: rh,
-          resultAway: ra,
-          homeWin: o['home'],
-          draw: o['draw'],
-          awayWin: o['away'],
-          rules: r,
-        );
+    int bonusFor(
+      Map<String, double> o,
+      int th,
+      int ta,
+      int rh,
+      int ra, {
+      ScoringRules r = rules,
+    }) => oddsBonus(
+      tipHome: th,
+      tipAway: ta,
+      resultHome: rh,
+      resultAway: ra,
+      homeWin: o['home'],
+      draw: o['draw'],
+      awayWin: o['away'],
+      rules: r,
+    );
 
     test('kein Bonus ohne richtige Tendenz (falscher Sieger getippt)', () {
       expect(bonusFor(homeUnderdog, 2, 1, 1, 2), 0);
@@ -92,7 +97,11 @@ void main() {
 
     test('eigene Konfiguration: ab 4.0 → +2, ab 8.0 → +10', () {
       const r = ScoringRules(
-          oddsOdds1: 4.0, oddsPoints1: 2, oddsOdds2: 8.0, oddsPoints2: 10);
+        oddsOdds1: 4.0,
+        oddsPoints1: 2,
+        oddsOdds2: 8.0,
+        oddsPoints2: 10,
+      );
       // Quote 6.0 liegt zwischen 4.0 und 8.0 → untere Stufe +2.
       expect(bonusFor(homeUnderdog, 1, 0, 2, 1, r: r), 2);
       // Quote 9.0 ≥ 8.0 → +10.

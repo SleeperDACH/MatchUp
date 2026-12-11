@@ -70,9 +70,12 @@ void main() {
     });
 
     test('Bye zählt nicht in die Bilanz', () {
-      final standings = h2hStandings(['a', 'b', 'c'], {
-        1: {'b': 5, 'c': 3}, // a hat an Spieltag 1 frei
-      });
+      final standings = h2hStandings(
+        ['a', 'b', 'c'],
+        {
+          1: {'b': 5, 'c': 3}, // a hat an Spieltag 1 frei
+        },
+      );
       final byId = {for (final r in standings) r.managerId: r};
       expect(byId['a']!.played, 0);
       expect(byId['b']!.wins, 1);

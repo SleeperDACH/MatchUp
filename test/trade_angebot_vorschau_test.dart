@@ -24,15 +24,19 @@ import 'support/schrift.dart';
 /// Seit dem Bericht *„Wenn man einen Trade bekommt, sieht man in der Box
 /// leider nicht, von wem der kommt"* trägt der Kopf die **Gegenseite**:
 /// Avatar plus „Von …" beziehungsweise „An …".
-FantasyPlayer _spieler(String id, String name, PlayerPosition pos, String club) =>
-    FantasyPlayer(
-      id: id,
-      name: name,
-      position: pos,
-      club: club,
-      birthDate: DateTime(1998, 3, 4),
-      nationality: 'DE',
-    );
+FantasyPlayer _spieler(
+  String id,
+  String name,
+  PlayerPosition pos,
+  String club,
+) => FantasyPlayer(
+  id: id,
+  name: name,
+  position: pos,
+  club: club,
+  birthDate: DateTime(1998, 3, 4),
+  nationality: 'DE',
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -48,22 +52,30 @@ void main() {
 
     final pool = [
       _spieler('p1', 'Jonas Urbig', PlayerPosition.gk, 'FC Bayern München'),
-      _spieler('p2', 'Nico Schlotterbeck', PlayerPosition.def,
-          'Borussia Dortmund'),
-      _spieler('p3', 'Randal Kolo Muani', PlayerPosition.fwd,
-          'Eintracht Frankfurt'),
+      _spieler(
+        'p2',
+        'Nico Schlotterbeck',
+        PlayerPosition.def,
+        'Borussia Dortmund',
+      ),
+      _spieler(
+        'p3',
+        'Randal Kolo Muani',
+        PlayerPosition.fwd,
+        'Eintracht Frankfurt',
+      ),
       _spieler('p4', 'Florian Wirtz', PlayerPosition.mid, 'RB Leipzig'),
     ];
 
     TradeOffer angebot(String id, String von, String an) => TradeOffer(
-          id: id,
-          leagueId: 'l1',
-          fromManager: von,
-          toManager: an,
-          status: TradeStatus.pending,
-          message: id == 't1' ? 'Wäre das was für dich?' : null,
-          createdAt: DateTime(2026, 8, 29, 12),
-        );
+      id: id,
+      leagueId: 'l1',
+      fromManager: von,
+      toManager: an,
+      status: TradeStatus.pending,
+      message: id == 't1' ? 'Wäre das was für dich?' : null,
+      createdAt: DateTime(2026, 8, 29, 12),
+    );
 
     final details = {
       // Eingehend: Ich bekomme zwei, ich gebe einen.
@@ -100,7 +112,10 @@ void main() {
         items: [
           const TradeItem(tradeId: 't2', giver: 'ich', playerId: 'p1'),
           const TradeItem(
-              tradeId: 't2', giver: 'gegner', playerId: 'sportmonks:99999'),
+            tradeId: 't2',
+            giver: 'gegner',
+            playerId: 'sportmonks:99999',
+          ),
         ],
       ),
     };
@@ -108,33 +123,41 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           playerPoolProvider.overrideWith((ref) async => pool),
           clubIconsProvider.overrideWith((ref) async => const {}),
           // Ein Verletzter auf der kompakten Kachel: Das Symbol steht seit
           // dem Umbau neben der Position statt in der Ecke — auf 46 Punkten
           // Höhe ist das die engste Stelle, an der es passen muss.
-          absencesProvider.overrideWith((ref) => Stream.value({
-                'p2': const PlayerAbsence(
-                    playerId: 'p2',
-                    gesperrt: false,
-                    grundQuelle: 'Hamstring Injury'),
-              })),
-          fantasyManagersProvider.overrideWith((ref, id) => Stream.value(const [
-                FantasyManager(userId: 'ich', username: 'SFV03'),
-                FantasyManager(
-                    userId: 'gegner',
-                    username: 'eric',
-                    teamName: 'Erics Elf',
-                    avatarEmoji: '🦊',
-                    avatarColor: '#F2A93B'),
-              ])),
+          absencesProvider.overrideWith(
+            (ref) => Stream.value({
+              'p2': const PlayerAbsence(
+                playerId: 'p2',
+                gesperrt: false,
+                grundQuelle: 'Hamstring Injury',
+              ),
+            }),
+          ),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(const [
+              FantasyManager(userId: 'ich', username: 'SFV03'),
+              FantasyManager(
+                userId: 'gegner',
+                username: 'eric',
+                teamName: 'Erics Elf',
+                avatarEmoji: '🦊',
+                avatarColor: '#F2A93B',
+              ),
+            ]),
+          ),
           tradeDetailProvider.overrideWith((ref, id) async {
             final d = details[id];
             return d == null
@@ -148,18 +171,24 @@ void main() {
             body: ListView(
               padding: const EdgeInsets.all(12),
               children: const [
-                Text('EINGEHEND',
-                    style: TextStyle(color: Colors.white38, fontSize: 10)),
+                Text(
+                  'EINGEHEND',
+                  style: TextStyle(color: Colors.white38, fontSize: 10),
+                ),
                 SizedBox(height: 4),
                 TradeCard(tradeId: 't1'),
                 SizedBox(height: 16),
-                Text('SELBST GESTELLT',
-                    style: TextStyle(color: Colors.white38, fontSize: 10)),
+                Text(
+                  'SELBST GESTELLT',
+                  style: TextStyle(color: Colors.white38, fontSize: 10),
+                ),
                 SizedBox(height: 4),
                 TradeCard(tradeId: 't2'),
                 SizedBox(height: 16),
-                Text('ANGENOMMEN, WARTET AUF DEN SPIELTAG',
-                    style: TextStyle(color: Colors.white38, fontSize: 10)),
+                Text(
+                  'ANGENOMMEN, WARTET AUF DEN SPIELTAG',
+                  style: TextStyle(color: Colors.white38, fontSize: 10),
+                ),
                 SizedBox(height: 4),
                 TradeCard(tradeId: 't3'),
               ],

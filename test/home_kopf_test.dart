@@ -11,38 +11,50 @@ import 'package:matchup/app/theme.dart';
 /// geprüft wird deshalb, was ohne sie zu haben ist: der gemeinsame
 /// Abschnittskopf und die Maßfunktion, aus der die Kartenhöhen kommen.
 
-Widget _rahmen(Widget kind,
-        {double schrift = 1.0, TargetPlatform platform = TargetPlatform.iOS}) =>
-    MaterialApp(
-      theme: buildAppTheme().copyWith(platform: platform),
-      home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(schrift)),
-        child: Scaffold(body: kind),
-      ),
-    );
+Widget _rahmen(
+  Widget kind, {
+  double schrift = 1.0,
+  TargetPlatform platform = TargetPlatform.iOS,
+}) => MaterialApp(
+  theme: buildAppTheme().copyWith(platform: platform),
+  home: MediaQuery(
+    data: MediaQueryData(textScaler: TextScaler.linear(schrift)),
+    child: Scaffold(body: kind),
+  ),
+);
 
 void main() {
-  testWidgets('Kopf zeigt Versalien, sagt aber die Normalschreibung an',
-      (tester) async {
+  testWidgets('Kopf zeigt Versalien, sagt aber die Normalschreibung an', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-        _rahmen(Builder(builder: (c) => abschnittsKopf(c, 'News'))));
+      _rahmen(Builder(builder: (c) => abschnittsKopf(c, 'News'))),
+    );
 
     // Im Bild Versalien — vorgelesen buchstabieren VoiceOver und TalkBack
     // „NEWS" sonst als N-E-W-S.
     expect(find.text('NEWS'), findsOneWidget);
     final knoten = tester.getSemantics(find.bySemanticsLabel('News'));
-    expect(knoten.flagsCollection.isHeader, isTrue,
-        reason: 'Als Überschrift ausgezeichnet, damit man abschnittsweise '
-            'springen kann');
+    expect(
+      knoten.flagsCollection.isHeader,
+      isTrue,
+      reason:
+          'Als Überschrift ausgezeichnet, damit man abschnittsweise '
+          'springen kann',
+    );
     handle.dispose();
   });
 
-  testWidgets('Der Zähler gehört zur Überschrift, nicht daneben',
-      (tester) async {
+  testWidgets('Der Zähler gehört zur Überschrift, nicht daneben', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(_rahmen(
-        Builder(builder: (c) => abschnittsKopf(c, 'Meine Ligen', count: 4))));
+    await tester.pumpWidget(
+      _rahmen(
+        Builder(builder: (c) => abschnittsKopf(c, 'Meine Ligen', count: 4)),
+      ),
+    );
 
     // Eine Ansage statt zweier — „4" allein sagte nicht, wovon es vier zählt.
     expect(find.bySemanticsLabel('Meine Ligen, 4'), findsOneWidget);
@@ -52,9 +64,13 @@ void main() {
   testWidgets('„Alle ›" ist ein Knopf mit tastbarer Fläche', (tester) async {
     final handle = tester.ensureSemantics();
     var getippt = 0;
-    await tester.pumpWidget(_rahmen(Builder(
-        builder: (c) =>
-            abschnittsKopf(c, 'News', onMore: () => getippt++))));
+    await tester.pumpWidget(
+      _rahmen(
+        Builder(
+          builder: (c) => abschnittsKopf(c, 'News', onMore: () => getippt++),
+        ),
+      ),
+    );
 
     // 44 auf iOS — nicht die 24 aus WCAG 2.2, die gelten für Web.
     final flaeche = tester.getSize(find.byType(InkWell));
@@ -74,38 +90,54 @@ void main() {
   testWidgets('Android bekommt 48, nicht Apples 44', (tester) async {
     // Die beiden Richtlinien nennen verschiedene Maße; eine gemeinsame Zahl
     // für beide Plattformen ist genau der Fehler, den sie benennen.
-    await tester.pumpWidget(_rahmen(
+    await tester.pumpWidget(
+      _rahmen(
         Builder(builder: (c) => abschnittsKopf(c, 'News', onMore: () {})),
-        platform: TargetPlatform.android));
+        platform: TargetPlatform.android,
+      ),
+    );
 
-    expect(tester.getSize(find.byType(InkWell)).height,
-        greaterThanOrEqualTo(48));
+    expect(
+      tester.getSize(find.byType(InkWell)).height,
+      greaterThanOrEqualTo(48),
+    );
   });
 
-  testWidgets('Der Kopf bricht bei größter Systemschrift um, statt zu laufen',
-      (tester) async {
+  testWidgets('Der Kopf bricht bei größter Systemschrift um, statt zu laufen', (
+    tester,
+  ) async {
     // Gefunden im Simulator bei „accessibility-extra-extra-extra-large":
     // „MEINE VEREINE" und das Datum passten nicht mehr nebeneinander, die
     // Zeile lief 67 Punkte über den rechten Rand.
-    await tester.pumpWidget(_rahmen(
+    await tester.pumpWidget(
+      _rahmen(
         Builder(
-            builder: (c) => abschnittsKopf(c, 'Meine Vereine',
-                zusatz: 'Montag, 24. Aug.')),
-        schrift: 3.1));
+          builder: (c) =>
+              abschnittsKopf(c, 'Meine Vereine', zusatz: 'Montag, 24. Aug.'),
+        ),
+        schrift: 3.1,
+      ),
+    );
 
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Kartenhöhe wächst mit der Systemschrift — bis zum Deckel',
-      (tester) async {
+  testWidgets('Kartenhöhe wächst mit der Systemschrift — bis zum Deckel', (
+    tester,
+  ) async {
     Future<double> hoeheBei(double schrift) async {
       late double h;
-      await tester.pumpWidget(_rahmen(
-          Builder(builder: (c) {
-            h = kartenHoehe(c, 132);
-            return const SizedBox.shrink();
-          }),
-          schrift: schrift));
+      await tester.pumpWidget(
+        _rahmen(
+          Builder(
+            builder: (c) {
+              h = kartenHoehe(c, 132);
+              return const SizedBox.shrink();
+            },
+          ),
+          schrift: schrift,
+        ),
+      );
       return h;
     }
 

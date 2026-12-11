@@ -6,19 +6,18 @@ import 'package:matchup/features/tippspiel/models/tip.dart';
 import 'package:matchup/features/tippspiel/models/tip_round.dart';
 
 Fixture _fixture(String id, {int? home, int? away}) => Fixture(
-      id: id,
-      leagueId: 'wm2026',
-      season: 2026,
-      round: 1,
-      roundName: 'Gruppenphase 1',
-      kickoff: DateTime.utc(2026, 6, 11, 19),
-      home: const TeamRef(id: 't1', name: 'Mexiko', shortName: 'MEX'),
-      away: const TeamRef(id: 't2', name: 'Südafrika', shortName: 'RSA'),
-      status:
-          home == null ? FixtureStatus.scheduled : FixtureStatus.finished,
-      homeScore: home,
-      awayScore: away,
-    );
+  id: id,
+  leagueId: 'wm2026',
+  season: 2026,
+  round: 1,
+  roundName: 'Gruppenphase 1',
+  kickoff: DateTime.utc(2026, 6, 11, 19),
+  home: const TeamRef(id: 't1', name: 'Mexiko', shortName: 'MEX'),
+  away: const TeamRef(id: 't2', name: 'Südafrika', shortName: 'RSA'),
+  status: home == null ? FixtureStatus.scheduled : FixtureStatus.finished,
+  homeScore: home,
+  awayScore: away,
+);
 
 void main() {
   test('totalPointsByMember: Kicktipp-Wertung, Mitglieder ohne Tipps = 0', () {
@@ -65,7 +64,11 @@ void main() {
     expect(ranks['a'], 1);
     expect(ranks['b'], 2);
     expect(ranks['c'], 2, reason: 'Gleiche Punkte -> gleicher Platz');
-    expect(ranks['d'], 4, reason: 'Nach Gleichstand wird der Platz übersprungen');
+    expect(
+      ranks['d'],
+      4,
+      reason: 'Nach Gleichstand wird der Platz übersprungen',
+    );
   });
 
   test('ranksByPoints: Bewegung ggü. vorherigem Stand', () {
@@ -94,7 +97,11 @@ void main() {
     final tips = [
       // exakter Live-Tipp 1:0 -> volle Punkte (4)
       const MemberTip(
-          userId: 'a', fixtureId: 'fLive', homeGoals: 1, awayGoals: 0),
+        userId: 'a',
+        fixtureId: 'fLive',
+        homeGoals: 1,
+        awayGoals: 0,
+      ),
     ];
 
     final totals = totalPointsByMember(

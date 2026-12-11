@@ -35,29 +35,55 @@ Fixture _f(String heim, String gast, DateTime anstoss, FixtureStatus status) =>
 
 /// Der echte 2. Spieltag, wie er am 05.09.2026 im Spielplan stand.
 final _spieltag = [
-  _f('VfB Stuttgart', 'FC Köln', DateTime(2026, 9, 4, 20, 30),
-      FixtureStatus.finished),
-  _f('Werder Bremen', 'RB Leipzig', DateTime(2026, 9, 5, 15, 30),
-      FixtureStatus.finished),
-  _f('Schalke 04', 'FC Bayern München', DateTime(2026, 9, 5, 18, 30),
-      FixtureStatus.live),
-  _f('Hamburger SV', 'FSV Mainz 05', DateTime(2026, 9, 6, 15, 30),
-      FixtureStatus.scheduled),
-  _f('Eintracht Frankfurt', 'FC Augsburg', DateTime(2026, 9, 6, 17, 30),
-      FixtureStatus.scheduled),
+  _f(
+    'VfB Stuttgart',
+    'FC Köln',
+    DateTime(2026, 9, 4, 20, 30),
+    FixtureStatus.finished,
+  ),
+  _f(
+    'Werder Bremen',
+    'RB Leipzig',
+    DateTime(2026, 9, 5, 15, 30),
+    FixtureStatus.finished,
+  ),
+  _f(
+    'Schalke 04',
+    'FC Bayern München',
+    DateTime(2026, 9, 5, 18, 30),
+    FixtureStatus.live,
+  ),
+  _f(
+    'Hamburger SV',
+    'FSV Mainz 05',
+    DateTime(2026, 9, 6, 15, 30),
+    FixtureStatus.scheduled,
+  ),
+  _f(
+    'Eintracht Frankfurt',
+    'FC Augsburg',
+    DateTime(2026, 9, 6, 17, 30),
+    FixtureStatus.scheduled,
+  ),
 ];
 
 void main() {
   test('vor dem Anpfiff ist der Schalker frei', () {
     final vorher = DateTime(2026, 9, 5, 18, 20);
-    expect(vereinAufWire('FC Schalke 04', _spieltag, vorher), isFalse,
-        reason: 'bis zum Anpfiff holt man ihn direkt');
+    expect(
+      vereinAufWire('FC Schalke 04', _spieltag, vorher),
+      isFalse,
+      reason: 'bis zum Anpfiff holt man ihn direkt',
+    );
   });
 
   test('nach dem Anpfiff liegt er auf dem Waiver', () {
     final nachher = DateTime(2026, 9, 5, 18, 35);
-    expect(vereinAufWire('FC Schalke 04', _spieltag, nachher), isTrue,
-        reason: 'ab dem Anpfiff seines Vereins geht nur noch der Antrag');
+    expect(
+      vereinAufWire('FC Schalke 04', _spieltag, nachher),
+      isTrue,
+      reason: 'ab dem Anpfiff seines Vereins geht nur noch der Antrag',
+    );
   });
 
   test('fünfzehn Minuten entscheiden — genau daran hing der Fehler', () {
@@ -67,8 +93,9 @@ void main() {
     // Schirm jetzt eine Uhr.
     expect(
       vereinAufWire('FC Schalke 04', _spieltag, DateTime(2026, 9, 5, 18, 20)),
-      isNot(vereinAufWire(
-          'FC Schalke 04', _spieltag, DateTime(2026, 9, 5, 18, 35))),
+      isNot(
+        vereinAufWire('FC Schalke 04', _spieltag, DateTime(2026, 9, 5, 18, 35)),
+      ),
     );
   });
 
@@ -85,7 +112,10 @@ void main() {
 
   test('nach der Frist ist die Wire-Phase vorbei', () {
     expect(wireRunde(_spieltag, DateTime(2026, 9, 5, 18, 35)), 2);
-    expect(wireRunde(_spieltag, DateTime(2026, 9, 7, 15, 1)), isNull,
-        reason: 'danach gilt wieder „first come, first served"');
+    expect(
+      wireRunde(_spieltag, DateTime(2026, 9, 7, 15, 1)),
+      isNull,
+      reason: 'danach gilt wieder „first come, first served"',
+    );
   });
 }

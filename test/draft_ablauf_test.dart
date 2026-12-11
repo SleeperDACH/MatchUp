@@ -5,9 +5,11 @@ import 'package:matchup/features/fantasy/models/fantasy_models.dart';
 void main() {
   test('langsamer Draft: kein Termin nötig, mit der eingestellten Zeit', () {
     expect(DraftPickTime.h8.ablauf, 'Kein Termin nötig');
-    expect(DraftPickTime.h8.ablaufSatz,
-        'Kein Termin nötig: Jeder hat 8 Stunden je Pick, sonst wählt die App '
-        'automatisch.');
+    expect(
+      DraftPickTime.h8.ablaufSatz,
+      'Kein Termin nötig: Jeder hat 8 Stunden je Pick, sonst wählt die App '
+      'automatisch.',
+    );
   });
 
   test('schneller Draft sagt ehrlich, dass alle online sein sollten', () {

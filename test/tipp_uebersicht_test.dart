@@ -11,18 +11,18 @@ void main() {
   final jetzt = DateTime(2026, 11, 7, 18);
 
   Fixture spiel(String id, DateTime anstoss, {int? h, int? a}) => Fixture(
-        id: id,
-        leagueId: 'bundesliga',
-        season: 2026,
-        round: 10,
-        roundName: '10. Spieltag',
-        kickoff: anstoss,
-        home: const TeamRef(id: 'a', name: 'A', shortName: 'A'),
-        away: const TeamRef(id: 'b', name: 'B', shortName: 'B'),
-        status: h == null ? FixtureStatus.scheduled : FixtureStatus.finished,
-        homeScore: h,
-        awayScore: a,
-      );
+    id: id,
+    leagueId: 'bundesliga',
+    season: 2026,
+    round: 10,
+    roundName: '10. Spieltag',
+    kickoff: anstoss,
+    home: const TeamRef(id: 'a', name: 'A', shortName: 'A'),
+    away: const TeamRef(id: 'b', name: 'B', shortName: 'B'),
+    status: h == null ? FixtureStatus.scheduled : FixtureStatus.finished,
+    homeScore: h,
+    awayScore: a,
+  );
 
   final alt = spiel('alt', DateTime(2026, 10, 31, 15, 30), h: 1, a: 0);
   final samstag = spiel('sa', DateTime(2026, 11, 7, 15, 30), h: 2, a: 1);
@@ -44,13 +44,13 @@ void main() {
   ];
 
   TippUebersicht rechne({String? ich = 'ich'}) => TippUebersicht.berechnen(
-        members: mitglieder,
-        tips: tipps,
-        seasonFixtures: fixtures,
-        rules: const ScoringRules(),
-        myId: ich,
-        jetzt: jetzt,
-      );
+    members: mitglieder,
+    tips: tipps,
+    seasonFixtures: fixtures,
+    rules: const ScoringRules(),
+    myId: ich,
+    jetzt: jetzt,
+  );
 
   test('Stand wie die Tabelle: Punkte, Platz, Mitglieder', () {
     final u = rechne();
@@ -63,16 +63,22 @@ void main() {
     expect(rechne().wochePunkte, 2);
   });
 
-  test('offene Tipps: nur kommende Spiele der Woche, Frist = erstes offenes', () {
-    final u = rechne();
-    expect(u.anstehend, 2);
-    expect(u.offen, 1, reason: 'so1 ist getippt, so2 nicht');
-    expect(u.frist, sonntag2.kickoff.toLocal());
-  });
+  test(
+    'offene Tipps: nur kommende Spiele der Woche, Frist = erstes offenes',
+    () {
+      final u = rechne();
+      expect(u.anstehend, 2);
+      expect(u.offen, 1, reason: 'so1 ist getippt, so2 nicht');
+      expect(u.frist, sonntag2.kickoff.toLocal());
+    },
+  );
 
   test('Kurztabelle: die ersten drei und ich dahinter', () {
     final k = rechne().kurztabelle;
-    expect([for (final p in k) p.mitglied.userId], ['ana', 'jojo', 'max', 'ich']);
+    expect(
+      [for (final p in k) p.mitglied.userId],
+      ['ana', 'jojo', 'max', 'ich'],
+    );
     expect([for (final p in k) p.rang], [1, 2, 3, 4]);
     expect(k.last.ich, isTrue);
     expect(k.where((p) => p.ich).length, 1);
@@ -113,11 +119,16 @@ void main() {
   group('Spieltag (26.11.2026)', () {
     test('Punkte aller Teilnehmer der Woche, beste zuerst', () {
       final st = rechne().spieltag;
-      expect([for (final p in st) p.mitglied.userId],
-          ['ana', 'max', 'ich', 'jojo', 'zoe']);
+      expect(
+        [for (final p in st) p.mitglied.userId],
+        ['ana', 'max', 'ich', 'jojo', 'zoe'],
+      );
       expect([for (final p in st) p.punkte], [4, 3, 2, 0, 0]);
-      expect([for (final p in st) p.rang], [1, 2, 3, 4, 4],
-          reason: 'gleiche Punkte, gleicher Platz');
+      expect(
+        [for (final p in st) p.rang],
+        [1, 2, 3, 4, 4],
+        reason: 'gleiche Punkte, gleicher Platz',
+      );
       expect(st.singleWhere((p) => p.ich).mitglied.userId, 'ich');
     });
 
@@ -179,6 +190,38 @@ void main() {
       );
       expect(u.spieltag, isEmpty);
       expect(u.wochePunkte, 2);
+    });
+
+    test('Globales Tippspiel: Spieltag vom Server (0171)', () {
+      RanglistenZeile z(String id, int pkt, int platz) => RanglistenZeile(
+        userId: id,
+        punkte: pkt,
+        platz: platz,
+        platzVorher: platz,
+        mitglieder: 3000,
+      );
+      final u = TippUebersicht.berechnen(
+        members: [m('ana'), m('ich')],
+        tips: tipps,
+        seasonFixtures: fixtures,
+        rules: const ScoringRules(),
+        myId: 'ich',
+        jetzt: jetzt,
+        raenge: const {'ana': 1, 'ich': 812},
+        mitgliederGesamt: 3000,
+        // Der Führende des Spieltags steht nicht im Tabellen-Ausschnitt —
+        // sein Name kommt aus den Spieltag-Mitgliedern.
+        spieltagServer: [z('bo', 9, 1), z('ana', 6, 2), z('ich', 3, 140)],
+        spieltagMitglieder: [m('bo')],
+      );
+      expect(
+        [for (final p in u.spieltag) p.mitglied.userId],
+        ['bo', 'ana', 'ich'],
+      );
+      expect([for (final p in u.spieltag) p.rang], [1, 2, 140]);
+      expect(u.spieltag.last.ich, isTrue);
+      // Die Tafel zeigt dieselbe Zahl wie der Server.
+      expect(u.wochePunkte, 3);
     });
   });
 }

@@ -13,8 +13,13 @@ void main() {
   group('streuung', () {
     test('ohne Historie gibt es nichts zu messen', () {
       expect(streuung(const {}), isNull);
-      expect(streuung(const {1: {'a': 90.0}}), isNull,
-          reason: 'ein einziger Wert hat keine Abweichung');
+      expect(
+        streuung(const {
+          1: {'a': 90.0},
+        }),
+        isNull,
+        reason: 'ein einziger Wert hat keine Abweichung',
+      );
     });
 
     test('gleiche Summen ergeben keine brauchbare Streuung', () {

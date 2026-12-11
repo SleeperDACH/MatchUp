@@ -65,7 +65,11 @@ void main() {
 
   const manager = [
     FantasyManager(userId: 'ich', username: 'SFV03', draftPosition: 1),
-    FantasyManager(userId: 'gegner', username: 'lennartruepke', draftPosition: 2),
+    FantasyManager(
+      userId: 'gegner',
+      username: 'lennartruepke',
+      draftPosition: 2,
+    ),
     FantasyManager(userId: 'dritte', username: 'tamara', draftPosition: 3),
   ];
 
@@ -130,143 +134,158 @@ void main() {
     // lennartruepke holt Karius und gibt Brandt ab — Brandt liegt danach auf
     // dem Waiver.
     RosterMove(
-        id: 5,
-        leagueId: 'l1',
-        managerId: 'gegner',
-        playerId: 'p5',
-        zugang: true,
-        weg: 'fa',
-        passiertAm: vorhin),
+      id: 5,
+      leagueId: 'l1',
+      managerId: 'gegner',
+      playerId: 'p5',
+      zugang: true,
+      weg: 'fa',
+      passiertAm: vorhin,
+    ),
     RosterMove(
-        id: 4,
-        leagueId: 'l1',
-        managerId: 'gegner',
-        playerId: 'p3',
-        zugang: false,
-        passiertAm: vorhin),
+      id: 4,
+      leagueId: 'l1',
+      managerId: 'gegner',
+      playerId: 'p3',
+      zugang: false,
+      passiertAm: vorhin,
+    ),
     // Ich hole Guirassy über den Waiver und gebe Urbig ab — Urbig ist wieder
     // frei.
     RosterMove(
-        id: 3,
-        leagueId: 'l1',
-        managerId: 'ich',
-        playerId: 'p4',
-        zugang: true,
-        weg: 'waiver',
-        passiertAm: frueher),
+      id: 3,
+      leagueId: 'l1',
+      managerId: 'ich',
+      playerId: 'p4',
+      zugang: true,
+      weg: 'waiver',
+      passiertAm: frueher,
+    ),
     RosterMove(
-        id: 6,
-        leagueId: 'l1',
-        managerId: 'ich',
-        playerId: 'p1',
-        zugang: false,
-        passiertAm: frueher),
+      id: 6,
+      leagueId: 'l1',
+      managerId: 'ich',
+      playerId: 'p1',
+      zugang: false,
+      passiertAm: frueher,
+    ),
     // Ein reiner Abgang ohne Gegenwert.
     RosterMove(
-        id: 2,
-        leagueId: 'l1',
-        managerId: 'dritte',
-        playerId: 'p2',
-        zugang: false,
-        passiertAm: gestern),
+      id: 2,
+      leagueId: 'l1',
+      managerId: 'dritte',
+      playerId: 'p2',
+      zugang: false,
+      passiertAm: gestern,
+    ),
     // **Ein Trade: vier Zeilen, die zu einer Box werden.** Beide Seiten tragen
     // denselben Zeitstempel, und die Gegenseite wird über den tatsächlichen
     // Tausch erkannt, nicht über die Zeit allein.
     RosterMove(
-        id: 10,
-        leagueId: 'l1',
-        managerId: 'ich',
-        playerId: 'p2',
-        zugang: true,
-        weg: 'trade',
-        passiertAm: gestern.subtract(const Duration(hours: 1))),
+      id: 10,
+      leagueId: 'l1',
+      managerId: 'ich',
+      playerId: 'p2',
+      zugang: true,
+      weg: 'trade',
+      passiertAm: gestern.subtract(const Duration(hours: 1)),
+    ),
     RosterMove(
-        id: 11,
-        leagueId: 'l1',
-        managerId: 'ich',
-        playerId: 'p3',
-        zugang: false,
-        weg: 'trade',
-        passiertAm: gestern.subtract(const Duration(hours: 1))),
+      id: 11,
+      leagueId: 'l1',
+      managerId: 'ich',
+      playerId: 'p3',
+      zugang: false,
+      weg: 'trade',
+      passiertAm: gestern.subtract(const Duration(hours: 1)),
+    ),
     RosterMove(
-        id: 12,
-        leagueId: 'l1',
-        managerId: 'gegner',
-        playerId: 'p3',
-        zugang: true,
-        weg: 'trade',
-        passiertAm: gestern.subtract(const Duration(hours: 1))),
+      id: 12,
+      leagueId: 'l1',
+      managerId: 'gegner',
+      playerId: 'p3',
+      zugang: true,
+      weg: 'trade',
+      passiertAm: gestern.subtract(const Duration(hours: 1)),
+    ),
     RosterMove(
-        id: 13,
-        leagueId: 'l1',
-        managerId: 'gegner',
-        playerId: 'p2',
-        zugang: false,
-        weg: 'trade',
-        passiertAm: gestern.subtract(const Duration(hours: 1))),
+      id: 13,
+      leagueId: 'l1',
+      managerId: 'gegner',
+      playerId: 'p2',
+      zugang: false,
+      weg: 'trade',
+      passiertAm: gestern.subtract(const Duration(hours: 1)),
+    ),
     // Draft-Zeilen müssen aus der Liga-Seite herausfallen — sonst begraben sie
     // bei sechzehn Teams jede Meldung darunter.
     RosterMove(
-        id: 1,
-        leagueId: 'l1',
-        managerId: 'dritte',
-        playerId: 'p1',
-        zugang: true,
-        weg: 'draft',
-        passiertAm: gestern.subtract(const Duration(days: 3))),
+      id: 1,
+      leagueId: 'l1',
+      managerId: 'dritte',
+      playerId: 'p1',
+      zugang: true,
+      weg: 'draft',
+      passiertAm: gestern.subtract(const Duration(days: 3)),
+    ),
   ];
 
   Widget rahmen() => ProviderScope(
-        overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
-          playerPoolProvider.overrideWith((ref) async => pool),
-          clubIconsProvider.overrideWith((ref) async => const {}),
-          fantasyManagersProvider
-              .overrideWith((ref, id) => Stream.value(manager)),
-          leagueTradesProvider.overrideWith((ref, id) => Stream.value(trades)),
-          tradeDetailProvider.overrideWith((ref, id) async {
-            final d = details[id];
-            return d == null
-                ? null
-                : (trade: d.trade, items: d.items, picks: const <TradePick>[]);
-          }),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(antraege)),
-          rosterMovesProvider.overrideWith((ref, id) => Stream.value(moves)),
-          // Brandt liegt auf dem Waiver, Schlotterbeck steht wieder in einem
-          // Kader, Urbig ist frei — drei verschiedene Marktlagen in einem Bild.
-          waiverPlayersProvider
-              .overrideWith((ref, id) => Stream.value({'p3'})),
-          leagueRosterProvider.overrideWith((ref, id) => Stream.value(const [
-                RosterEntry(
-                    managerId: 'gegner', playerId: 'p2', acquiredVia: 'fa'),
-              ])),
-          // Ein verletzter und ein gesperrter Spieler, damit das Symbol an
-          // der Kachel im Bild steht.
-          absencesProvider.overrideWith((ref) => Stream.value({
-                'p3': const PlayerAbsence(
-                    playerId: 'p3',
-                    gesperrt: false,
-                    grundQuelle: 'Ankle Injury'),
-                'p2': const PlayerAbsence(
-                    playerId: 'p2',
-                    gesperrt: true,
-                    grundQuelle: 'Red Card Suspension'),
-              })),
-          waiverWindowProvider.overrideWith((ref) async =>
-              (round: 2, deadline: DateTime(2026, 9, 3, 15, 30))),
-        ],
-        child: MaterialApp(
-          theme: buildAppTheme(),
-          home: TransfersScreen(league: liga),
+    overrides: [
+      currentUserProvider.overrideWith(
+        (ref) => User(
+          id: 'ich',
+          appMetadata: const {},
+          userMetadata: const {},
+          aud: 'authenticated',
+          createdAt: DateTime(2026).toIso8601String(),
         ),
-      );
+      ),
+      playerPoolProvider.overrideWith((ref) async => pool),
+      clubIconsProvider.overrideWith((ref) async => const {}),
+      fantasyManagersProvider.overrideWith((ref, id) => Stream.value(manager)),
+      leagueTradesProvider.overrideWith((ref, id) => Stream.value(trades)),
+      tradeDetailProvider.overrideWith((ref, id) async {
+        final d = details[id];
+        return d == null
+            ? null
+            : (trade: d.trade, items: d.items, picks: const <TradePick>[]);
+      }),
+      myWaiverClaimsProvider.overrideWith((ref, id) => Stream.value(antraege)),
+      rosterMovesProvider.overrideWith((ref, id) => Stream.value(moves)),
+      // Brandt liegt auf dem Waiver, Schlotterbeck steht wieder in einem
+      // Kader, Urbig ist frei — drei verschiedene Marktlagen in einem Bild.
+      waiverPlayersProvider.overrideWith((ref, id) => Stream.value({'p3'})),
+      leagueRosterProvider.overrideWith(
+        (ref, id) => Stream.value(const [
+          RosterEntry(managerId: 'gegner', playerId: 'p2', acquiredVia: 'fa'),
+        ]),
+      ),
+      // Ein verletzter und ein gesperrter Spieler, damit das Symbol an
+      // der Kachel im Bild steht.
+      absencesProvider.overrideWith(
+        (ref) => Stream.value({
+          'p3': const PlayerAbsence(
+            playerId: 'p3',
+            gesperrt: false,
+            grundQuelle: 'Ankle Injury',
+          ),
+          'p2': const PlayerAbsence(
+            playerId: 'p2',
+            gesperrt: true,
+            grundQuelle: 'Red Card Suspension',
+          ),
+        }),
+      ),
+      waiverWindowProvider.overrideWith(
+        (ref) async => (round: 2, deadline: DateTime(2026, 9, 3, 15, 30)),
+      ),
+    ],
+    child: MaterialApp(
+      theme: buildAppTheme(),
+      home: TransfersScreen(league: liga),
+    ),
+  );
 
   testWidgets('Vorschau: Transfers', (tester) async {
     final vorher = AppConfig.supabaseInitialized;
@@ -287,24 +306,34 @@ void main() {
     // am nächsten Tag rot, sondern in der nächsten Minute. Dieselbe
     // Entscheidung wie bei der Home- und der Live-Vorschau.
     if (autoUpdateGoldenFiles) {
-      await expectLater(find.byType(TransfersScreen),
-          matchesGoldenFile('goldens/transfers_meine.png'));
+      await expectLater(
+        find.byType(TransfersScreen),
+        matchesGoldenFile('goldens/transfers_meine.png'),
+      );
     }
 
     // Was gehalten werden muss, steht als **Messung** daneben und läuft bei
     // jedem `flutter test`.
-    expect(find.text('Trade-Angebot'), findsWidgets,
-        reason: 'Eingehende und selbst gestellte Angebote gehören hierher');
-    expect(find.text('Antrag 1'), findsOneWidget,
-        reason: 'Offene Waiver-Anträge gehören hierher');
+    expect(
+      find.text('Trade-Angebot'),
+      findsWidgets,
+      reason: 'Eingehende und selbst gestellte Angebote gehören hierher',
+    );
+    expect(
+      find.text('Antrag 1'),
+      findsOneWidget,
+      reason: 'Offene Waiver-Anträge gehören hierher',
+    );
 
     await tester.tap(find.text('Liga'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
     if (autoUpdateGoldenFiles) {
-      await expectLater(find.byType(TransfersScreen),
-          matchesGoldenFile('goldens/transfers_liga.png'));
+      await expectLater(
+        find.byType(TransfersScreen),
+        matchesGoldenFile('goldens/transfers_liga.png'),
+      );
     }
 
     // **Der Draft darf in der Liga-Liste nicht auftauchen.** Bei sechzehn

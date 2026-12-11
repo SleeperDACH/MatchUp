@@ -32,7 +32,9 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 50));
-    await expectLater(find.byType(CompetitionPicker),
-        matchesGoldenFile('goldens/competition_picker.png'));
+    await expectLater(
+      find.byType(CompetitionPicker),
+      matchesGoldenFile('goldens/competition_picker.png'),
+    );
   });
 }

@@ -79,40 +79,140 @@ void main() {
     // Zeilen dieselbe Uhrzeit tragen und man die laufenden Spiele suchen muss.
     // Eine Vorschau, die den ruhigen Fall zeigt, taugt nicht zur Beurteilung.
     final bl1 = [
-      _fx('1', 'bundesliga', 'FC Bayern München', 'VfB Stuttgart',
-          heute(15, 30), status: FixtureStatus.live, hs: 2, as: 1),
-      _fx('2', 'bundesliga', 'RB Leipzig', 'Bor. Mönchengladbach',
-          heute(15, 30), status: FixtureStatus.live, hs: 0, as: 0),
-      _fx('3', 'bundesliga', '1. FSV Mainz 05', 'SC Paderborn 07',
-          heute(15, 30), status: FixtureStatus.live, hs: 1, as: 3),
-      _fx('4', 'bundesliga', 'SC Freiburg', 'TSG Hoffenheim', heute(15, 30),
-          status: FixtureStatus.live, hs: 0, as: 1),
-      _fx('5', 'bundesliga', 'Werder Bremen', 'FC Augsburg', heute(15, 30),
-          status: FixtureStatus.live, hs: 2, as: 2),
-      _fx('6', 'bundesliga', 'Union Berlin', 'Eintracht Frankfurt',
-          heute(18, 30)),
+      _fx(
+        '1',
+        'bundesliga',
+        'FC Bayern München',
+        'VfB Stuttgart',
+        heute(15, 30),
+        status: FixtureStatus.live,
+        hs: 2,
+        as: 1,
+      ),
+      _fx(
+        '2',
+        'bundesliga',
+        'RB Leipzig',
+        'Bor. Mönchengladbach',
+        heute(15, 30),
+        status: FixtureStatus.live,
+        hs: 0,
+        as: 0,
+      ),
+      _fx(
+        '3',
+        'bundesliga',
+        '1. FSV Mainz 05',
+        'SC Paderborn 07',
+        heute(15, 30),
+        status: FixtureStatus.live,
+        hs: 1,
+        as: 3,
+      ),
+      _fx(
+        '4',
+        'bundesliga',
+        'SC Freiburg',
+        'TSG Hoffenheim',
+        heute(15, 30),
+        status: FixtureStatus.live,
+        hs: 0,
+        as: 1,
+      ),
+      _fx(
+        '5',
+        'bundesliga',
+        'Werder Bremen',
+        'FC Augsburg',
+        heute(15, 30),
+        status: FixtureStatus.live,
+        hs: 2,
+        as: 2,
+      ),
+      _fx(
+        '6',
+        'bundesliga',
+        'Union Berlin',
+        'Eintracht Frankfurt',
+        heute(18, 30),
+      ),
     ];
     final bl2 = [
-      _fx('7', 'bundesliga2', 'Hamburger SV', 'Hannover 96', heute(13, 0),
-          status: FixtureStatus.finished, hs: 1, as: 1),
-      _fx('8', 'bundesliga2', 'Karlsruher SC', 'SV 07 Elversberg', heute(13, 0),
-          status: FixtureStatus.finished, hs: 0, as: 2),
-      _fx('9', 'bundesliga2', 'Fortuna Düsseldorf', '1. FC Kaiserslautern',
-          heute(13, 0), status: FixtureStatus.finished, hs: 3, as: 1),
-      _fx('10', 'bundesliga2', 'VfL Bochum 1848', 'VfL Osnabrück',
-          heute(20, 30)),
+      _fx(
+        '7',
+        'bundesliga2',
+        'Hamburger SV',
+        'Hannover 96',
+        heute(13, 0),
+        status: FixtureStatus.finished,
+        hs: 1,
+        as: 1,
+      ),
+      _fx(
+        '8',
+        'bundesliga2',
+        'Karlsruher SC',
+        'SV 07 Elversberg',
+        heute(13, 0),
+        status: FixtureStatus.finished,
+        hs: 0,
+        as: 2,
+      ),
+      _fx(
+        '9',
+        'bundesliga2',
+        'Fortuna Düsseldorf',
+        '1. FC Kaiserslautern',
+        heute(13, 0),
+        status: FixtureStatus.finished,
+        hs: 3,
+        as: 1,
+      ),
+      _fx(
+        '10',
+        'bundesliga2',
+        'VfL Bochum 1848',
+        'VfL Osnabrück',
+        heute(20, 30),
+      ),
     ];
     final l3 = [
-      _fx('11', 'liga3', 'Dynamo Dresden', 'Energie Cottbus', heute(14, 0),
-          status: FixtureStatus.finished, hs: 2, as: 0),
-      _fx('12', 'liga3', 'TSV 1860 München', 'Alemannia Aachen', heute(14, 0),
-          status: FixtureStatus.finished, hs: 1, as: 1),
-      _fx('13', 'liga3', 'FC Ingolstadt 04', 'Arminia Bielefeld',
-          heute(16, 30)),
+      _fx(
+        '11',
+        'liga3',
+        'Dynamo Dresden',
+        'Energie Cottbus',
+        heute(14, 0),
+        status: FixtureStatus.finished,
+        hs: 2,
+        as: 0,
+      ),
+      _fx(
+        '12',
+        'liga3',
+        'TSV 1860 München',
+        'Alemannia Aachen',
+        heute(14, 0),
+        status: FixtureStatus.finished,
+        hs: 1,
+        as: 1,
+      ),
+      _fx(
+        '13',
+        'liga3',
+        'FC Ingolstadt 04',
+        'Arminia Bielefeld',
+        heute(16, 30),
+      ),
     ];
     final frauen = [
-      _fx('14', 'frauen_bundesliga', 'TSG Hoffenheim W',
-          'Bayer Leverkusen W', heute(16, 0)),
+      _fx(
+        '14',
+        'frauen_bundesliga',
+        'TSG Hoffenheim W',
+        'Bayer Leverkusen W',
+        heute(16, 0),
+      ),
     ];
 
     await tester.pumpWidget(
@@ -153,11 +253,14 @@ void main() {
     // 12." stand drei Tage später nicht mehr in der Leiste — sie zeigt die
     // letzten und nächsten sieben Tage um **heute**. Dieselbe Falle wie bei
     // den Bildern, nur in einer Zusicherung.
-    final heuteLabel =
-        DateFormat('EEEE, d. MMMM', 'de_DE').format(DateTime.now());
-    final tag = find.byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '').startsWith(heuteLabel));
+    final heuteLabel = DateFormat(
+      'EEEE, d. MMMM',
+      'de_DE',
+    ).format(DateTime.now());
+    final tag = find.byWidgetPredicate(
+      (w) =>
+          w is Semantics && (w.properties.label ?? '').startsWith(heuteLabel),
+    );
     expect(tag, findsOneWidget);
     expect(tester.getSize(tag).width, greaterThanOrEqualTo(44));
     // Fünf Tage im Bild, nicht neun: Die Zelle ist ein Fünftel der Breite.
@@ -194,19 +297,39 @@ void main() {
           leagueSeasonFixturesProvider.overrideWith(
             (ref, id) async => switch (id) {
               'bundesliga' => [
-                  _fx('r1', 'bundesliga', 'VfB Stuttgart', '1. FC Köln',
-                      heute(20, 30)),
-                ],
+                _fx(
+                  'r1',
+                  'bundesliga',
+                  'VfB Stuttgart',
+                  '1. FC Köln',
+                  heute(20, 30),
+                ),
+              ],
               'bundesliga2' => [
-                  _fx('r2', 'bundesliga2', 'Arminia Bielefeld', 'FC St. Pauli',
-                      heute(18, 30)),
-                  _fx('r3', 'bundesliga2', 'Hannover 96', 'Karlsruher SC',
-                      heute(18, 30)),
-                ],
+                _fx(
+                  'r2',
+                  'bundesliga2',
+                  'Arminia Bielefeld',
+                  'FC St. Pauli',
+                  heute(18, 30),
+                ),
+                _fx(
+                  'r3',
+                  'bundesliga2',
+                  'Hannover 96',
+                  'Karlsruher SC',
+                  heute(18, 30),
+                ),
+              ],
               'liga3' => [
-                  _fx('r4', 'liga3', 'FC Ingolstadt 04', 'Alemannia Aachen',
-                      heute(19, 0)),
-                ],
+                _fx(
+                  'r4',
+                  'liga3',
+                  'FC Ingolstadt 04',
+                  'Alemannia Aachen',
+                  heute(19, 0),
+                ),
+              ],
               _ => const <Fixture>[],
             },
           ),
@@ -223,12 +346,15 @@ void main() {
     // Zeitpunkt. Genau daran ist dieser Test beim ersten Durchlauf gescheitert
     // (0,34 % Abweichung, das fehlende Logo der 2. Bundesliga).
     if (!autoUpdateGoldenFiles) return;
-    await expectLater(find.byType(LiveScreen),
-        matchesGoldenFile('goldens/live_vorschau_ruhig.png'));
+    await expectLater(
+      find.byType(LiveScreen),
+      matchesGoldenFile('goldens/live_vorschau_ruhig.png'),
+    );
   });
 
-  testWidgets('Gastmodus: Live voll, Home und Favoriten bitten um Anmeldung',
-      (tester) async {
+  testWidgets('Gastmodus: Live voll, Home und Favoriten bitten um Anmeldung', (
+    tester,
+  ) async {
     final vorher = AppConfig.supabaseInitialized;
     AppConfig.supabaseInitialized = true;
     addTearDown(() => AppConfig.supabaseInitialized = vorher);
@@ -237,35 +363,48 @@ void main() {
     addTearDown(tester.view.reset);
 
     final n = DateTime.now();
-    final behaelter = ProviderContainer(overrides: [
-      leagueSeasonFixturesProvider.overrideWith(
-        (ref, id) async => id == 'bundesliga'
-            ? [
-                _fx('v1', 'bundesliga', 'VfB Stuttgart', '1. FC Köln',
-                    DateTime(n.year, n.month, n.day, 20, 30)),
-              ]
-            : const <Fixture>[],
-      ),
-    ]);
+    final behaelter = ProviderContainer(
+      overrides: [
+        leagueSeasonFixturesProvider.overrideWith(
+          (ref, id) async => id == 'bundesliga'
+              ? [
+                  _fx(
+                    'v1',
+                    'bundesliga',
+                    'VfB Stuttgart',
+                    '1. FC Köln',
+                    DateTime(n.year, n.month, n.day, 20, 30),
+                  ),
+                ]
+              : const <Fixture>[],
+        ),
+      ],
+    );
     addTearDown(behaelter.dispose);
     behaelter.read(gastModusProvider.notifier).state = true;
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: behaelter,
-      child: MaterialApp(theme: buildAppTheme(), home: const GastShell()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: behaelter,
+        child: MaterialApp(theme: buildAppTheme(), home: const GastShell()),
+      ),
+    );
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
     // Start auf Live: Spiele da, keine Glocke (Live-Meldungen brauchen ein
     // Konto), die Navileiste wie angemeldet.
     expect(find.textContaining('STUTTGART'), findsWidgets);
-    expect(find.byTooltip('Live-Benachrichtigungen für Vereine und Ligen'),
-        findsNothing);
+    expect(
+      find.byTooltip('Live-Benachrichtigungen für Vereine und Ligen'),
+      findsNothing,
+    );
     expect(find.bySemanticsLabel('Favoriten'), findsOneWidget);
     if (autoUpdateGoldenFiles) {
       await expectLater(
-          find.byType(GastShell), matchesGoldenFile('goldens/gast_live.png'));
+        find.byType(GastShell),
+        matchesGoldenFile('goldens/gast_live.png'),
+      );
     }
 
     // Home ohne Konto: Hinweis und „Anmelden".
@@ -273,11 +412,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('DEINE LIGEN'), findsOneWidget);
     await expectLater(
-        find.byType(GastShell), matchesGoldenFile('goldens/gast_home.png'));
+      find.byType(GastShell),
+      matchesGoldenFile('goldens/gast_home.png'),
+    );
     await tester.tap(find.text('Anmelden'));
     await tester.pump();
-    expect(behaelter.read(gastModusProvider), isFalse,
-        reason: '„Anmelden" beendet den Gastmodus — das Gate zeigt dann die '
-            'Anmeldung');
+    expect(
+      behaelter.read(gastModusProvider),
+      isFalse,
+      reason:
+          '„Anmelden" beendet den Gastmodus — das Gate zeigt dann die '
+          'Anmeldung',
+    );
   });
 }

@@ -24,8 +24,7 @@ class _ZaehlendeQuelle implements FantasyStatsSource {
     required List<FantasyPlayer> pool,
     required int season,
     required int round,
-  }) async =>
-      const {};
+  }) async => const {};
 
   @override
   Future<Map<int, Map<String, PlayerMatchStats>>> seasonStats({
@@ -37,16 +36,16 @@ class _ZaehlendeQuelle implements FantasyStatsSource {
 }
 
 Fixture _spiel(int runde, DateTime anpfiff, FixtureStatus status) => Fixture(
-      id: 'sportmonks:$runde${anpfiff.hour}',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: runde,
-      roundName: '$runde. Spieltag',
-      kickoff: anpfiff,
-      status: status,
-      home: TeamRef(id: 'h$runde', name: 'Heim $runde', shortName: 'H'),
-      away: TeamRef(id: 'a$runde', name: 'Gast $runde', shortName: 'G'),
-    );
+  id: 'sportmonks:$runde${anpfiff.hour}',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: runde,
+  roundName: '$runde. Spieltag',
+  kickoff: anpfiff,
+  status: status,
+  home: TeamRef(id: 'h$runde', name: 'Heim $runde', shortName: 'H'),
+  away: TeamRef(id: 'a$runde', name: 'Gast $runde', shortName: 'G'),
+);
 
 void main() {
   group('rundeDurch', () {
@@ -54,66 +53,83 @@ void main() {
 
     test('beendet nach dem Spielplan', () {
       expect(
-          rundeDurch([_spiel(6, anpfiff, FixtureStatus.finished)],
-              anpfiff.add(const Duration(minutes: 1))),
-          isTrue);
+        rundeDurch([
+          _spiel(6, anpfiff, FixtureStatus.finished),
+        ], anpfiff.add(const Duration(minutes: 1))),
+        isTrue,
+      );
     });
 
     test('nach der Uhr durch, auch wenn das Gerät noch „läuft" kennt', () {
       final spiele = [_spiel(6, anpfiff, FixtureStatus.live)];
-      expect(rundeDurch(spiele, anpfiff.add(const Duration(hours: 2))),
-          isFalse);
       expect(
-          rundeDurch(spiele, anpfiff.add(const Duration(hours: 3, minutes: 1))),
-          isTrue);
+        rundeDurch(spiele, anpfiff.add(const Duration(hours: 2))),
+        isFalse,
+      );
+      expect(
+        rundeDurch(spiele, anpfiff.add(const Duration(hours: 3, minutes: 1))),
+        isTrue,
+      );
     });
 
     test('ein offenes Spiel hält den Spieltag offen', () {
       final spiele = [
         _spiel(6, anpfiff, FixtureStatus.finished),
-        _spiel(6, anpfiff.add(const Duration(days: 1)),
-            FixtureStatus.scheduled),
+        _spiel(
+          6,
+          anpfiff.add(const Duration(days: 1)),
+          FixtureStatus.scheduled,
+        ),
       ];
-      expect(rundeDurch(spiele, anpfiff.add(const Duration(hours: 4))),
-          isFalse);
+      expect(
+        rundeDurch(spiele, anpfiff.add(const Duration(hours: 4))),
+        isFalse,
+      );
     });
   });
 
-  test('Kommt ein abgepfiffener Spieltag dazu, lädt die Statistik neu',
-      () async {
-    final quelle = _ZaehlendeQuelle();
-    final vergangen = DateTime.now().subtract(const Duration(days: 7));
-    final laeuft = DateTime.now().subtract(const Duration(minutes: 30));
-    var spiele = [
-      _spiel(5, vergangen, FixtureStatus.finished),
-      _spiel(6, laeuft, FixtureStatus.live),
-    ];
-    final c = ProviderContainer(overrides: [
-      fantasyStatsSourceProvider.overrideWithValue(quelle),
-      fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
-    ]);
-    addTearDown(c.dispose);
-    c.listen(seasonStatsProvider, (_, _) {});
+  test(
+    'Kommt ein abgepfiffener Spieltag dazu, lädt die Statistik neu',
+    () async {
+      final quelle = _ZaehlendeQuelle();
+      final vergangen = DateTime.now().subtract(const Duration(days: 7));
+      final laeuft = DateTime.now().subtract(const Duration(minutes: 30));
+      var spiele = [
+        _spiel(5, vergangen, FixtureStatus.finished),
+        _spiel(6, laeuft, FixtureStatus.live),
+      ];
+      final c = ProviderContainer(
+        overrides: [
+          fantasyStatsSourceProvider.overrideWithValue(quelle),
+          fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(seasonStatsProvider, (_, _) {});
 
-    await c.read(seasonStatsProvider.future);
-    expect(quelle.geladen, 1, reason: 'beim Start genau einmal');
+      await c.read(seasonStatsProvider.future);
+      expect(quelle.geladen, 1, reason: 'beim Start genau einmal');
 
-    // Der Spielplan wird während des Spieltags nachgeladen, ohne dass ein
-    // Spieltag fertig wird: keine neue Statistik.
-    c.invalidate(fantasySeasonFixturesProvider);
-    await c.read(fantasySeasonFixturesProvider.future);
-    await c.read(seasonStatsProvider.future);
-    expect(quelle.geladen, 1, reason: 'kein Nachladen ohne neuen Spieltag');
+      // Der Spielplan wird während des Spieltags nachgeladen, ohne dass ein
+      // Spieltag fertig wird: keine neue Statistik.
+      c.invalidate(fantasySeasonFixturesProvider);
+      await c.read(fantasySeasonFixturesProvider.future);
+      await c.read(seasonStatsProvider.future);
+      expect(quelle.geladen, 1, reason: 'kein Nachladen ohne neuen Spieltag');
 
-    // Spieltag 6 ist abgepfiffen: Die Statistik muss nachziehen.
-    spiele = [
-      _spiel(5, vergangen, FixtureStatus.finished),
-      _spiel(6, laeuft, FixtureStatus.finished),
-    ];
-    c.invalidate(fantasySeasonFixturesProvider);
-    await c.read(fantasySeasonFixturesProvider.future);
-    await c.read(seasonStatsProvider.future);
-    expect(quelle.geladen, 2,
-        reason: 'ein neu abgepfiffener Spieltag braucht die volle Statistik');
-  });
+      // Spieltag 6 ist abgepfiffen: Die Statistik muss nachziehen.
+      spiele = [
+        _spiel(5, vergangen, FixtureStatus.finished),
+        _spiel(6, laeuft, FixtureStatus.finished),
+      ];
+      c.invalidate(fantasySeasonFixturesProvider);
+      await c.read(fantasySeasonFixturesProvider.future);
+      await c.read(seasonStatsProvider.future);
+      expect(
+        quelle.geladen,
+        2,
+        reason: 'ein neu abgepfiffener Spieltag braucht die volle Statistik',
+      );
+    },
+  );
 }

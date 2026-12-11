@@ -44,33 +44,58 @@ const _namen = ['SFV03', 'Lewin9', 'ana', 'tamara'];
 final _jetzt = DateTime.now();
 
 List<Fixture> _spielplan() {
-  Fixture f(int runde, int i, DateTime anpfiff, FixtureStatus status,
-          [int? h, int? a, int? minute]) =>
-      Fixture(
-        id: 'sportmonks:$runde$i',
-        leagueId: 'bundesliga',
-        season: 2026,
-        round: runde,
-        roundName: '$runde. Spieltag',
-        kickoff: anpfiff,
-        home: TeamRef(id: 'h$i', name: _vereine[i * 2], shortName: 'H'),
-        away: TeamRef(id: 'a$i', name: _vereine[i * 2 + 1], shortName: 'A'),
-        status: status,
-        homeScore: h,
-        awayScore: a,
-        minute: minute,
-      );
+  Fixture f(
+    int runde,
+    int i,
+    DateTime anpfiff,
+    FixtureStatus status, [
+    int? h,
+    int? a,
+    int? minute,
+  ]) => Fixture(
+    id: 'sportmonks:$runde$i',
+    leagueId: 'bundesliga',
+    season: 2026,
+    round: runde,
+    roundName: '$runde. Spieltag',
+    kickoff: anpfiff,
+    home: TeamRef(id: 'h$i', name: _vereine[i * 2], shortName: 'H'),
+    away: TeamRef(id: 'a$i', name: _vereine[i * 2 + 1], shortName: 'A'),
+    status: status,
+    homeScore: h,
+    awayScore: a,
+    minute: minute,
+  );
   return [
     for (var r = 1; r <= 2; r++)
       for (var i = 0; i < 3; i++)
-        f(r, i, _jetzt.subtract(Duration(days: 21 - r * 7)),
-            FixtureStatus.finished, 1, 1),
+        f(
+          r,
+          i,
+          _jetzt.subtract(Duration(days: 21 - r * 7)),
+          FixtureStatus.finished,
+          1,
+          1,
+        ),
     // Spieltag 3: beendet · läuft · steht aus.
-    f(3, 0, _jetzt.subtract(const Duration(hours: 3)), FixtureStatus.finished,
-        2, 1),
+    f(
+      3,
+      0,
+      _jetzt.subtract(const Duration(hours: 3)),
+      FixtureStatus.finished,
+      2,
+      1,
+    ),
     // Mit Spielminute: die Spieluhr der Live-Karten (Richtung C).
-    f(3, 1, _jetzt.subtract(const Duration(minutes: 40)), FixtureStatus.live,
-        1, 0, 38),
+    f(
+      3,
+      1,
+      _jetzt.subtract(const Duration(minutes: 40)),
+      FixtureStatus.live,
+      1,
+      0,
+      38,
+    ),
     f(3, 2, _jetzt.add(const Duration(hours: 3)), FixtureStatus.scheduled),
   ];
 }
@@ -106,24 +131,27 @@ Widget _rahmen() {
       final pos = i == 0
           ? PlayerPosition.gk
           : i < 5
-              ? PlayerPosition.def
-              : i < 9
-                  ? PlayerPosition.mid
-                  : PlayerPosition.fwd;
+          ? PlayerPosition.def
+          : i < 9
+          ? PlayerPosition.mid
+          : PlayerPosition.fwd;
       final id = 'm$m-p$i';
       ids.add(id);
-      pool.add(FantasyPlayer(
-        id: id,
-        name: '${String.fromCharCode(65 + m)}. ${nachnamen[i]}',
-        position: pos,
-        // Die Vereine reihum, damit jede Seite Spieler in allen drei Spielen
-        // hat — beendet, laufend, ausstehend.
-        club: _vereine[(i + m) % _vereine.length],
-        birthDate: DateTime(1999),
-        nationality: 'DE',
-      ));
+      pool.add(
+        FantasyPlayer(
+          id: id,
+          name: '${String.fromCharCode(65 + m)}. ${nachnamen[i]}',
+          position: pos,
+          // Die Vereine reihum, damit jede Seite Spieler in allen drei Spielen
+          // hat — beendet, laufend, ausstehend.
+          club: _vereine[(i + m) % _vereine.length],
+          birthDate: DateTime(1999),
+          nationality: 'DE',
+        ),
+      );
       roster.add(
-          RosterEntry(managerId: 'm$m', playerId: id, acquiredVia: 'draft'));
+        RosterEntry(managerId: 'm$m', playerId: id, acquiredVia: 'draft'),
+      );
     }
     // Zwei auf der Bank — damit der Schnitt dort im Bild steht.
     for (final (j, name, pos) in [
@@ -131,16 +159,19 @@ Widget _rahmen() {
       (12, 'Joker', PlayerPosition.fwd),
     ]) {
       final id = 'm$m-p$j';
-      pool.add(FantasyPlayer(
-        id: id,
-        name: '${String.fromCharCode(65 + m)}. $name',
-        position: pos,
-        club: _vereine[(j + m) % _vereine.length],
-        birthDate: DateTime(1999),
-        nationality: 'DE',
-      ));
+      pool.add(
+        FantasyPlayer(
+          id: id,
+          name: '${String.fromCharCode(65 + m)}. $name',
+          position: pos,
+          club: _vereine[(j + m) % _vereine.length],
+          birthDate: DateTime(1999),
+          nationality: 'DE',
+        ),
+      );
       roster.add(
-          RosterEntry(managerId: 'm$m', playerId: id, acquiredVia: 'draft'));
+        RosterEntry(managerId: 'm$m', playerId: id, acquiredVia: 'draft'),
+      );
     }
     for (var r = 1; r <= 3; r++) {
       lineups.add(FantasyLineup(managerId: 'm$m', round: r, playerIds: ids));
@@ -154,7 +185,10 @@ Widget _rahmen() {
       r: {
         for (var m = 0; m < _namen.length; m++)
           for (var i = 0; i < 13; i++)
-            'm$m-p$i': s((i + m + r) % 5 == 0 ? 1 : 0, (i + r) % 4 == 0 ? 1 : 0),
+            'm$m-p$i': s(
+              (i + m + r) % 5 == 0 ? 1 : 0,
+              (i + r) % 4 == 0 ? 1 : 0,
+            ),
       },
   };
   // Spieltag 3: Wer in einem beendeten oder laufenden Spiel steht, hat Daten.
@@ -186,10 +220,10 @@ Widget _rahmen() {
       leagueRosterProvider.overrideWith((ref, id) => Stream.value(roster)),
       leagueLineupsProvider.overrideWith((ref, id) => Stream.value(lineups)),
       clubIconsProvider.overrideWith((ref) async => const {}),
-      seasonStatsProvider
-          .overrideWith((ref) async => {...saison, 3: heute}),
+      seasonStatsProvider.overrideWith((ref) async => {...saison, 3: heute}),
       roundStatsProvider.overrideWith(
-          (ref, r) async => r == 3 ? heute : (saison[r] ?? const {})),
+        (ref, r) async => r == 3 ? heute : (saison[r] ?? const {}),
+      ),
       fantasySeasonFixturesProvider.overrideWith((ref) async => _spielplan()),
       fantasyCurrentRoundProvider.overrideWith((ref) async => 3),
       absencesProvider.overrideWith((ref) => Stream.value(const {})),
@@ -267,8 +301,9 @@ void main() {
     final kasten = find.byType(MatchupBanner).first;
     final gegner = find.descendant(
       of: kasten,
-      matching: find.byWidgetPredicate((w) =>
-          w is Text && _namen.skip(1).contains(w.data)),
+      matching: find.byWidgetPredicate(
+        (w) => w is Text && _namen.skip(1).contains(w.data),
+      ),
     );
     expect(gegner, findsOneWidget);
     final name = (tester.widget(gegner) as Text).data!;
@@ -280,7 +315,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     final profil = tester.widget<ManagerProfileScreen>(
-        find.byType(ManagerProfileScreen));
+      find.byType(ManagerProfileScreen),
+    );
     expect(profil.managerName, name);
   });
 }

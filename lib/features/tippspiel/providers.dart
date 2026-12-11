@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -516,6 +518,38 @@ final globalerAusschnittProvider =
         presence: presence,
       );
     });
+
+/// **Spieltag im Globalen Tippspiel** (0171, 11.12.2026): Plätze und Punkte
+/// der Woche vom Server, dazu die Mitglieder dieses Ausschnitts für die
+/// Namen. Schlüssel ist die Runde und der **Stand** der Spiele als Text —
+/// ändert sich ein Live-Stand, wird neu gefragt.
+final globalerSpieltagProvider =
+    FutureProvider.family<
+      ({List<RanglistenZeile> zeilen, List<RoundMember> members}),
+      ({String roundId, String stand})
+    >((ref, k) async {
+      ref.watch(currentUserProvider);
+      final repo = ref.watch(tipRoundRepositoryProvider);
+      final zeilen = await repo.spieltag(
+        k.roundId,
+        jsonDecode(k.stand) as List<dynamic>,
+      );
+      final members = await repo.members(
+        k.roundId,
+        nur: {for (final z in zeilen) z.userId},
+      );
+      return (zeilen: zeilen, members: members);
+    });
+
+/// Der Stand der Spiele einer Woche als Schlüssel für
+/// [globalerSpieltagProvider] — nur Spiele mit Stand, sortiert.
+String spieltagStand(Iterable<Fixture> spiele) {
+  final liste = [
+    for (final f in spiele)
+      if (f.hasScore) {'id': f.id, 'h': f.homeScore, 'a': f.awayScore},
+  ]..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
+  return jsonEncode(liste);
+}
 
 class TabellenAusschnitt {
   const TabellenAusschnitt({

@@ -22,24 +22,31 @@ void main() {
 
   group('isTeamFavorited', () {
     Favorite fav(String key) => Favorite(
-        type: FavoriteType.team,
-        key: key,
-        label: 'Testverein',
-        leagueId: 'bundesliga');
+      type: FavoriteType.team,
+      key: key,
+      label: 'Testverein',
+      leagueId: 'bundesliga',
+    );
 
     test('erkennt den Favoriten am Schlüssel', () {
-      expect(isTeamFavorited([fav('sportmonks:503')], 'sportmonks:503'),
-          isTrue);
-      expect(isTeamFavorited([fav('sportmonks:503')], 'sportmonks:504'),
-          isFalse);
+      expect(
+        isTeamFavorited([fav('sportmonks:503')], 'sportmonks:503'),
+        isTrue,
+      );
+      expect(
+        isTeamFavorited([fav('sportmonks:503')], 'sportmonks:504'),
+        isFalse,
+      );
       expect(isTeamFavorited(const [], 'sportmonks:503'), isFalse);
     });
 
     test('abweichendes Präfix zählt als derselbe Verein', () {
       // Sonst leuchtet der Stern nicht und die alte Zeile bleibt für immer.
       expect(isTeamFavorited([fav('503')], 'sportmonks:503'), isTrue);
-      expect(isTeamFavorited([fav('openligadb:503')], 'sportmonks:503'),
-          isTrue);
+      expect(
+        isTeamFavorited([fav('openligadb:503')], 'sportmonks:503'),
+        isTrue,
+      );
     });
 
     test('nicht auflösbare Schlüssel gelten nicht als anzeigbar', () {
@@ -50,7 +57,10 @@ void main() {
 
     test('Ligen-Favoriten zählen nicht als Team', () {
       final liga = Favorite(
-          type: FavoriteType.league, key: 'bundesliga', label: 'Bundesliga');
+        type: FavoriteType.league,
+        key: 'bundesliga',
+        label: 'Bundesliga',
+      );
       expect(isTeamFavorited([liga], 'bundesliga'), isFalse);
     });
   });

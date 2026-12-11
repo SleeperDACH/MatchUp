@@ -55,13 +55,12 @@ void main() {
       required String grund,
       required String seit,
       bool gesperrt = false,
-    }) =>
-        _ausJson({
-          'player_id': 'sportmonks:31626002',
-          'kategorie': gesperrt ? 'suspended' : 'injury',
-          'grund_quelle': grund,
-          'seit': seit,
-        });
+    }) => _ausJson({
+      'player_id': 'sportmonks:31626002',
+      'kategorie': gesperrt ? 'suspended' : 'injury',
+      'grund_quelle': grund,
+      'seit': seit,
+    });
 
     final alt = a(grund: 'Ill', seit: '2025-01-23');
     final neu = a(grund: 'Adductor Pain', seit: '2026-08-21');
@@ -90,7 +89,10 @@ void main() {
       // Wer gesperrt ist, spielt auch gesund nicht — und die Sperre endet an
       // einem bekannten Tag.
       final sperre = a(
-          grund: 'Red Card Suspension', seit: '2026-08-30', gesperrt: true);
+        grund: 'Red Card Suspension',
+        seit: '2026-08-30',
+        gesperrt: true,
+      );
       final juengereVerletzung = a(grund: 'Knock', seit: '2026-09-05');
       expect(sperre.schlaegt(juengereVerletzung), isTrue);
       expect(juengereVerletzung.schlaegt(sperre), isFalse);
@@ -117,7 +119,10 @@ void main() {
 
     test('sagt, was man weiß — Spieltag und Minute', () {
       expect(mane.ausgewechselt, isTrue);
-      expect(mane.grund, 'Verletzt ausgewechselt in der 32. Minute am 2. Spieltag');
+      expect(
+        mane.grund,
+        'Verletzt ausgewechselt in der 32. Minute am 2. Spieltag',
+      );
     });
 
     test('behauptet keine Diagnose', () {
@@ -163,14 +168,14 @@ void main() {
     // offiziellen Kader — und stand zwei Wochen später noch als „Vermutlich
     // verletzt" da.
     PlayerAbsence elFaouzi(int? verpasst) => _ausJson({
-          'player_id': 'sportmonks:37537951',
-          'kategorie': 'injury',
-          'seit': '2026-10-24',
-          'quelle': 'ausgewechselt',
-          'runde': 7,
-          'minute': 43,
-          'spiele_verpasst': verpasst,
-        });
+      'player_id': 'sportmonks:37537951',
+      'kategorie': 'injury',
+      'seit': '2026-10-24',
+      'quelle': 'ausgewechselt',
+      'runde': 7,
+      'minute': 43,
+      'spiele_verpasst': verpasst,
+    });
 
     test('ohne verpasstes Spiel bleibt es die Vermutung', () {
       final a = elFaouzi(null);
@@ -183,13 +188,17 @@ void main() {
       expect(a.fehlteSeither, isTrue);
       expect(a.kopf, 'Fehlte zuletzt');
       expect(a.kurz, 'fehlte');
-      expect(a.grund,
-          'Fehlte am 8. Spieltag, verletzt ausgewechselt am 7. Spieltag');
+      expect(
+        a.grund,
+        'Fehlte am 8. Spieltag, verletzt ausgewechselt am 7. Spieltag',
+      );
     });
 
     test('mehrere verpasste Spiele werden gezählt', () {
-      expect(elFaouzi(3).grund,
-          'Fehlte zuletzt in 3 Spielen, verletzt ausgewechselt am 7. Spieltag');
+      expect(
+        elFaouzi(3).grund,
+        'Fehlte zuletzt in 3 Spielen, verletzt ausgewechselt am 7. Spieltag',
+      );
     });
 
     test('eine gemeldete Verletzung bleibt unberührt', () {

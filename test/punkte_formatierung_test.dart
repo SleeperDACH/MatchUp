@@ -18,8 +18,11 @@ void main() {
       for (var i = 0; i < 30; i++) {
         summe += 0.4;
       }
-      expect(summe.toString(), contains('000000'),
-          reason: 'Sonst wäre der Test wertlos — der Rest muss da sein.');
+      expect(
+        summe.toString(),
+        contains('000000'),
+        reason: 'Sonst wäre der Test wertlos — der Rest muss da sein.',
+      );
       expect(formatPoints(summe), '12');
     });
 
@@ -61,10 +64,11 @@ void main() {
     final einfach = RegExp(r'\$[A-Za-z_]\w*');
     final treffer = <String>[];
 
-    for (final f in Directory('lib/features/fantasy/ui')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final f
+        in Directory('lib/features/fantasy/ui')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       final zeilen = f.readAsLinesSync();
       for (var i = 0; i < zeilen.length; i++) {
         final zeile = zeilen[i];
@@ -101,9 +105,9 @@ void main() {
           // ihres Autors; die verlässliche liest den fertigen Schirm
           // (`nachkommastellen_test.dart`).
           final klingtNachPunkten = RegExp(
-                  r'points?\b|\bpts\b|punkte|\bpkt|total|score(?!board)|summe'
-                  r'|margin|vorsprung|abstand|schnitt|\bdelta\b')
-              .hasMatch(klein);
+            r'points?\b|\bpts\b|punkte|\bpkt|total|score(?!board)|summe'
+            r'|margin|vorsprung|abstand|schnitt|\bdelta\b',
+          ).hasMatch(klein);
           if (!klingtNachPunkten) continue;
           if (ausdruck.contains('formatPoints(')) continue;
           if (erlaubt.any(ausdruck.contains)) continue;
@@ -112,8 +116,12 @@ void main() {
       }
     }
 
-    expect(treffer, isEmpty,
-        reason: 'Punkte gehören durch formatPoints(), sonst steht der '
-            'Fließkomma-Rest auf dem Schirm:\n${treffer.join('\n')}');
+    expect(
+      treffer,
+      isEmpty,
+      reason:
+          'Punkte gehören durch formatPoints(), sonst steht der '
+          'Fließkomma-Rest auf dem Schirm:\n${treffer.join('\n')}',
+    );
   });
 }

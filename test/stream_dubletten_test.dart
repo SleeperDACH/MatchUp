@@ -55,10 +55,11 @@ void main() {
         {'id': 'c'},
         {'id': 'b'},
       ];
-      expect(
-        ohneDubletten(rows, ['id']).map((z) => z['id']).toList(),
-        ['c', 'a', 'b'],
-      );
+      expect(ohneDubletten(rows, ['id']).map((z) => z['id']).toList(), [
+        'c',
+        'a',
+        'b',
+      ]);
     });
   });
 }

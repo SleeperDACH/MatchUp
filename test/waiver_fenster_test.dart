@@ -47,8 +47,11 @@ void main() {
     final nurDi = [
       _f('d1', 6, DateTime(2026, 9, 22, 20, 30), 'Bayern', 'Leipzig'),
     ];
-    expect(waiverFrist(nurDi, 6), DateTime(2026, 9, 28, 15),
-        reason: 'Der nächste Montag, nicht der Donnerstag');
+    expect(
+      waiverFrist(nurDi, 6),
+      DateTime(2026, 9, 28, 15),
+      reason: 'Der nächste Montag, nicht der Donnerstag',
+    );
   });
 
   test('die Frist rutscht über die Zeitumstellung nicht weg', () {
@@ -83,14 +86,18 @@ void main() {
     });
 
     test('nach der Frist ist auch der Freitagsverein wieder frei', () {
-      expect(vereinAufWire('Bayern', normal, DateTime(2026, 8, 31, 15, 1)),
-          isFalse);
+      expect(
+        vereinAufWire('Bayern', normal, DateTime(2026, 8, 31, 15, 1)),
+        isFalse,
+      );
     });
 
     test('ein Verein ohne Ansetzung liegt nie auf dem Waiver', () {
       // Der Pool enthält auch Spieler aus anderen Ligen.
-      expect(vereinAufWire('AS Monaco', normal, DateTime(2026, 8, 29, 18)),
-          isFalse);
+      expect(
+        vereinAufWire('AS Monaco', normal, DateTime(2026, 8, 29, 18)),
+        isFalse,
+      );
     });
   });
 

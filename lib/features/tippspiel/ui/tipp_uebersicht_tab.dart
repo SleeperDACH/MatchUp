@@ -97,12 +97,29 @@ class TippUebersichtTab extends ConsumerWidget {
       return const Skelett();
     }
 
+    final alleSpiele = [
+      for (final a in seasonAsyncs) ...(a.valueOrNull ?? const <Fixture>[]),
+    ];
+    // Globales Tippspiel: Spieltag vom Server (0171). Fehlt er (lädt oder
+    // Fehler), bleibt der Abschnitt weg wie bisher.
+    final stWoche = round.istGlobal
+        ? aktuelleSpieltagWoche(buildWeeks(alleSpiele), DateTime.now())
+        : null;
+    final spieltagServer = stWoche == null
+        ? null
+        : ref
+              .watch(
+                globalerSpieltagProvider((
+                  roundId: round.id,
+                  stand: spieltagStand(stWoche.fixtures),
+                )),
+              )
+              .valueOrNull;
+
     final daten = TippUebersicht.berechnen(
       members: members,
       tips: tips,
-      seasonFixtures: [
-        for (final a in seasonAsyncs) ...(a.valueOrNull ?? const <Fixture>[]),
-      ],
+      seasonFixtures: alleSpiele,
       rules: round.scoring,
       myId: ref.watch(currentUserProvider)?.id,
       jetzt: DateTime.now(),
@@ -111,6 +128,8 @@ class TippUebersichtTab extends ConsumerWidget {
           ? null
           : {for (final z in ausschnitt.zeilen) z.userId: z.platz},
       mitgliederGesamt: ausschnitt?.mitglieder,
+      spieltagServer: spieltagServer?.zeilen,
+      spieltagMitglieder: spieltagServer?.members ?? const [],
     );
 
     void go(Widget screen) =>
@@ -125,6 +144,7 @@ class TippUebersichtTab extends ConsumerWidget {
         ref.invalidate(roundMembersProvider(round.id));
         ref.invalidate(allRoundTipsProvider(round.id));
         ref.invalidate(globalerAusschnittProvider);
+        ref.invalidate(globalerSpieltagProvider);
         for (final id in round.competitions) {
           ref.invalidate(leagueSeasonFixturesProvider(id));
         }
@@ -161,7 +181,11 @@ class TippUebersichtTab extends ConsumerWidget {
                 eintraege: [
                   for (final p in daten.spieltag)
                     BalkenEintrag(
-                      name: p.ich ? 'Du' : p.mitglied.display,
+                      // Im Globalen Tippspiel ist es ein Ausschnitt (erste
+                      // fünf und ich) — der Platz steht davor.
+                      name:
+                          '${round.istGlobal ? '${p.rang}. ' : ''}'
+                          '${p.ich ? 'Du' : p.mitglied.display}',
                       wert: p.punkte.toDouble(),
                       text: '${p.punkte}',
                       ich: p.ich,

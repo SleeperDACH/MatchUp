@@ -30,7 +30,10 @@ void main() {
 
     test('beendetes Spiel: Endergebnis (resultTypeID 2), nicht Halbzeit', () {
       final fixture = OpenLigaDbProvider.parseMatch(
-          finishedMatch, Leagues.bundesliga, 2025);
+        finishedMatch,
+        Leagues.bundesliga,
+        2025,
+      );
 
       expect(fixture.id, 'openligadb:77554');
       expect(fixture.leagueId, 'bundesliga');
@@ -43,24 +46,30 @@ void main() {
       expect(fixture.kickoff.isUtc, isTrue);
     });
 
-    test('Endergebnis vorhanden + Anstoß lange her, kein Haken -> finished', () {
-      // OpenLigaDB liefert manchmal das Endergebnis (resultTypeID 2), ohne
-      // matchIsFinished zu setzen — nach realistischer Spieldauer (>3 h) darf
-      // das Spiel nicht ewig „live" bleiben.
-      final stuckLive = Map<String, dynamic>.from(finishedMatch)
-        ..['matchIsFinished'] = false
-        ..['matchDateTimeUTC'] = DateTime.now()
-            .toUtc()
-            .subtract(const Duration(hours: 4))
-            .toIso8601String();
+    test(
+      'Endergebnis vorhanden + Anstoß lange her, kein Haken -> finished',
+      () {
+        // OpenLigaDB liefert manchmal das Endergebnis (resultTypeID 2), ohne
+        // matchIsFinished zu setzen — nach realistischer Spieldauer (>3 h) darf
+        // das Spiel nicht ewig „live" bleiben.
+        final stuckLive = Map<String, dynamic>.from(finishedMatch)
+          ..['matchIsFinished'] = false
+          ..['matchDateTimeUTC'] = DateTime.now()
+              .toUtc()
+              .subtract(const Duration(hours: 4))
+              .toIso8601String();
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(stuckLive, Leagues.bundesliga, 2025);
+        final fixture = OpenLigaDbProvider.parseMatch(
+          stuckLive,
+          Leagues.bundesliga,
+          2025,
+        );
 
-      expect(fixture.status, FixtureStatus.finished);
-      expect(fixture.homeScore, 5);
-      expect(fixture.awayScore, 1);
-    });
+        expect(fixture.status, FixtureStatus.finished);
+        expect(fixture.homeScore, 5);
+        expect(fixture.awayScore, 1);
+      },
+    );
 
     test('Endergebnis schon da, aber Spiel läuft noch -> live (WM-Feed)', () {
       // OpenLigaDB pflegt das „Endergebnis" teils schon während des Spiels;
@@ -81,7 +90,10 @@ void main() {
         ];
 
       final fixture = OpenLigaDbProvider.parseMatch(
-          liveWithResult, Leagues.bundesliga, 2025);
+        liveWithResult,
+        Leagues.bundesliga,
+        2025,
+      );
 
       expect(fixture.status, FixtureStatus.live);
       expect(fixture.homeScore, 1);
@@ -92,11 +104,16 @@ void main() {
       final future = Map<String, dynamic>.from(finishedMatch)
         ..['matchIsFinished'] = false
         ..['matchResults'] = <dynamic>[]
-        ..['matchDateTimeUTC'] =
-            DateTime.now().toUtc().add(const Duration(days: 7)).toIso8601String();
+        ..['matchDateTimeUTC'] = DateTime.now()
+            .toUtc()
+            .add(const Duration(days: 7))
+            .toIso8601String();
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(future, Leagues.bundesliga, 2025);
+      final fixture = OpenLigaDbProvider.parseMatch(
+        future,
+        Leagues.bundesliga,
+        2025,
+      );
 
       expect(fixture.status, FixtureStatus.scheduled);
       expect(fixture.homeScore, isNull);
@@ -116,8 +133,11 @@ void main() {
           {'scoreTeam1': 1, 'scoreTeam2': 1},
         ];
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(live, Leagues.bundesliga, 2025);
+      final fixture = OpenLigaDbProvider.parseMatch(
+        live,
+        Leagues.bundesliga,
+        2025,
+      );
 
       expect(fixture.status, FixtureStatus.live);
       expect(fixture.homeScore, 1);
@@ -134,8 +154,11 @@ void main() {
             .toIso8601String()
         ..['goals'] = <dynamic>[];
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(live, Leagues.bundesliga, 2025);
+      final fixture = OpenLigaDbProvider.parseMatch(
+        live,
+        Leagues.bundesliga,
+        2025,
+      );
 
       expect(fixture.status, FixtureStatus.live);
       expect(fixture.homeScore, 0);
@@ -153,8 +176,11 @@ void main() {
             .toIso8601String()
         ..['goals'] = <dynamic>[];
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(scheduled, Leagues.bundesliga, 2025);
+      final fixture = OpenLigaDbProvider.parseMatch(
+        scheduled,
+        Leagues.bundesliga,
+        2025,
+      );
 
       expect(fixture.status, FixtureStatus.scheduled);
       expect(fixture.hasScore, isFalse);
@@ -170,8 +196,11 @@ void main() {
           {'resultTypeID': 4, 'pointsTeam1': 2, 'pointsTeam2': 1},
         ];
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(koMatch, Leagues.dfbPokal, 2026);
+      final fixture = OpenLigaDbProvider.parseMatch(
+        koMatch,
+        Leagues.dfbPokal,
+        2026,
+      );
 
       expect(fixture.status, FixtureStatus.finished);
       expect(fixture.homeScore, 2);
@@ -190,8 +219,11 @@ void main() {
           {'resultTypeID': 4, 'pointsTeam1': 0, 'pointsTeam2': 0},
         ];
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(penaltyMatch, Leagues.dfbPokal, 2026);
+      final fixture = OpenLigaDbProvider.parseMatch(
+        penaltyMatch,
+        Leagues.dfbPokal,
+        2026,
+      );
 
       expect(fixture.status, FixtureStatus.finished);
       expect(fixture.homeScore, 0);
@@ -200,7 +232,10 @@ void main() {
 
     test('Gruppenspiel ohne Verlängerung: weiter Endergebnis (Typ 2)', () {
       final fixture = OpenLigaDbProvider.parseMatch(
-          finishedMatch, Leagues.bundesliga, 2025);
+        finishedMatch,
+        Leagues.bundesliga,
+        2025,
+      );
       expect(fixture.homeScore, 5);
       expect(fixture.awayScore, 1);
     });
@@ -214,59 +249,62 @@ void main() {
           'teamIconUrl': null,
         };
 
-      final fixture =
-          OpenLigaDbProvider.parseMatch(match, Leagues.bundesliga, 2025);
+      final fixture = OpenLigaDbProvider.parseMatch(
+        match,
+        Leagues.bundesliga,
+        2025,
+      );
 
       expect(fixture.home.shortName, 'FC Bayern München');
     });
   });
 
   group('OpenLigaDbProvider.parseMatchDetail', () {
-    Map<String, dynamic> base(List<Map<String, dynamic>> results,
-            List<Map<String, dynamic>> goals) =>
-        {
-          'matchID': 80140,
-          'matchDateTimeUTC': '2026-06-22T17:00:00Z',
-          'matchIsFinished': true,
-          'team1': {'teamId': 1, 'teamName': 'Argentinien', 'shortName': 'ARG'},
-          'team2': {'teamId': 2, 'teamName': 'Österreich', 'shortName': 'AUT'},
-          'matchResults': results,
-          'goals': goals,
-          'location': {
-            'locationStadium': 'AT&T Stadium',
-            'locationCity': 'Dallas',
-          },
-        };
+    Map<String, dynamic> base(
+      List<Map<String, dynamic>> results,
+      List<Map<String, dynamic>> goals,
+    ) => {
+      'matchID': 80140,
+      'matchDateTimeUTC': '2026-06-22T17:00:00Z',
+      'matchIsFinished': true,
+      'team1': {'teamId': 1, 'teamName': 'Argentinien', 'shortName': 'ARG'},
+      'team2': {'teamId': 2, 'teamName': 'Österreich', 'shortName': 'AUT'},
+      'matchResults': results,
+      'goals': goals,
+      'location': {'locationStadium': 'AT&T Stadium', 'locationCity': 'Dallas'},
+    };
 
     test('Ergebnis, Halbzeit, Torschützen-Seite und Flags', () {
-      final d = OpenLigaDbProvider.parseMatchDetail(base(
-        [
-          {'resultTypeID': 1, 'pointsTeam1': 1, 'pointsTeam2': 0},
-          {'resultTypeID': 2, 'pointsTeam1': 2, 'pointsTeam2': 1},
-        ],
-        [
-          {
-            'matchMinute': 38,
-            'goalGetterName': 'Messi',
-            'scoreTeam1': 1,
-            'scoreTeam2': 0,
-          },
-          {
-            'matchMinute': 60,
-            'goalGetterName': 'Gegner',
-            'scoreTeam1': 1,
-            'scoreTeam2': 1,
-            'isPenalty': true,
-          },
-          {
-            'matchMinute': 90,
-            'goalGetterName': 'Eigentor',
-            'scoreTeam1': 2,
-            'scoreTeam2': 1,
-            'isOwnGoal': true,
-          },
-        ],
-      ));
+      final d = OpenLigaDbProvider.parseMatchDetail(
+        base(
+          [
+            {'resultTypeID': 1, 'pointsTeam1': 1, 'pointsTeam2': 0},
+            {'resultTypeID': 2, 'pointsTeam1': 2, 'pointsTeam2': 1},
+          ],
+          [
+            {
+              'matchMinute': 38,
+              'goalGetterName': 'Messi',
+              'scoreTeam1': 1,
+              'scoreTeam2': 0,
+            },
+            {
+              'matchMinute': 60,
+              'goalGetterName': 'Gegner',
+              'scoreTeam1': 1,
+              'scoreTeam2': 1,
+              'isPenalty': true,
+            },
+            {
+              'matchMinute': 90,
+              'goalGetterName': 'Eigentor',
+              'scoreTeam1': 2,
+              'scoreTeam2': 1,
+              'isOwnGoal': true,
+            },
+          ],
+        ),
+      );
 
       expect(d.status, FixtureStatus.finished);
       expect(d.homeScore, 2);
@@ -284,15 +322,14 @@ void main() {
     });
 
     test('K.-o.: nach Verlängerung maßgeblich, Elfmeter als Zusatz', () {
-      final d = OpenLigaDbProvider.parseMatchDetail(base(
-        [
+      final d = OpenLigaDbProvider.parseMatchDetail(
+        base([
           {'resultTypeID': 1, 'pointsTeam1': 0, 'pointsTeam2': 0},
           {'resultTypeID': 2, 'pointsTeam1': 1, 'pointsTeam2': 1},
           {'resultTypeID': 4, 'pointsTeam1': 1, 'pointsTeam2': 1},
           {'resultTypeID': 5, 'pointsTeam1': 4, 'pointsTeam2': 3},
-        ],
-        const [],
-      ));
+        ], const []),
+      );
 
       expect(d.homeScore, 1);
       expect(d.awayScore, 1);

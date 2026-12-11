@@ -96,14 +96,39 @@ void main() {
   // Punkte: eine Spanne von Minus bis zweistellig, damit die Zahl im Bild
   // beurteilt werden kann — sie war der Anlass („die Punkte sind zu klein").
   final stats = <String, PlayerMatchStats>{
-    'gk1': const PlayerMatchStats(minutes: 90, played: true, saves: 4, cleanSheet: true),
-    'd1': const PlayerMatchStats(minutes: 90, played: true, cleanSheet: true, tacklesWon: 3),
-    'd2': const PlayerMatchStats(minutes: 90, played: true, goalsConceded: 2, yellow: 1),
+    'gk1': const PlayerMatchStats(
+      minutes: 90,
+      played: true,
+      saves: 4,
+      cleanSheet: true,
+    ),
+    'd1': const PlayerMatchStats(
+      minutes: 90,
+      played: true,
+      cleanSheet: true,
+      tacklesWon: 3,
+    ),
+    'd2': const PlayerMatchStats(
+      minutes: 90,
+      played: true,
+      goalsConceded: 2,
+      yellow: 1,
+    ),
     'd3': const PlayerMatchStats(minutes: 74, played: true, cleanSheet: true),
     'd4': const PlayerMatchStats(minutes: 90, played: true, assists: 1),
-    'm1': const PlayerMatchStats(minutes: 90, played: true, goals: 1, keyPasses: 2),
+    'm1': const PlayerMatchStats(
+      minutes: 90,
+      played: true,
+      goals: 1,
+      keyPasses: 2,
+    ),
     'm2': const PlayerMatchStats(minutes: 63, played: true, fouls: 3),
-    'm3': const PlayerMatchStats(minutes: 90, played: true, goals: 2, assists: 1),
+    'm3': const PlayerMatchStats(
+      minutes: 90,
+      played: true,
+      goals: 2,
+      assists: 1,
+    ),
     'm4': const PlayerMatchStats(minutes: 21, played: true),
     'f1': const PlayerMatchStats(minutes: 90, played: true, goals: 1),
     'f2': const PlayerMatchStats(minutes: 90, played: true, shotsOnTarget: 3),
@@ -143,25 +168,27 @@ void main() {
     final zurueck = (heute.weekday - DateTime.saturday) % 7 == 0
         ? 7
         : (heute.weekday - DateTime.saturday) % 7;
-    final gelaufenerAnstoss =
-        DateTime(heute.year, heute.month, heute.day - zurueck, 15, 30);
+    final gelaufenerAnstoss = DateTime(
+      heute.year,
+      heute.month,
+      heute.day - zurueck,
+      15,
+      30,
+    );
     // Zwei Wochen später, damit der offene Anstoß auch an einem Samstag
     // nachmittags noch sicher in der Zukunft liegt.
-    final offenerAnstoss =
-        gelaufenerAnstoss.add(const Duration(days: 14));
+    final offenerAnstoss = gelaufenerAnstoss.add(const Duration(days: 14));
     Fixture f(String heim, String gast) => Fixture(
-          id: 'sportmonks:${heim.hashCode}',
-          leagueId: 'bundesliga',
-          season: 2026,
-          round: 1,
-          roundName: 'Spieltag 1',
-          kickoff: gelaufen.contains(heim)
-              ? gelaufenerAnstoss
-              : offenerAnstoss,
-          home: TeamRef(id: heim, name: heim, shortName: heim),
-          away: TeamRef(id: gast, name: gast, shortName: gast),
-          status: FixtureStatus.scheduled,
-        );
+      id: 'sportmonks:${heim.hashCode}',
+      leagueId: 'bundesliga',
+      season: 2026,
+      round: 1,
+      roundName: 'Spieltag 1',
+      kickoff: gelaufen.contains(heim) ? gelaufenerAnstoss : offenerAnstoss,
+      home: TeamRef(id: heim, name: heim, shortName: heim),
+      away: TeamRef(id: gast, name: gast, shortName: gast),
+      status: FixtureStatus.scheduled,
+    );
     // Frankfurt spielt gegen Bayern — beide hängen an derselben Ansetzung.
     return [f(bvb, 'FC Augsburg'), f(fcb, sge)];
   }
@@ -181,36 +208,47 @@ void main() {
       ProviderScope(
         overrides: [
           fantasyLeagueRepositoryProvider.overrideWithValue(
-            _StillesRepo(SupabaseClient(
-              'http://localhost',
-              'anon',
-              authOptions: const AuthClientOptions(autoRefreshToken: false),
-            )),
+            _StillesRepo(
+              SupabaseClient(
+                'http://localhost',
+                'anon',
+                authOptions: const AuthClientOptions(autoRefreshToken: false),
+              ),
+            ),
           ),
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           playerPoolProvider.overrideWith((ref) async => pool),
           clubIconsProvider.overrideWith((ref) async => const {}),
           fantasyAufstellungsRundeProvider.overrideWith((ref) async => 1),
-          leagueRosterProvider.overrideWith((ref, id) => Stream.value([
-                for (final p in pool)
-                  RosterEntry(
-                      managerId: 'ich', playerId: p.id, acquiredVia: 'draft'),
-              ])),
-          leagueLineupsProvider.overrideWith((ref, id) => Stream.value([
-                FantasyLineup(
+          leagueRosterProvider.overrideWith(
+            (ref, id) => Stream.value([
+              for (final p in pool)
+                RosterEntry(
                   managerId: 'ich',
-                  round: 1,
-                  // Zehn statt elf: Ein leerer Platz gehört ins Bild, er ist
-                  // ein eigener Zustand („frei", Einladung statt Fehler).
-                  playerIds: elfIds(fuenferreihe: fuenferreihe),
+                  playerId: p.id,
+                  acquiredVia: 'draft',
                 ),
-              ])),
+            ]),
+          ),
+          leagueLineupsProvider.overrideWith(
+            (ref, id) => Stream.value([
+              FantasyLineup(
+                managerId: 'ich',
+                round: 1,
+                // Zehn statt elf: Ein leerer Platz gehört ins Bild, er ist
+                // ein eigener Zustand („frei", Einladung statt Fehler).
+                playerIds: elfIds(fuenferreihe: fuenferreihe),
+              ),
+            ]),
+          ),
           roundStatsProvider.overrideWith((ref, round) async => stats),
           // **Ohne gewertete Spieltage zeigt die Prognose einen Strich.** Das
           // ist richtig so (eine 0 wäre eine Aussage, die niemand gemacht
@@ -218,29 +256,36 @@ void main() {
           // die Zahl *mit* Daten aussieht. Zwei Spieltage, damit der Schnitt
           // nicht zufällig gleich der Summe ist.
           seasonStatsProvider.overrideWith((ref) async => {1: stats, 2: stats}),
-          fantasySeasonFixturesProvider
-              .overrideWith((ref) async => spiele(gelaufen: gelaufen)),
-          absencesProvider.overrideWith((ref) => Stream.value({
-                'd2': const PlayerAbsence(
-                    playerId: 'd2',
-                    gesperrt: false,
-                    grundQuelle: 'Hamstring Injury'),
-                'm2': const PlayerAbsence(
-                    playerId: 'm2',
-                    gesperrt: true,
-                    grundQuelle: 'Red Card Suspension'),
-                // Auf der Bank trägt der Ausfall die ganze Kachel (gold
-                // verletzt, rot gesperrt) — je einer, damit beide im Bild
-                // stehen.
-                'b3': const PlayerAbsence(
-                    playerId: 'b3',
-                    gesperrt: false,
-                    grundQuelle: 'Knee Injury'),
-                'b4': const PlayerAbsence(
-                    playerId: 'b4',
-                    gesperrt: true,
-                    grundQuelle: 'Yellow Card Suspension'),
-              })),
+          fantasySeasonFixturesProvider.overrideWith(
+            (ref) async => spiele(gelaufen: gelaufen),
+          ),
+          absencesProvider.overrideWith(
+            (ref) => Stream.value({
+              'd2': const PlayerAbsence(
+                playerId: 'd2',
+                gesperrt: false,
+                grundQuelle: 'Hamstring Injury',
+              ),
+              'm2': const PlayerAbsence(
+                playerId: 'm2',
+                gesperrt: true,
+                grundQuelle: 'Red Card Suspension',
+              ),
+              // Auf der Bank trägt der Ausfall die ganze Kachel (gold
+              // verletzt, rot gesperrt) — je einer, damit beide im Bild
+              // stehen.
+              'b3': const PlayerAbsence(
+                playerId: 'b3',
+                gesperrt: false,
+                grundQuelle: 'Knee Injury',
+              ),
+              'b4': const PlayerAbsence(
+                playerId: 'b4',
+                gesperrt: true,
+                grundQuelle: 'Yellow Card Suspension',
+              ),
+            }),
+          ),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),
@@ -250,13 +295,17 @@ void main() {
         ),
       );
 
-  Future<void> zeichne(WidgetTester tester,
-      {required Set<String> gelaufen, bool fuenferreihe = false}) async {
+  Future<void> zeichne(
+    WidgetTester tester, {
+    required Set<String> gelaufen,
+    bool fuenferreihe = false,
+  }) async {
     tester.view.physicalSize = const Size(402 * 3, 700 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-        rahmen(gelaufen: gelaufen, fuenferreihe: fuenferreihe));
+      rahmen(gelaufen: gelaufen, fuenferreihe: fuenferreihe),
+    );
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -277,15 +326,20 @@ void main() {
     // die Ersatzrechnung ein und zeigte Zahlen aus einem *anderen* Spieltag.
     // Gemeldet als: „Die Punkte zwischen den Spieltagen brauchen wir nicht."
     for (final zahl in ['24', '54', '8,8', '-2']) {
-      expect(find.text(zahl), findsNothing,
-          reason: 'ohne Anpfiff steht auf keiner Karte eine Punktzahl');
+      expect(
+        find.text(zahl),
+        findsNothing,
+        reason: 'ohne Anpfiff steht auf keiner Karte eine Punktzahl',
+      );
     }
 
     // Das Bild trägt Tage relativ zu heute — verglichen wird nur beim
     // Aufnehmen, die Messungen darüber laufen immer.
     if (!autoUpdateGoldenFiles) return;
-    await expectLater(find.byType(LineupEditor),
-        matchesGoldenFile('goldens/aufstellung_feld.png'));
+    await expectLater(
+      find.byType(LineupEditor),
+      matchesGoldenFile('goldens/aufstellung_feld.png'),
+    );
   });
 
   testWidgets('Vorschau: Spielfeld mit fünf in einer Reihe', (tester) async {
@@ -303,12 +357,13 @@ void main() {
     // Das Bild trägt Tage relativ zu heute — verglichen wird nur beim
     // Aufnehmen, die Messungen darüber laufen immer.
     if (!autoUpdateGoldenFiles) return;
-    await expectLater(find.byType(LineupEditor),
-        matchesGoldenFile('goldens/aufstellung_feld_fuenferreihe.png'));
+    await expectLater(
+      find.byType(LineupEditor),
+      matchesGoldenFile('goldens/aufstellung_feld_fuenferreihe.png'),
+    );
   });
 
-  testWidgets('Vorschau: Spielfeld, einzelne Spieler gesperrt',
-      (tester) async {
+  testWidgets('Vorschau: Spielfeld, einzelne Spieler gesperrt', (tester) async {
     // **Der Fall eines gewöhnlichen Spieltags:** Das Freitagsspiel läuft, der
     // Rest steht noch. Hier trägt das Schloss am Wappen die Auskunft, denn es
     // ist die einzige Stelle, an der steht, *wen* es betrifft.
@@ -328,9 +383,10 @@ void main() {
     // (`_SpielerKachelFeld`) je für sich.
     for (final typ in ['_SpielerAufRasen']) {
       final hoehen = {
-        for (final e in find
-            .byWidgetPredicate((w) => w.runtimeType.toString() == typ)
-            .evaluate())
+        for (final e
+            in find
+                .byWidgetPredicate((w) => w.runtimeType.toString() == typ)
+                .evaluate())
           (e.renderObject! as RenderBox).size.height,
       };
       expect(hoehen, hasLength(1), reason: '$typ: verschiedene Höhen $hoehen');
@@ -339,8 +395,10 @@ void main() {
     // Das Bild trägt Tage relativ zu heute — verglichen wird nur beim
     // Aufnehmen, die Messungen darüber laufen immer.
     if (!autoUpdateGoldenFiles) return;
-    await expectLater(find.byType(LineupEditor),
-        matchesGoldenFile('goldens/aufstellung_feld_teilweise.png'));
+    await expectLater(
+      find.byType(LineupEditor),
+      matchesGoldenFile('goldens/aufstellung_feld_teilweise.png'),
+    );
   });
 
   testWidgets('Vorschau: Spielfeld, alles gesperrt', (tester) async {
@@ -353,8 +411,16 @@ void main() {
     // **Läuft sein Spiel, steht die Zahl auf der Karte** — die Gegenprobe zur
     // Prüfung oben. Sonst hätte „keine Punkte zwischen den Spieltagen" auch
     // dann bestanden, wenn die Zahl überhaupt nicht mehr erschiene.
-    expect(find.text('24'), findsOneWidget, reason: 'Kobel: 4 Paraden, zu Null');
-    expect(find.text('-2'), findsOneWidget, reason: 'Anton: zwei Gegentore, Gelb');
+    expect(
+      find.text('24'),
+      findsOneWidget,
+      reason: 'Kobel: 4 Paraden, zu Null',
+    );
+    expect(
+      find.text('-2'),
+      findsOneWidget,
+      reason: 'Anton: zwei Gegentore, Gelb',
+    );
 
     // **Der wichtigste Zustand dieses Schirms**: Es geht nichts mehr, und das
     // muss man sehen, ohne es auszuprobieren.
@@ -363,7 +429,9 @@ void main() {
     // Das Bild trägt Tage relativ zu heute — verglichen wird nur beim
     // Aufnehmen, die Messungen darüber laufen immer.
     if (!autoUpdateGoldenFiles) return;
-    await expectLater(find.byType(LineupEditor),
-        matchesGoldenFile('goldens/aufstellung_feld_gesperrt.png'));
+    await expectLater(
+      find.byType(LineupEditor),
+      matchesGoldenFile('goldens/aufstellung_feld_gesperrt.png'),
+    );
   });
 }

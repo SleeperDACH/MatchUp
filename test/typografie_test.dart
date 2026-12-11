@@ -32,13 +32,17 @@ void main() {
       }
     }
 
-    expect(fehler, isEmpty,
-        reason: '\nDiese Größen stehen nicht in der Leiter:\n'
-            '${fehler.join('\n')}\n\n'
-            'Erlaubt sind ${Schrift.alle} als Text\n'
-            'und ${Schrift.anzeigen} als Anzeigezahlen.\n'
-            'Eine neue Stufe gehört nach typografie.dart — mit dem Grund, '
-            'warum die vorhandenen nicht reichen.');
+    expect(
+      fehler,
+      isEmpty,
+      reason:
+          '\nDiese Größen stehen nicht in der Leiter:\n'
+          '${fehler.join('\n')}\n\n'
+          'Erlaubt sind ${Schrift.alle} als Text\n'
+          'und ${Schrift.anzeigen} als Anzeigezahlen.\n'
+          'Eine neue Stufe gehört nach typografie.dart — mit dem Grund, '
+          'warum die vorhandenen nicht reichen.',
+    );
   });
 
   test('jeder Textstil im Theme nennt die Schriftfamilie', () {
@@ -62,9 +66,13 @@ void main() {
         ohne.add('\n'.allMatches(t.substring(0, m.start)).length + 1);
       }
     }
-    expect(ohne, isEmpty,
-        reason: 'theme.dart, Zeile(n) $ohne: TextStyle ohne fontFamily. '
-            'Ein Stil in einem Theme-Feld ersetzt den aufgelösten Stil — '
-            'ohne Familie steht dort stumm die Systemschrift.');
+    expect(
+      ohne,
+      isEmpty,
+      reason:
+          'theme.dart, Zeile(n) $ohne: TextStyle ohne fontFamily. '
+          'Ein Stil in einem Theme-Feld ersetzt den aufgelösten Stil — '
+          'ohne Familie steht dort stumm die Systemschrift.',
+    );
   });
 }

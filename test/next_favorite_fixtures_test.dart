@@ -3,18 +3,22 @@ import 'package:matchup/core/models/models.dart';
 import 'package:matchup/core/models/team_fixture.dart';
 import 'package:matchup/features/favorites/logic/next_favorite_fixtures.dart';
 
-TeamFixture _fx(String id, String home, String away, DateTime ko,
-        {FixtureStatus status = FixtureStatus.scheduled,
-        String liga = 'Bundesliga'}) =>
-    TeamFixture(
-      id: id,
-      kickoff: ko,
-      status: status,
-      leagueName: liga,
-      round: 1,
-      home: TeamRef(id: home, name: home, shortName: home),
-      away: TeamRef(id: away, name: away, shortName: away),
-    );
+TeamFixture _fx(
+  String id,
+  String home,
+  String away,
+  DateTime ko, {
+  FixtureStatus status = FixtureStatus.scheduled,
+  String liga = 'Bundesliga',
+}) => TeamFixture(
+  id: id,
+  kickoff: ko,
+  status: status,
+  leagueName: liga,
+  round: 1,
+  home: TeamRef(id: home, name: home, shortName: home),
+  away: TeamRef(id: away, name: away, shortName: away),
+);
 
 void main() {
   // **Die Fensterregel ist umgezogen.** „Das nächste Spiel und alles am selben
@@ -28,23 +32,25 @@ void main() {
     // Rang unbedingt — das schob eine Partie nach oben, die erst Stunden
     // später beginnt, während eine andere schon läuft.
     int? rangVon(TeamFixture f) => switch (f.home.name) {
-          'bayern' => 0,
-          'bochum' => 1,
-          'hsv' => 2,
-          _ => null,
-        };
+      'bayern' => 0,
+      'bochum' => 1,
+      'hsv' => 2,
+      _ => null,
+    };
 
-    test('der frühere Anstoß kommt nach vorn, auch beim kleineren Favoriten',
-        () {
-      final list = favoritenSpielZuerst(
-        spiele: [
-          _fx('spaet', 'bayern', 'x', DateTime(2026, 9, 12, 18, 30)),
-          _fx('frueh', 'bochum', 'y', DateTime(2026, 9, 12, 13, 30)),
-        ],
-        rang: rangVon,
-      );
-      expect(list.first.id, 'frueh');
-    });
+    test(
+      'der frühere Anstoß kommt nach vorn, auch beim kleineren Favoriten',
+      () {
+        final list = favoritenSpielZuerst(
+          spiele: [
+            _fx('spaet', 'bayern', 'x', DateTime(2026, 9, 12, 18, 30)),
+            _fx('frueh', 'bochum', 'y', DateTime(2026, 9, 12, 13, 30)),
+          ],
+          rang: rangVon,
+        );
+        expect(list.first.id, 'frueh');
+      },
+    );
 
     test('bei gleicher Anstoßzeit entscheidet der Favoritenrang', () {
       final list = favoritenSpielZuerst(
@@ -74,8 +80,13 @@ void main() {
     test('ein abgepfiffenes Spiel kommt nicht auf die Kopfkarte', () {
       final list = favoritenSpielZuerst(
         spiele: [
-          _fx('freitag', 'bayern', 'x', DateTime(2026, 9, 11, 18, 30),
-              status: FixtureStatus.finished),
+          _fx(
+            'freitag',
+            'bayern',
+            'x',
+            DateTime(2026, 9, 11, 18, 30),
+            status: FixtureStatus.finished,
+          ),
           _fx('sonntag', 'hsv', 'y', DateTime(2026, 9, 13, 15, 30)),
         ],
         rang: rangVon,
@@ -88,10 +99,20 @@ void main() {
       // Fenster. Dann ist das jüngste Ergebnis das, worüber man redet.
       final list = favoritenSpielZuerst(
         spiele: [
-          _fx('freitag', 'bayern', 'x', DateTime(2026, 9, 11, 18, 30),
-              status: FixtureStatus.finished),
-          _fx('sonntag', 'bochum', 'y', DateTime(2026, 9, 13, 17, 30),
-              status: FixtureStatus.finished),
+          _fx(
+            'freitag',
+            'bayern',
+            'x',
+            DateTime(2026, 9, 11, 18, 30),
+            status: FixtureStatus.finished,
+          ),
+          _fx(
+            'sonntag',
+            'bochum',
+            'y',
+            DateTime(2026, 9, 13, 17, 30),
+            status: FixtureStatus.finished,
+          ),
         ],
         rang: rangVon,
       );

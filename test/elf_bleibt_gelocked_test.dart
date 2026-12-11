@@ -14,13 +14,13 @@ import 'package:matchup/features/fantasy/ui/matchup_lineups.dart';
 /// dem Anpfiff abgegeben oder getradet wurde, fiel damit rückwirkend aus der
 /// Elf und nahm seine Punkte mit.
 FantasyPlayer _p(String id, PlayerPosition pos) => FantasyPlayer(
-      id: id,
-      name: 'Spieler $id',
-      position: pos,
-      club: 'FC Test',
-      birthDate: DateTime(1998),
-      nationality: 'DE',
-    );
+  id: id,
+  name: 'Spieler $id',
+  position: pos,
+  club: 'FC Test',
+  birthDate: DateTime(1998),
+  nationality: 'DE',
+);
 
 void main() {
   final liga = FantasyLeague(
@@ -46,16 +46,18 @@ void main() {
     for (var i = 0; i < 2; i++) _p('fwd$i', PlayerPosition.fwd),
   ];
   final bank = _p('bank', PlayerPosition.fwd);
-  final byId = {for (final p in [...elf, bank]) p.id: p};
+  final byId = {
+    for (final p in [...elf, bank]) p.id: p,
+  };
 
   // Jeder Aufgestellte hat ein Tor gemacht; der Torwart steht zu Null.
   const tor = PlayerMatchStats(minutes: 90, played: true, goals: 1);
   final stats = {for (final p in elf) p.id: tor};
 
   List<RosterEntry> kader(Iterable<FantasyPlayer> ps) => [
-        for (final p in ps)
-          RosterEntry(managerId: 'm1', playerId: p.id, acquiredVia: 'draft'),
-      ];
+    for (final p in ps)
+      RosterEntry(managerId: 'm1', playerId: p.id, acquiredVia: 'draft'),
+  ];
   final aufstellung = [
     FantasyLineup(
       managerId: 'm1',
@@ -65,14 +67,14 @@ void main() {
   ];
 
   MatchupSideData seite(List<RosterEntry> roster) => computeSideData(
-        league: liga,
-        round: 1,
-        managerId: 'm1',
-        byId: byId,
-        roster: roster,
-        lineups: aufstellung,
-        stats: stats,
-      );
+    league: liga,
+    round: 1,
+    managerId: 'm1',
+    byId: byId,
+    roster: roster,
+    lineups: aufstellung,
+    stats: stats,
+  );
 
   test('mit vollem Kader stehen elf Spieler und alle Punkte', () {
     final s = seite(kader([...elf, bank]));
@@ -86,19 +88,23 @@ void main() {
     final voll = seite(kader([...elf, bank]));
     final ohne = seite(kader([...elf.where((p) => p.id != 'fwd0'), bank]));
 
-    expect(ohne.starters, hasLength(11),
-        reason: 'Die Elf bleibt eine Elf');
+    expect(ohne.starters, hasLength(11), reason: 'Die Elf bleibt eine Elf');
     expect(ohne.starters.map((p) => p.id), contains('fwd0'));
-    expect(ohne.total, voll.total,
-        reason: 'Ein Trade nach dem Anpfiff darf die Punkte nicht bewegen');
+    expect(
+      ohne.total,
+      voll.total,
+      reason: 'Ein Trade nach dem Anpfiff darf die Punkte nicht bewegen',
+    );
   });
 
   test('er zählt auch dann, wenn mehrere die Elf verlassen haben', () {
     final voll = seite(kader([...elf, bank]));
-    final ohne = seite(kader([
-      ...elf.where((p) => p.id != 'fwd0' && p.id != 'def1' && p.id != 'gk'),
-      bank,
-    ]));
+    final ohne = seite(
+      kader([
+        ...elf.where((p) => p.id != 'fwd0' && p.id != 'def1' && p.id != 'gk'),
+        bank,
+      ]),
+    );
     expect(ohne.starters, hasLength(11));
     expect(ohne.total, voll.total);
   });
@@ -134,30 +140,32 @@ void main() {
   // der nur einen prüft, sagt nichts.
   // ---------------------------------------------------------------------
   double summe(List<RosterEntry> roster) => effectiveTotalsForRound(
-        stats: stats,
-        round: 1,
-        managers: const [FantasyManager(userId: 'm1', username: 'Eric')],
-        roster: roster,
-        playerById: byId,
-        lineups: aufstellung,
-        scoring: liga.scoring,
-        rosterConfig: liga.roster,
-      )['m1']!;
+    stats: stats,
+    round: 1,
+    managers: const [FantasyManager(userId: 'm1', username: 'Eric')],
+    roster: roster,
+    playerById: byId,
+    lineups: aufstellung,
+    scoring: liga.scoring,
+    rosterConfig: liga.roster,
+  )['m1']!;
 
   test('die Tabellensumme ändert sich durch einen Trade danach nicht', () {
     final voll = summe(kader([...elf, bank]));
     final ohne = summe(kader([...elf.where((p) => p.id != 'fwd0'), bank]));
     expect(voll, greaterThan(0));
-    expect(ohne, voll,
-        reason: 'Der Aufgestellte punktet weiter für den, der ihn gestellt hat');
+    expect(
+      ohne,
+      voll,
+      reason: 'Der Aufgestellte punktet weiter für den, der ihn gestellt hat',
+    );
   });
 
   test('auch mehrere Abgänge bewegen die Summe nicht', () {
     final voll = summe(kader([...elf, bank]));
-    final ohne = summe(kader([
-      ...elf.where((p) => p.id != 'fwd0' && p.id != 'mid2'),
-      bank,
-    ]));
+    final ohne = summe(
+      kader([...elf.where((p) => p.id != 'fwd0' && p.id != 'mid2'), bank]),
+    );
     expect(ohne, voll);
   });
 
@@ -165,16 +173,18 @@ void main() {
     // Ein Team ohne Aufstellung bekommt die beste Elf — und die kann nur aus
     // dem bestehen, was es hat.
     double ohneElf(List<RosterEntry> roster) => effectiveTotalsForRound(
-          stats: stats,
-          round: 1,
-          managers: const [FantasyManager(userId: 'm1', username: 'Eric')],
-          roster: roster,
-          playerById: byId,
-          lineups: const [],
-          scoring: liga.scoring,
-          rosterConfig: liga.roster,
-        )['m1']!;
-    expect(ohneElf(kader([...elf, bank])),
-        greaterThan(ohneElf(kader([...elf.take(6), bank]))));
+      stats: stats,
+      round: 1,
+      managers: const [FantasyManager(userId: 'm1', username: 'Eric')],
+      roster: roster,
+      playerById: byId,
+      lineups: const [],
+      scoring: liga.scoring,
+      rosterConfig: liga.roster,
+    )['m1']!;
+    expect(
+      ohneElf(kader([...elf, bank])),
+      greaterThan(ohneElf(kader([...elf.take(6), bank]))),
+    );
   });
 }

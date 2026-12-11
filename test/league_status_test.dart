@@ -7,21 +7,20 @@ FantasyLeague _liga({
   DraftStatus status = DraftStatus.setup,
   int picksMade = 0,
   int? maxTeams,
-}) =>
-    FantasyLeague(
-      id: 'l1',
-      name: 'Testliga',
-      mode: FantasyMode.liga,
-      season: 2026,
-      pickTime: DraftPickTime.m1,
-      scoring: FantasyScoringRules.standard,
-      roster: const RosterConfig(),
-      inviteCode: 'ABC',
-      draftStatus: status,
-      createdBy: 'u1',
-      picksMade: picksMade,
-      maxTeams: maxTeams,
-    );
+}) => FantasyLeague(
+  id: 'l1',
+  name: 'Testliga',
+  mode: FantasyMode.liga,
+  season: 2026,
+  pickTime: DraftPickTime.m1,
+  scoring: FantasyScoringRules.standard,
+  roster: const RosterConfig(),
+  inviteCode: 'ABC',
+  draftStatus: status,
+  createdBy: 'u1',
+  picksMade: picksMade,
+  maxTeams: maxTeams,
+);
 
 void main() {
   test('Setup mit freien Plätzen ist offen — ohne Teamzahl', () {

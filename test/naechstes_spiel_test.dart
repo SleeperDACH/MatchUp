@@ -10,22 +10,32 @@ import 'package:matchup/features/fantasy/logic/naechstes_spiel.dart';
 /// erschienen, hing daran, ob eine **Statistikzeile** existierte — und die war
 /// vor dem Anstoß schon da. Maßgeblich ist jetzt der Anpfiff.
 Fixture _f(int runde, String heim, String aus, DateTime anpfiff) => Fixture(
-      id: 'sportmonks:$heim$runde',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: runde,
-      roundName: 'Spieltag $runde',
-      kickoff: anpfiff,
-      home: TeamRef(id: heim, name: heim, shortName: heim),
-      away: TeamRef(id: aus, name: aus, shortName: aus),
-      status: FixtureStatus.scheduled,
-    );
+  id: 'sportmonks:$heim$runde',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: runde,
+  roundName: 'Spieltag $runde',
+  kickoff: anpfiff,
+  home: TeamRef(id: heim, name: heim, shortName: heim),
+  away: TeamRef(id: aus, name: aus, shortName: aus),
+  status: FixtureStatus.scheduled,
+);
 
 void main() {
   final spiele = [
-    _f(2, 'FC Bayern München', 'Borussia Dortmund', DateTime(2026, 9, 4, 20, 30)),
+    _f(
+      2,
+      'FC Bayern München',
+      'Borussia Dortmund',
+      DateTime(2026, 9, 4, 20, 30),
+    ),
     _f(2, 'SV Werder Bremen', '1. FSV Mainz 05', DateTime(2026, 9, 5, 15, 30)),
-    _f(3, 'Borussia Dortmund', 'SV Werder Bremen', DateTime(2026, 9, 12, 20, 30)),
+    _f(
+      3,
+      'Borussia Dortmund',
+      'SV Werder Bremen',
+      DateTime(2026, 9, 12, 20, 30),
+    ),
   ];
 
   group('naechstesSpiel', () {
@@ -40,10 +50,15 @@ void main() {
     });
 
     test('nur die gefragte Runde zählt', () {
-      expect(naechstesSpiel(spiele, 3, 'FC Bayern München'), isNull,
-          reason: 'An Spieltag 3 sind sie nicht angesetzt');
-      expect(naechstesSpiel(spiele, 3, 'SV Werder Bremen')!.gegner,
-          'Borussia Dortmund');
+      expect(
+        naechstesSpiel(spiele, 3, 'FC Bayern München'),
+        isNull,
+        reason: 'An Spieltag 3 sind sie nicht angesetzt',
+      );
+      expect(
+        naechstesSpiel(spiele, 3, 'SV Werder Bremen')!.gegner,
+        'Borussia Dortmund',
+      );
     });
 
     test('ein Verein ohne Ansetzung liefert null', () {

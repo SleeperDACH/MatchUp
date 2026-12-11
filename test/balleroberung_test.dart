@@ -18,10 +18,16 @@ void main() {
 
   test('beide Felder zählen, und zwar verschieden', () {
     const nur = PlayerMatchStats(minutes: 90, played: true);
-    const abgefangen =
-        PlayerMatchStats(minutes: 90, played: true, interceptions: 5);
-    const erobert =
-        PlayerMatchStats(minutes: 90, played: true, ballRecovery: 5);
+    const abgefangen = PlayerMatchStats(
+      minutes: 90,
+      played: true,
+      interceptions: 5,
+    );
+    const erobert = PlayerMatchStats(
+      minutes: 90,
+      played: true,
+      ballRecovery: 5,
+    );
     // Abgefangener Ball: 1 je Stück. Balleroberung: 0,4 — häufiger, einzeln
     // weniger wert.
     expect(punkte(abgefangen) - punkte(nur), 5);
@@ -31,7 +37,11 @@ void main() {
   test('die Aufschlüsselung nennt beide getrennt', () {
     final s = scorePlayerDetailed(
       const PlayerMatchStats(
-          minutes: 90, played: true, interceptions: 2, ballRecovery: 6),
+        minutes: 90,
+        played: true,
+        interceptions: 2,
+        ballRecovery: 6,
+      ),
       PlayerPosition.def,
       regeln,
     );
@@ -43,8 +53,7 @@ void main() {
   test('Balleroberungen zählen NICHT in den Defensiv-Meilenstein', () {
     // Die Schwellen sind ohne dieses Feld geeicht. Mit ihm spränge der Median
     // beim Torwart von 0 auf 8 — direkt an die erste Schwelle von 9.
-    const viele =
-        PlayerMatchStats(minutes: 90, played: true, ballRecovery: 14);
+    const viele = PlayerMatchStats(minutes: 90, played: true, ballRecovery: 14);
     final s = scorePlayerDetailed(viele, PlayerPosition.gk, regeln);
     expect(
       s.breakdown.where((l) => l.label.startsWith('Defensiv-Meilenstein')),

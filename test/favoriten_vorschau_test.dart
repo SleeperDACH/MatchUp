@@ -121,7 +121,9 @@ void main() {
           teamFixturesProvider.overrideWith(
             (ref, id) async => id == '503' ? bayern : const <TeamFixture>[],
           ),
-          teamNewsProvider.overrideWith((ref, args) async => const <NewsItem>[]),
+          teamNewsProvider.overrideWith(
+            (ref, args) async => const <NewsItem>[],
+          ),
           // Der Vereinskopf zeigt den Tabellenplatz — über die Team-ID, nicht
           // über den Namen.
           leagueTableProvider.overrideWith(

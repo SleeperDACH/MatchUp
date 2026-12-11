@@ -28,9 +28,19 @@ void main() {
 
     // Mitten in der Fußballwoche, damit die Partie im Fenster liegt — an
     // jedem Wochentag, an dem der Test läuft.
-    final anpfiff = fussballWoche(DateTime.now()).von.add(const Duration(hours: 20));
-    const hsv = TeamRef(id: 'sportmonks:2708', name: 'Hamburger SV', shortName: 'HSV');
-    const fcu = TeamRef(id: 'sportmonks:1079', name: 'FC Union Berlin', shortName: 'FCU');
+    final anpfiff = fussballWoche(
+      DateTime.now(),
+    ).von.add(const Duration(hours: 20));
+    const hsv = TeamRef(
+      id: 'sportmonks:2708',
+      name: 'Hamburger SV',
+      shortName: 'HSV',
+    );
+    const fcu = TeamRef(
+      id: 'sportmonks:1079',
+      name: 'FC Union Berlin',
+      shortName: 'FCU',
+    );
 
     // So stand es beim Öffnen der App: geplant, ohne Stand.
     final geplant = TeamFixture(
@@ -56,18 +66,22 @@ void main() {
       awayScore: 0,
     );
 
-    final c = ProviderContainer(overrides: [
-      favoritesProvider.overrideWith((ref) => _FesteFavoriten(const [
+    final c = ProviderContainer(
+      overrides: [
+        favoritesProvider.overrideWith(
+          (ref) => _FesteFavoriten(const [
             Favorite(
-                type: FavoriteType.team,
-                key: 'sportmonks:2708',
-                label: 'Hamburger SV',
-                leagueId: 'bundesliga'),
-          ])),
-      teamFixturesProvider.overrideWith((ref, id) async => [geplant]),
-      liveFixturesProvider
-          .overrideWith((ref) async => {live.id: live}),
-    ]);
+              type: FavoriteType.team,
+              key: 'sportmonks:2708',
+              label: 'Hamburger SV',
+              leagueId: 'bundesliga',
+            ),
+          ]),
+        ),
+        teamFixturesProvider.overrideWith((ref, id) async => [geplant]),
+        liveFixturesProvider.overrideWith((ref) async => {live.id: live}),
+      ],
+    );
     addTearDown(c.dispose);
 
     await c.read(liveFixturesProvider.future);
@@ -78,7 +92,10 @@ void main() {
     expect(spiele, hasLength(1));
     expect(spiele.single.status, FixtureStatus.live);
     expect(spiele.single.homeScore, 1);
-    expect(spiele.single.leagueName, 'Bundesliga',
-        reason: 'was nur der Spielplan kennt, bleibt');
+    expect(
+      spiele.single.leagueName,
+      'Bundesliga',
+      reason: 'was nur der Spielplan kennt, bleibt',
+    );
   });
 }

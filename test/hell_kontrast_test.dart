@@ -39,15 +39,21 @@ void main() {
 
   test('Signalfarben sind auf Weiß lesbar (≥ 4,5:1)', () {
     for (final e in signale.entries) {
-      expect(kontrast(e.value, s.surface), greaterThanOrEqualTo(4.5),
-          reason: '${e.key} auf Weiß');
+      expect(
+        kontrast(e.value, s.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: '${e.key} auf Weiß',
+      );
     }
   });
 
   test('Signalfarben sind auf Karten lesbar (≥ 4:1)', () {
     for (final e in signale.entries) {
-      expect(kontrast(e.value, s.surfaceContainer), greaterThanOrEqualTo(4.0),
-          reason: '${e.key} auf der Kartenfläche');
+      expect(
+        kontrast(e.value, s.surfaceContainer),
+        greaterThanOrEqualTo(4.0),
+        reason: '${e.key} auf der Kartenfläche',
+      );
     }
   });
 
@@ -70,8 +76,11 @@ void main() {
     final bg = knopf.backgroundColor!.resolve({})!;
     final fg = knopf.foregroundColor!.resolve({})!;
     expect(kontrast(bg, fg), greaterThanOrEqualTo(7));
-    expect(kontrast(bg, s.surface), greaterThanOrEqualTo(7),
-        reason: 'der Knopf muss sich vom weißen Grund abheben');
+    expect(
+      kontrast(bg, s.surface),
+      greaterThanOrEqualTo(7),
+      reason: 'der Knopf muss sich vom weißen Grund abheben',
+    );
   });
 
   test('der dunkle Modus bleibt, wie er war', () {

@@ -40,10 +40,11 @@ const _erlaubt = <String>{
 void main() {
   test('kein Ladekreis über vorhandenen Daten', () {
     final treffer = <String>[];
-    for (final datei in Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final datei
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       if (_erlaubt.contains(datei.path)) continue;
       final zeilen = datei.readAsLinesSync();
       for (var i = 0; i < zeilen.length; i++) {
@@ -60,10 +61,14 @@ void main() {
         }
       }
     }
-    expect(treffer, isEmpty,
-        reason: 'Gefragt ist „liegen Daten vor?" (`valueOrNull == null`), '
-            'nicht „lädt gerade etwas?" — sonst fällt der Schirm bei jedem '
-            'Nachladen auf einen leeren Kreis zurück:\n${treffer.join('\n')}');
+    expect(
+      treffer,
+      isEmpty,
+      reason:
+          'Gefragt ist „liegen Daten vor?" (`valueOrNull == null`), '
+          'nicht „lädt gerade etwas?" — sonst fällt der Schirm bei jedem '
+          'Nachladen auf einen leeren Kreis zurück:\n${treffer.join('\n')}',
+    );
   });
 
   test('ein Schirm lädt mit Skelett, nicht mit einem Kreis in der Mitte', () {
@@ -71,23 +76,30 @@ void main() {
     // Kreis in einem Knopf (`MitLadekreis`) oder über Inhalt bleibt erlaubt —
     // verboten ist der, der den ganzen Schirm ersetzt.
     final treffer = <String>[];
-    for (final datei in Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final datei
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       final t = datei.readAsStringSync();
-      if (RegExp(r'Center\(\s*child:\s*CircularProgressIndicator\(\)\s*\)')
-          .hasMatch(t)) {
+      if (RegExp(
+        r'Center\(\s*child:\s*CircularProgressIndicator\(\)\s*\)',
+      ).hasMatch(t)) {
         treffer.add(datei.path);
       }
     }
-    expect(treffer, isEmpty,
-        reason: 'Statt `Center(child: CircularProgressIndicator())` gehört '
-            'dort `Skelett()` hin:\n${treffer.join('\n')}');
+    expect(
+      treffer,
+      isEmpty,
+      reason:
+          'Statt `Center(child: CircularProgressIndicator())` gehört '
+          'dort `Skelett()` hin:\n${treffer.join('\n')}',
+    );
   });
 
-  testWidgets('der Vorwärmer holt einmal, und erst nach dem Aufbau',
-      (tester) async {
+  testWidgets('der Vorwärmer holt einmal, und erst nach dem Aufbau', (
+    tester,
+  ) async {
     // Die Reihenfolge ist der Punkt: Erst steht der Schirm, dann laufen die
     // Abfragen. Ein Dutzend Abrufe im selben Frame verzögerte genau den
     // Aufbau, um den es hier geht.
@@ -96,19 +108,23 @@ void main() {
     final schirm = StatefulBuilder(
       builder: (context, setState) => Vorwaermer(
         holt: (_) => ablauf.add('geholt'),
-        child: Builder(builder: (_) {
-          ablauf.add('aufbau');
-          return TextButton(
-            onPressed: () => setState(() {}),
-            child: const Text('neu bauen'),
-          );
-        }),
+        child: Builder(
+          builder: (_) {
+            ablauf.add('aufbau');
+            return TextButton(
+              onPressed: () => setState(() {}),
+              child: const Text('neu bauen'),
+            );
+          },
+        ),
       ),
     );
 
-    await tester.pumpWidget(MaterialApp(
-      home: ProviderScope(child: Scaffold(body: schirm)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProviderScope(child: Scaffold(body: schirm)),
+      ),
+    );
     await tester.pump();
 
     expect(ablauf.first, 'aufbau');

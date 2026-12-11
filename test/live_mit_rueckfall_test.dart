@@ -13,20 +13,25 @@ import 'package:matchup/core/data/live_mit_rueckfall.dart';
 /// und die Liste kommt gar nicht — obwohl eine gewöhnliche Abfrage sie
 /// jederzeit liefert. Der Fehler betrifft das Zuhören, nicht das Lesen.
 void main() {
-  test('der Schnappschuss kommt, auch wenn das Abonnement sofort wirft',
-      () async {
-    final strom = liveMitRueckfall<List<String>>(
-      abfrage: () async => ['Liga A', 'Liga B'],
-      strom: () => Stream<List<String>>.error(
-        StateError('RealtimeSubscribeStatus.timedOut'),
-      ),
-      ersterAbstand: const Duration(milliseconds: 20),
-    );
+  test(
+    'der Schnappschuss kommt, auch wenn das Abonnement sofort wirft',
+    () async {
+      final strom = liveMitRueckfall<List<String>>(
+        abfrage: () async => ['Liga A', 'Liga B'],
+        strom: () => Stream<List<String>>.error(
+          StateError('RealtimeSubscribeStatus.timedOut'),
+        ),
+        ersterAbstand: const Duration(milliseconds: 20),
+      );
 
-    final erste = await strom.first;
-    expect(erste, ['Liga A', 'Liga B'],
-        reason: 'die Liste kommt über die Abfrage, nicht über das Abonnement');
-  });
+      final erste = await strom.first;
+      expect(
+        erste,
+        ['Liga A', 'Liga B'],
+        reason: 'die Liste kommt über die Abfrage, nicht über das Abonnement',
+      );
+    },
+  );
 
   test('ein Verbindungsfehler über vorhandenen Daten erreicht die Oberfläche '
       'nicht', () async {
@@ -54,19 +59,25 @@ void main() {
 
     expect(gesehen, contains(1), reason: 'der Schnappschuss');
     expect(gesehen, contains(2), reason: 'die Live-Ausgabe');
-    expect(fehler, isNotEmpty, reason: 'gemeldet wird er trotzdem — nach innen');
+    expect(
+      fehler,
+      isNotEmpty,
+      reason: 'gemeldet wird er trotzdem — nach innen',
+    );
     expect(versuche, greaterThan(1), reason: 'und er verbindet sich neu');
   });
 
-  test('scheitern beide, gibt es einen Fehler — dann ist wirklich nichts da',
-      () async {
-    final strom = liveMitRueckfall<int>(
-      abfrage: () async => throw StateError('offline'),
-      strom: () => Stream<int>.error(StateError('timedOut')),
-      ersterAbstand: const Duration(milliseconds: 10),
-    );
-    await expectLater(strom, emitsError(isA<StateError>()));
-  });
+  test(
+    'scheitern beide, gibt es einen Fehler — dann ist wirklich nichts da',
+    () async {
+      final strom = liveMitRueckfall<int>(
+        abfrage: () async => throw StateError('offline'),
+        strom: () => Stream<int>.error(StateError('timedOut')),
+        ersterAbstand: const Duration(milliseconds: 10),
+      );
+      await expectLater(strom, emitsError(isA<StateError>()));
+    },
+  );
 
   test('das Abonnement wird beim Abbestellen wirklich beendet', () async {
     var offen = 0;
@@ -84,6 +95,10 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     await abo.cancel();
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    expect(offen, 0, reason: 'sonst bliebe je Schirmwechsel eine Verbindung übrig');
+    expect(
+      offen,
+      0,
+      reason: 'sonst bliebe je Schirmwechsel eine Verbindung übrig',
+    );
   });
 }

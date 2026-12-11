@@ -11,18 +11,17 @@ Fixture _fixture(
   required String homeCode,
   required String awayCode,
   required DateTime kickoff,
-}) =>
-    Fixture(
-      id: id,
-      leagueId: 'wm2026',
-      season: 2026,
-      round: 1,
-      roundName: 'Gruppenphase 1',
-      kickoff: kickoff,
-      home: TeamRef(id: 'h', name: homeCode, shortName: homeCode),
-      away: TeamRef(id: 'a', name: awayCode, shortName: awayCode),
-      status: FixtureStatus.scheduled,
-    );
+}) => Fixture(
+  id: id,
+  leagueId: 'wm2026',
+  season: 2026,
+  round: 1,
+  roundName: 'Gruppenphase 1',
+  kickoff: kickoff,
+  home: TeamRef(id: 'h', name: homeCode, shortName: homeCode),
+  away: TeamRef(id: 'a', name: awayCode, shortName: awayCode),
+  status: FixtureStatus.scheduled,
+);
 
 MatchOdds _odds(
   String home,
@@ -31,16 +30,15 @@ MatchOdds _odds(
   required double d,
   required double a,
   required DateTime time,
-}) =>
-    MatchOdds(
-      homeTeam: home,
-      awayTeam: away,
-      commenceTime: time,
-      homeWin: h,
-      draw: d,
-      awayWin: a,
-      bookmaker: 'Pinnacle',
-    );
+}) => MatchOdds(
+  homeTeam: home,
+  awayTeam: away,
+  commenceTime: time,
+  homeWin: h,
+  draw: d,
+  awayWin: a,
+  bookmaker: 'Pinnacle',
+);
 
 void main() {
   group('OddsTeamResolver', () {
@@ -89,17 +87,21 @@ void main() {
     test('kein Match bei weit entferntem Anstoß (Rückspiel-Schutz)', () {
       final f = _fixture('m1', homeCode: 'BRA', awayCode: 'MAR', kickoff: t);
       final odds = [
-        _odds('Brazil', 'Morocco',
-            h: 1.69, d: 3.76, a: 5.58, time: t.add(const Duration(days: 5))),
+        _odds(
+          'Brazil',
+          'Morocco',
+          h: 1.69,
+          d: 3.76,
+          a: 5.58,
+          time: t.add(const Duration(days: 5)),
+        ),
       ];
       expect(matchOdds(_wm, [f], odds), isEmpty);
     });
 
     test('unbekannte Paarung wird übersprungen', () {
       final f = _fixture('m1', homeCode: 'BRA', awayCode: 'MAR', kickoff: t);
-      final odds = [
-        _odds('Germany', 'Spain', h: 2.0, d: 3.2, a: 3.5, time: t),
-      ];
+      final odds = [_odds('Germany', 'Spain', h: 2.0, d: 3.2, a: 3.5, time: t)];
       expect(matchOdds(_wm, [f], odds), isEmpty);
     });
   });

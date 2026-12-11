@@ -29,10 +29,7 @@ void main() {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       PillSelector<int>(
-                        options: const {
-                          1: '1. Bundesliga',
-                          2: '2. Bundesliga'
-                        },
+                        options: const {1: '1. Bundesliga', 2: '2. Bundesliga'},
                         value: 1,
                         onSelect: (_) {},
                       ),
@@ -40,15 +37,13 @@ void main() {
                       // Filterzeile: „Alle" aktiv, daneben inaktiv.
                       Row(
                         children: [
-                          PillChip(
-                              label: 'Alle',
-                              selected: true,
-                              onTap: () {}),
+                          PillChip(label: 'Alle', selected: true, onTap: () {}),
                           const SizedBox(width: 8),
                           PillChip(
-                              label: 'Alle',
-                              selected: false,
-                              onTap: () {}),
+                            label: 'Alle',
+                            selected: false,
+                            onTap: () {},
+                          ),
                         ],
                       ),
                     ],
@@ -61,7 +56,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await expectLater(find.byKey(const Key('preview')),
-        matchesGoldenFile('goldens/pill_preview.png'));
+    await expectLater(
+      find.byKey(const Key('preview')),
+      matchesGoldenFile('goldens/pill_preview.png'),
+    );
   });
 }

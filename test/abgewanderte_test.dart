@@ -31,16 +31,15 @@ FantasyPlayer _p(
   PlayerPosition pos,
   String club, {
   DateTime? abgangAm,
-}) =>
-    FantasyPlayer(
-      id: id,
-      name: name,
-      position: pos,
-      club: club,
-      birthDate: DateTime(1998, 6, 1),
-      nationality: 'DE',
-      abgangAm: abgangAm,
-    );
+}) => FantasyPlayer(
+  id: id,
+  name: name,
+  position: pos,
+  club: club,
+  birthDate: DateTime(1998, 6, 1),
+  nationality: 'DE',
+  abgangAm: abgangAm,
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -73,22 +72,24 @@ void main() {
 
   group('Die Kaderbewegung', () {
     RosterMove abgang(String? weg) => RosterMove(
-          id: 1,
-          leagueId: 'l1',
-          managerId: 'm1',
-          playerId: 'p1',
-          zugang: false,
-          weg: weg,
-          passiertAm: DateTime(2026, 9, 2, 6, 17),
-        );
+      id: 1,
+      leagueId: 'l1',
+      managerId: 'm1',
+      playerId: 'p1',
+      zugang: false,
+      weg: weg,
+      passiertAm: DateTime(2026, 9, 2, 6, 17),
+    );
 
-    test('heißt nicht „Abgegeben", wenn der Spieler die Liga verlassen hat',
-        () {
-      // Sonst läse es sich wie eine Entscheidung des Managers.
-      expect(abgang('abgewandert').bezeichnung, 'Bundesliga verlassen');
-      expect(abgang(null).bezeichnung, 'Abgegeben');
-      expect(abgang('trade').bezeichnung, 'Getradet');
-    });
+    test(
+      'heißt nicht „Abgegeben", wenn der Spieler die Liga verlassen hat',
+      () {
+        // Sonst läse es sich wie eine Entscheidung des Managers.
+        expect(abgang('abgewandert').bezeichnung, 'Bundesliga verlassen');
+        expect(abgang(null).bezeichnung, 'Abgegeben');
+        expect(abgang('trade').bezeichnung, 'Getradet');
+      },
+    );
 
     test('trägt denselben Namen im zusammengefassten Vorgang', () {
       final vorgaenge = vorgaengeAus([abgang('abgewandert')]);
@@ -97,8 +98,9 @@ void main() {
     });
   });
 
-  testWidgets('Die Free Agency zeigt einen Abgewanderten nicht mehr',
-      (tester) async {
+  testWidgets('Die Free Agency zeigt einen Abgewanderten nicht mehr', (
+    tester,
+  ) async {
     final vorher = AppConfig.supabaseInitialized;
     AppConfig.supabaseInitialized = true;
     addTearDown(() => AppConfig.supabaseInitialized = vorher);
@@ -113,8 +115,13 @@ void main() {
       // Er stand bis zum Sommer bei Dortmund; der Kader-Sync fand ihn dort
       // nicht mehr. Sein Verein steht weiter in der Zeile — genau deshalb
       // fiel er vorher nicht auf.
-      _p('b', 'Serhou Guirassy', PlayerPosition.fwd, 'Borussia Dortmund',
-          abgangAm: DateTime(2026, 9, 2, 6, 17)),
+      _p(
+        'b',
+        'Serhou Guirassy',
+        PlayerPosition.fwd,
+        'Borussia Dortmund',
+        abgangAm: DateTime(2026, 9, 2, 6, 17),
+      ),
     ];
 
     final liga = FantasyLeague(
@@ -142,7 +149,10 @@ void main() {
         kickoff: DateTime(2026, 8, 30, 17, 30),
         home: const TeamRef(id: augsburg, name: augsburg, shortName: 'FCA'),
         away: const TeamRef(
-            id: 'FC Schalke 04', name: 'FC Schalke 04', shortName: 'S04'),
+          id: 'FC Schalke 04',
+          name: 'FC Schalke 04',
+          shortName: 'S04',
+        ),
         status: FixtureStatus.scheduled,
       ),
     ];
@@ -150,32 +160,41 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           playerPoolProvider.overrideWith((ref) async => pool),
           clubIconsProvider.overrideWith((ref) async => const {}),
-          leagueRosterProvider
-              .overrideWith((ref, id) => Stream.value(const <RosterEntry>[])),
-          fantasyManagersProvider.overrideWith((ref, id) => Stream.value(const [
-                FantasyManager(userId: 'ich', username: 'SFV03'),
-              ])),
+          leagueRosterProvider.overrideWith(
+            (ref, id) => Stream.value(const <RosterEntry>[]),
+          ),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(const [
+              FantasyManager(userId: 'ich', username: 'SFV03'),
+            ]),
+          ),
           seasonStatsProvider.overrideWith((ref) async => const {}),
-          waiverPlayersProvider
-              .overrideWith((ref, id) => Stream.value(const <String>{})),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          waiverPlayersProvider.overrideWith(
+            (ref, id) => Stream.value(const <String>{}),
+          ),
+          myWaiverClaimsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
           absencesProvider.overrideWith((ref) => Stream.value(const {})),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),
           home: FreeAgencyScreen(
-              league: liga, jetzt: DateTime(2026, 8, 29, 18)),
+            league: liga,
+            jetzt: DateTime(2026, 8, 29, 18),
+          ),
         ),
       ),
     );
@@ -184,7 +203,10 @@ void main() {
     }
 
     expect(find.text('MARIUS WOLF'), findsOneWidget);
-    expect(find.text('SERHOU GUIRASSY'), findsNothing,
-        reason: 'Er ist nicht mehr zu holen — auch nicht mit Suche und Filter');
+    expect(
+      find.text('SERHOU GUIRASSY'),
+      findsNothing,
+      reason: 'Er ist nicht mehr zu holen — auch nicht mit Suche und Filter',
+    );
   });
 }

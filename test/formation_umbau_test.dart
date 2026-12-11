@@ -20,11 +20,11 @@ Map<PlayerPosition, List<String?>> _slots({
   List<String?> mid = const ['m1', 'm2', 'm3', 'm4'],
   List<String?> fwd = const ['f1', 'f2'],
 }) => {
-      PlayerPosition.gk: gk,
-      PlayerPosition.def: def,
-      PlayerPosition.mid: mid,
-      PlayerPosition.fwd: fwd,
-    };
+  PlayerPosition.gk: gk,
+  PlayerPosition.def: def,
+  PlayerPosition.mid: mid,
+  PlayerPosition.fwd: fwd,
+};
 
 void main() {
   test('4-4-2 → 3-5-2: ein Verteidiger raus, ein Feld im Mittelfeld frei', () {
@@ -34,10 +34,16 @@ void main() {
       torhueter: 1,
     );
 
-    expect(neu[PlayerPosition.def], ['d1', 'd2', 'd3'],
-        reason: 'der letzte der Reihe geht raus');
-    expect(neu[PlayerPosition.mid], ['m1', 'm2', 'm3', 'm4', null],
-        reason: 'das neue Feld bleibt leer — niemand rückt ungefragt nach');
+    expect(neu[PlayerPosition.def], [
+      'd1',
+      'd2',
+      'd3',
+    ], reason: 'der letzte der Reihe geht raus');
+    expect(
+      neu[PlayerPosition.mid],
+      ['m1', 'm2', 'm3', 'm4', null],
+      reason: 'das neue Feld bleibt leer — niemand rückt ungefragt nach',
+    );
     expect(neu[PlayerPosition.fwd], ['f1', 'f2']);
     expect(neu[PlayerPosition.gk], ['gk1']);
   });
@@ -49,11 +55,7 @@ void main() {
         formation: fm,
         torhueter: 1,
       );
-      final raus = faelltRaus(
-        slots: _slots(),
-        formation: fm,
-        torhueter: 1,
-      );
+      final raus = faelltRaus(slots: _slots(), formation: fm, torhueter: 1);
       final leer = [
         for (final liste in neu.values)
           for (final id in liste)

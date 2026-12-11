@@ -13,11 +13,11 @@ void main() {
 
   // 4-4-2
   Map<PlayerPosition, List<String?>> elf() => {
-        gk: ['t'],
-        def: ['d1', 'd2', 'd3', 'd4'],
-        mid: ['m1', 'm2', 'm3', 'm4'],
-        fwd: ['s1', 's2'],
-      };
+    gk: ['t'],
+    def: ['d1', 'd2', 'd3', 'd4'],
+    mid: ['m1', 'm2', 'm3', 'm4'],
+    fwd: ['s1', 's2'],
+  };
 
   test('Mittelfeldspieler auf Abwehrplatz: aus 4-4-2 wird 3-5-2', () {
     final w = wechselMitFormation(

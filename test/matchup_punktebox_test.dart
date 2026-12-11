@@ -26,8 +26,17 @@ import 'support/schrift.dart';
 /// öffnet die Box das Profil mit.
 
 const _roster = RosterConfig(
-  gk: 1, def: 4, mid: 4, fwd: 2, bench: 5,
-  defMin: 3, defMax: 5, midMin: 2, midMax: 5, fwdMin: 1, fwdMax: 4,
+  gk: 1,
+  def: 4,
+  mid: 4,
+  fwd: 2,
+  bench: 5,
+  defMin: 3,
+  defMax: 5,
+  midMin: 2,
+  midMax: 5,
+  fwdMin: 1,
+  fwdMax: 4,
 );
 
 final _liga = FantasyLeague(
@@ -45,31 +54,31 @@ final _liga = FantasyLeague(
 );
 
 FantasyPlayer _p(String id, String name, PlayerPosition pos) => FantasyPlayer(
-      id: id,
-      name: name,
-      position: pos,
-      club: 'FC Bayern München',
-      nationality: 'de',
-      birthDate: DateTime(1998, 5, 4),
-    );
+  id: id,
+  name: name,
+  position: pos,
+  club: 'FC Bayern München',
+  nationality: 'de',
+  birthDate: DateTime(1998, 5, 4),
+);
 
 List<FantasyPlayer> _elf(String p) => [
-      _p('${p}gk', 'Jonas Urbig', PlayerPosition.gk),
-      for (var i = 0; i < 4; i++)
-        _p('${p}d$i', 'Robin Koch $i', PlayerPosition.def),
-      for (var i = 0; i < 4; i++)
-        _p('${p}m$i', 'Rani Khedira $i', PlayerPosition.mid),
-      for (var i = 0; i < 2; i++)
-        _p('${p}f$i', 'Michael Olise $i', PlayerPosition.fwd),
-    ];
+  _p('${p}gk', 'Jonas Urbig', PlayerPosition.gk),
+  for (var i = 0; i < 4; i++)
+    _p('${p}d$i', 'Robin Koch $i', PlayerPosition.def),
+  for (var i = 0; i < 4; i++)
+    _p('${p}m$i', 'Rani Khedira $i', PlayerPosition.mid),
+  for (var i = 0; i < 2; i++)
+    _p('${p}f$i', 'Michael Olise $i', PlayerPosition.fwd),
+];
 
 MatchupSideData _seite(String p, {double je = 12.0}) => MatchupSideData(
-      _elf(p),
-      const [],
-      {for (final x in _elf(p)) x.id: je},
-      je * 11,
-      {for (final x in _elf(p)) x.id},
-    );
+  _elf(p),
+  const [],
+  {for (final x in _elf(p)) x.id: je},
+  je * 11,
+  {for (final x in _elf(p)) x.id},
+);
 
 /// Ein Torwart mit einem greifbaren Spieltag: 90 Minuten, zu Null, vier
 /// Paraden. Genau daraus muss die Aufschlüsselung ihre Zeilen bilden.
@@ -90,8 +99,7 @@ final _spiele = [
     round: 2,
     roundName: 'Spieltag 2',
     kickoff: DateTime.now().subtract(const Duration(hours: 2)),
-    home: const TeamRef(
-        id: 'fcb', name: 'FC Bayern München', shortName: 'FCB'),
+    home: const TeamRef(id: 'fcb', name: 'FC Bayern München', shortName: 'FCB'),
     away: const TeamRef(id: 'bvb', name: 'Borussia Dortmund', shortName: 'BVB'),
     status: FixtureStatus.finished,
     homeScore: 1,
@@ -104,52 +112,54 @@ Widget _rahmen({
   double gastJe = 12.0,
   List<Fixture>? spiele,
   bool gastGespielt = false,
-}) =>
-    ProviderScope(
-      overrides: [
-        fantasySeasonFixturesProvider
-            .overrideWith((ref) async => spiele ?? _spiele),
-        clubIconsProvider.overrideWith((ref) async => const {}),
-        playerPoolProvider.overrideWith((ref) async => _elf('h')),
-        currentUserProvider.overrideWith((ref) => User(
-              id: 'u1',
-              appMetadata: const {},
-              userMetadata: const {},
-              aud: 'authenticated',
-              createdAt: DateTime(2026).toIso8601String(),
-            )),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(
-          backgroundColor: MatchUpColors.base,
-          body: SingleChildScrollView(
-            child: MatchupLineups(
-              league: _liga,
-              runde: 2,
-              home: _seite('h'),
-              away: _seite('a', je: gastJe),
-              homeId: 'u1',
-              awayId: 'u2',
-              homeName: 'SFV03',
-              awayName: 'Lewin9',
-              // Alle übrigen haben gespielt (seit 05.12.2026 steht ohne
-              // Statistikzeile das Bank-Zeichen bzw. „X" statt der Punkte).
-              // Der Heim-Torwart bleibt, wie der Test ihn vorgibt.
-              // Seit 05.12.2026 steht ohne Statistikzeile das Bank-Zeichen
-              // bzw. „X" statt der Punkte — wer die Gastpunkte sehen will,
-              // lässt die Gastelf gespielt haben.
-              stats: {
-                if (gastGespielt)
-                  for (final p in _elf('a'))
-                    p.id: const PlayerMatchStats(minutes: 90, played: true),
-                ...stats,
-              },
-            ),
-          ),
+}) => ProviderScope(
+  overrides: [
+    fantasySeasonFixturesProvider.overrideWith(
+      (ref) async => spiele ?? _spiele,
+    ),
+    clubIconsProvider.overrideWith((ref) async => const {}),
+    playerPoolProvider.overrideWith((ref) async => _elf('h')),
+    currentUserProvider.overrideWith(
+      (ref) => User(
+        id: 'u1',
+        appMetadata: const {},
+        userMetadata: const {},
+        aud: 'authenticated',
+        createdAt: DateTime(2026).toIso8601String(),
+      ),
+    ),
+  ],
+  child: MaterialApp(
+    theme: buildAppTheme(),
+    home: Scaffold(
+      backgroundColor: MatchUpColors.base,
+      body: SingleChildScrollView(
+        child: MatchupLineups(
+          league: _liga,
+          runde: 2,
+          home: _seite('h'),
+          away: _seite('a', je: gastJe),
+          homeId: 'u1',
+          awayId: 'u2',
+          homeName: 'SFV03',
+          awayName: 'Lewin9',
+          // Alle übrigen haben gespielt (seit 05.12.2026 steht ohne
+          // Statistikzeile das Bank-Zeichen bzw. „X" statt der Punkte).
+          // Der Heim-Torwart bleibt, wie der Test ihn vorgibt.
+          // Seit 05.12.2026 steht ohne Statistikzeile das Bank-Zeichen
+          // bzw. „X" statt der Punkte — wer die Gastpunkte sehen will,
+          // lässt die Gastelf gespielt haben.
+          stats: {
+            if (gastGespielt)
+              for (final p in _elf('a'))
+                p.id: const PlayerMatchStats(minutes: 90, played: true),
+            ...stats,
+          },
         ),
       ),
-    );
+    ),
+  ),
+);
 
 /// Die Punktebox eines Spielers — gefunden über ihre Vorlese-Beschriftung.
 ///
@@ -159,10 +169,9 @@ Widget _rahmen({
 /// und prüft nebenbei mit, dass der Knopf für die Vorlesehilfe einen Namen
 /// hat statt „Schaltfläche" zu heißen.
 Finder _punkteBox(String spieler) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          w.properties.label == '$spieler: Punkte aufschlüsseln',
-    );
+  (w) =>
+      w is Semantics && w.properties.label == '$spieler: Punkte aufschlüsseln',
+);
 
 void main() {
   setUpAll(ladeSchrift);
@@ -219,8 +228,9 @@ void main() {
     expect(find.text('Leistung'), findsOneWidget);
   });
 
-  testWidgets('Vorschau: Positionsstand im Kopf statt Duell je Zeile',
-      (tester) async {
+  testWidgets('Vorschau: Positionsstand im Kopf statt Duell je Zeile', (
+    tester,
+  ) async {
     // **Der Vergleich, den es wirklich gibt.** Die Paarung je Zeile entsteht
     // über den Index innerhalb der Position und ist keine Rangfolge — bei
     // verschiedenen Formationen wird obendrein willkürlich gepaart. Die Summe
@@ -230,17 +240,18 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-        _rahmen(
-          stats: {
-            for (final p in _elf('h'))
-              // Ein Verteidiger kam nicht zum Einsatz: „X" statt „0".
-              if (p.id != 'hd3')
-                p.id: const PlayerMatchStats(minutes: 90, played: true),
-            'hgk': _torwartTag,
-          },
-          gastJe: 5.0,
-          gastGespielt: true,
-        ));
+      _rahmen(
+        stats: {
+          for (final p in _elf('h'))
+            // Ein Verteidiger kam nicht zum Einsatz: „X" statt „0".
+            if (p.id != 'hd3')
+              p.id: const PlayerMatchStats(minutes: 90, played: true),
+          'hgk': _torwartTag,
+        },
+        gastJe: 5.0,
+        gastGespielt: true,
+      ),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -266,20 +277,24 @@ void main() {
 
     // Ein Verteidiger mit drei Gegentoren und Gelb landet im Minus — das ist
     // kein Randfall, sondern ein gewöhnlicher Samstag.
-    await tester.pumpWidget(_rahmen(stats: {'hgk': _torwartTag}, gastJe: -8.5, gastGespielt: true));
+    await tester.pumpWidget(
+      _rahmen(stats: {'hgk': _torwartTag}, gastJe: -8.5, gastGespielt: true),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    final rot = Theme.of(tester.element(find.byType(MatchupLineups)))
-        .colorScheme
-        .error;
+    final rot = Theme.of(
+      tester.element(find.byType(MatchupLineups)),
+    ).colorScheme.error;
 
     // **Nur die Spielerzahlen.** Der Stand im Blockkopf ist eine
     // Mannschaftssumme und trägt seine Farbe für „führt", nicht für „minus" —
     // ein Text-Filter über den ganzen Baum träfe ihn mit.
-    final inPunktzahl =
-        find.descendant(of: find.byType(Punktzahl), matching: find.byType(Text));
+    final inPunktzahl = find.descendant(
+      of: find.byType(Punktzahl),
+      matching: find.byType(Text),
+    );
     final minus = tester
         .widgetList<Text>(inPunktzahl)
         .where((t) => (t.data ?? '').startsWith('-8'));
@@ -290,8 +305,9 @@ void main() {
 
     // **Die positiven bleiben neutral.** Eine Farbe, die alle Zahlen trifft,
     // hebt nichts hervor — derselbe Fehler wie die rote Wäsche im Live-Tab.
-    final plus =
-        tester.widgetList<Text>(inPunktzahl).where((t) => t.data == '12');
+    final plus = tester
+        .widgetList<Text>(inPunktzahl)
+        .where((t) => t.data == '12');
     expect(plus, isNotEmpty);
     for (final t in plus) {
       expect(t.style?.color, isNot(rot));
@@ -313,8 +329,9 @@ void main() {
     expect(_punkteBox('Jonas Urbig'), findsNothing);
   });
 
-  testWidgets('Bank statt 0 im laufenden Spiel, X nach Abpfiff ohne Einsatz',
-      (tester) async {
+  testWidgets('Bank statt 0 im laufenden Spiel, X nach Abpfiff ohne Einsatz', (
+    tester,
+  ) async {
     // Auf Ansage (05.12.2026, an Gruda): Wer nicht eingesetzt ist, hat keine
     // 0 Punkte, sondern sitzt auf der Bank; nach Abpfiff ohne Einsatz ein X.
     tester.view.physicalSize = const Size(402 * 3, 1200 * 3);
@@ -329,9 +346,15 @@ void main() {
         roundName: 'Spieltag 2',
         kickoff: DateTime.now().subtract(const Duration(minutes: 40)),
         home: const TeamRef(
-            id: 'fcb', name: 'FC Bayern München', shortName: 'FCB'),
+          id: 'fcb',
+          name: 'FC Bayern München',
+          shortName: 'FCB',
+        ),
         away: const TeamRef(
-            id: 'bvb', name: 'Borussia Dortmund', shortName: 'BVB'),
+          id: 'bvb',
+          name: 'Borussia Dortmund',
+          shortName: 'BVB',
+        ),
         status: FixtureStatus.live,
         homeScore: 0,
         awayScore: 0,
@@ -339,7 +362,8 @@ void main() {
     ];
     // Nur der Heim-Torwart hat gespielt; die übrigen 21 sitzen.
     await tester.pumpWidget(
-        _rahmen(stats: {'hgk': _torwartTag}, spiele: laeuft));
+      _rahmen(stats: {'hgk': _torwartTag}, spiele: laeuft),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -357,8 +381,9 @@ void main() {
     expect(find.text('X'), findsNWidgets(21));
   });
 
-  testWidgets('Läuft sein Spiel, bleiben die Punkte weiß — nur Minus ist rot',
-      (tester) async {
+  testWidgets('Läuft sein Spiel, bleiben die Punkte weiß — nur Minus ist rot', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(402 * 3, 1200 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -371,48 +396,61 @@ void main() {
         roundName: 'Spieltag 2',
         kickoff: DateTime.now().subtract(const Duration(minutes: 40)),
         home: const TeamRef(
-            id: 'fcb', name: 'FC Bayern München', shortName: 'FCB'),
+          id: 'fcb',
+          name: 'FC Bayern München',
+          shortName: 'FCB',
+        ),
         away: const TeamRef(
-            id: 'bvb', name: 'Borussia Dortmund', shortName: 'BVB'),
+          id: 'bvb',
+          name: 'Borussia Dortmund',
+          shortName: 'BVB',
+        ),
         status: FixtureStatus.live,
         homeScore: 1,
         awayScore: 0,
       ),
     ];
     await tester.pumpWidget(
-        _rahmen(
-            stats: {'hgk': _torwartTag},
-            gastJe: -8.5,
-            spiele: live,
-            gastGespielt: true));
+      _rahmen(
+        stats: {'hgk': _torwartTag},
+        gastJe: -8.5,
+        spiele: live,
+        gastGespielt: true,
+      ),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    final inPunktzahl =
-        find.descendant(of: find.byType(Punktzahl), matching: find.byType(Text));
-    final plus =
-        tester.widgetList<Text>(inPunktzahl).where((t) => t.data == '12');
+    final inPunktzahl = find.descendant(
+      of: find.byType(Punktzahl),
+      matching: find.byType(Text),
+    );
+    final plus = tester
+        .widgetList<Text>(inPunktzahl)
+        .where((t) => t.data == '12');
     expect(plus, isNotEmpty);
     // Kein Grün mehr für laufende Spiele (03.11.2026, auf Ansage).
-    final weiss = Theme.of(tester.element(find.byType(MatchupLineups)))
-        .colorScheme
-        .onSurface;
+    final weiss = Theme.of(
+      tester.element(find.byType(MatchupLineups)),
+    ).colorScheme.onSurface;
     for (final t in plus) {
       expect(t.style?.color, weiss);
     }
     // Minus bleibt rot, auch während des Spiels.
-    final rot = Theme.of(tester.element(find.byType(MatchupLineups)))
-        .colorScheme
-        .error;
-    for (final t in tester
-        .widgetList<Text>(inPunktzahl)
-        .where((t) => (t.data ?? '').startsWith('-8'))) {
+    final rot = Theme.of(
+      tester.element(find.byType(MatchupLineups)),
+    ).colorScheme.error;
+    for (final t
+        in tester
+            .widgetList<Text>(inPunktzahl)
+            .where((t) => (t.data ?? '').startsWith('-8'))) {
       expect(t.style?.color, rot);
     }
   });
 
-  testWidgets('Nach dem Abpfiff sind die Punkte nicht mehr grün',
-      (tester) async {
+  testWidgets('Nach dem Abpfiff sind die Punkte nicht mehr grün', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(402 * 3, 1200 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -420,8 +458,10 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    final inPunktzahl =
-        find.descendant(of: find.byType(Punktzahl), matching: find.byType(Text));
+    final inPunktzahl = find.descendant(
+      of: find.byType(Punktzahl),
+      matching: find.byType(Text),
+    );
     expect(
       tester
           .widgetList<Text>(inPunktzahl)

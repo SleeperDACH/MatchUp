@@ -13,16 +13,17 @@ RosterEntry _r(String mgr, String pid) =>
     RosterEntry(managerId: mgr, playerId: pid, acquiredVia: 'draft');
 
 RosterMove _b(String mgr, String pid, bool zugang, DateTime wann) => RosterMove(
-      id: wann.millisecondsSinceEpoch,
-      leagueId: 'l1',
-      managerId: mgr,
-      playerId: pid,
-      zugang: zugang,
-      passiertAm: wann,
-    );
+  id: wann.millisecondsSinceEpoch,
+  leagueId: 'l1',
+  managerId: mgr,
+  playerId: pid,
+  zugang: zugang,
+  passiertAm: wann,
+);
 
-Set<String> _ids(List<RosterEntry> k) =>
-    {for (final r in k) '${r.managerId}|${r.playerId}'};
+Set<String> _ids(List<RosterEntry> k) => {
+  for (final r in k) '${r.managerId}|${r.playerId}',
+};
 
 void main() {
   final abpfiff = DateTime(2026, 8, 30, 19, 30);
@@ -65,8 +66,10 @@ void main() {
       bewegungen: [_b('a', 'p2', true, davor)],
       stichtag: abpfiff,
     );
-    expect(_ids(k), {'a|p1', 'a|p2'},
-        reason: 'Er kam vor dem Spieltag und stand am Spieltag im Kader');
+    expect(_ids(k), {
+      'a|p1',
+      'a|p2',
+    }, reason: 'Er kam vor dem Spieltag und stand am Spieltag im Kader');
   });
 
   test('ein Trade nach dem Abpfiff dreht beide Seiten zurück', () {

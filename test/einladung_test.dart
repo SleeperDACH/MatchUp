@@ -18,7 +18,11 @@ void main() {
 
   group('Text', () {
     test('trägt Link und Code für alle, die erst installieren', () {
-      final t = einladungsText(code: 'a1b2c3', name: 'Büroliga', art: 'Tipprunde');
+      final t = einladungsText(
+        code: 'a1b2c3',
+        name: 'Büroliga',
+        art: 'Tipprunde',
+      );
       expect(t, contains('„Büroliga“'));
       expect(t, contains(einladungsSeite));
       expect(t, contains('Einladungscode a1b2c3'));
@@ -34,9 +38,11 @@ void main() {
   group('Eingehender Link', () {
     test('App-Schema, wie die Einladungsseite die App öffnet', () {
       expect(
-          einladungsCodeAus(Uri.parse(
-              'app.matchup.mobile://einladung?code=a1b2c3&name=Liga')),
-          'a1b2c3');
+        einladungsCodeAus(
+          Uri.parse('app.matchup.mobile://einladung?code=a1b2c3&name=Liga'),
+        ),
+        'a1b2c3',
+      );
     });
 
     test('die Web-Adresse selbst', () {
@@ -45,21 +51,28 @@ void main() {
 
     test('der Passwort-Link ist keine Einladung', () {
       expect(
-          einladungsCodeAus(Uri.parse(
-              'app.matchup.mobile://login-callback/#access_token=x&type=recovery')),
-          isNull);
+        einladungsCodeAus(
+          Uri.parse(
+            'app.matchup.mobile://login-callback/#access_token=x&type=recovery',
+          ),
+        ),
+        isNull,
+      );
     });
 
     test('ohne Code keine Einladung', () {
-      expect(einladungsCodeAus(Uri.parse('app.matchup.mobile://einladung')),
-          isNull);
+      expect(
+        einladungsCodeAus(Uri.parse('app.matchup.mobile://einladung')),
+        isNull,
+      );
       expect(einladungsCodeAus(einladungsLink()), isNull);
     });
 
     test('merkt Code und Name für die App-Hülle', () {
       offeneEinladung.value = null;
       einladungAusLink(
-          Uri.parse('app.matchup.mobile://einladung?code=k1&name=Probe'));
+        Uri.parse('app.matchup.mobile://einladung?code=k1&name=Probe'),
+      );
       expect(offeneEinladung.value, (code: 'k1', name: 'Probe'));
       offeneEinladung.value = null;
     });
@@ -90,11 +103,13 @@ void main() {
     });
 
     test('ein neuer Startlink fragt wieder', () async {
-      SharedPreferences.setMockInitialValues(
-          {'einladung_startlink': 'app.matchup.mobile://einladung?code=alt'});
+      SharedPreferences.setMockInitialValues({
+        'einladung_startlink': 'app.matchup.mobile://einladung?code=alt',
+      });
       offeneEinladung.value = null;
       await einladungAusStartLink(
-          Uri.parse('app.matchup.mobile://einladung?code=neu'));
+        Uri.parse('app.matchup.mobile://einladung?code=neu'),
+      );
       expect(offeneEinladung.value?.code, 'neu');
       offeneEinladung.value = null;
     });

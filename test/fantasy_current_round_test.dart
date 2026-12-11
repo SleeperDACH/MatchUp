@@ -3,16 +3,16 @@ import 'package:matchup/core/models/models.dart';
 import 'package:matchup/features/fantasy/providers.dart';
 
 Fixture _fx(int round, DateTime kickoff) => Fixture(
-      id: 'openligadb:$round-${kickoff.millisecondsSinceEpoch}',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: round,
-      roundName: '$round. Spieltag',
-      kickoff: kickoff,
-      home: const TeamRef(id: 'a', name: 'A', shortName: 'A'),
-      away: const TeamRef(id: 'b', name: 'B', shortName: 'B'),
-      status: FixtureStatus.scheduled,
-    );
+  id: 'openligadb:$round-${kickoff.millisecondsSinceEpoch}',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: round,
+  roundName: '$round. Spieltag',
+  kickoff: kickoff,
+  home: const TeamRef(id: 'a', name: 'A', shortName: 'A'),
+  away: const TeamRef(id: 'b', name: 'B', shortName: 'B'),
+  status: FixtureStatus.scheduled,
+);
 
 /// **Der Spieltag wechselt an der Waiver-Frist**, also Montag 15:00.
 ///

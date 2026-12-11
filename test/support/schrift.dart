@@ -37,11 +37,13 @@ Future<void> ladeSchrift() async {
 /// der Test trotzdem weiter (Kästchen statt Symbolen ist besser als ein Test,
 /// der auf einer fremden Maschine gar nicht startet).
 Future<void> _ladeSymbole() async {
-  final sdk = Platform.environment['FLUTTER_ROOT'] ??
+  final sdk =
+      Platform.environment['FLUTTER_ROOT'] ??
       _sdkAusPfad(Platform.resolvedExecutable);
   if (sdk == null) return;
   final datei = File(
-      '$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    '$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
   if (!datei.existsSync()) return;
   final loader = FontLoader('MaterialIcons')
     ..addFont(datei.readAsBytes().then((b) => ByteData.view(b.buffer)));
@@ -53,7 +55,9 @@ Future<void> _ladeSymbole() async {
 String? _sdkAusPfad(String exe) {
   var d = File(exe).parent;
   for (var i = 0; i < 8; i++) {
-    if (Directory('${d.path}/bin/cache/artifacts/material_fonts').existsSync()) {
+    if (Directory(
+      '${d.path}/bin/cache/artifacts/material_fonts',
+    ).existsSync()) {
       return d.path;
     }
     if (d.path == d.parent.path) break;

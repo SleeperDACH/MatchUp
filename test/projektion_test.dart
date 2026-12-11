@@ -16,31 +16,31 @@ import 'package:matchup/features/fantasy/models/player_absence.dart';
 const _regeln = FantasyScoringRules();
 
 FantasyPlayer _p(String id, PlayerPosition pos) => FantasyPlayer(
-      id: id,
-      name: 'Spieler $id',
-      position: pos,
-      club: 'FC Bayern München',
-      nationality: 'de',
-      birthDate: DateTime(1998, 5, 4),
-    );
+  id: id,
+  name: 'Spieler $id',
+  position: pos,
+  club: 'FC Bayern München',
+  nationality: 'de',
+  birthDate: DateTime(1998, 5, 4),
+);
 
 /// Ein Spieltag, an dem [minuten] gespielt wurden — das ergibt über den
 /// Einsatzbonus eine Punktzahl, die nicht null ist.
 PlayerMatchStats _einsatz(int minuten) => PlayerMatchStats(minutes: minuten);
 
 PlayerAbsence _verletzt(String id) => PlayerAbsence(
-      playerId: id,
-      gesperrt: false,
-      grundQuelle: 'Muscle Injury',
-      seit: DateTime(2026, 9, 1),
-    );
+  playerId: id,
+  gesperrt: false,
+  grundQuelle: 'Muscle Injury',
+  seit: DateTime(2026, 9, 1),
+);
 
 PlayerAbsence _gesperrt(String id) => PlayerAbsence(
-      playerId: id,
-      gesperrt: true,
-      grundQuelle: 'Red Card Suspension',
-      seit: DateTime(2026, 9, 1),
-    );
+  playerId: id,
+  gesperrt: true,
+  grundQuelle: 'Red Card Suspension',
+  seit: DateTime(2026, 9, 1),
+);
 
 void main() {
   group('Projektion', () {
@@ -110,8 +110,11 @@ void main() {
       );
 
       expect(ergebnis.spieltage, 0);
-      expect(ergebnis.hatDaten, isFalse,
-          reason: 'eine 0 waere eine Aussage, die niemand gemacht hat');
+      expect(
+        ergebnis.hatDaten,
+        isFalse,
+        reason: 'eine 0 waere eine Aussage, die niemand gemacht hat',
+      );
     });
 
     test('faellt die ganze Elf aus, gibt es keine Prognose', () {

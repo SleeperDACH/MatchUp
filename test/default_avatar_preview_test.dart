@@ -6,12 +6,34 @@ import 'package:matchup/core/ui/default_avatar.dart';
 //   flutter test --update-goldens test/default_avatar_preview_test.dart
 // legt test/goldens/default_avatar_preview.png an.
 void main() {
-  testWidgets('Vorschau: MatchUp-Gesicht in verschiedenen Farben/Größen',
-      (tester) async {
+  testWidgets('Vorschau: MatchUp-Gesicht in verschiedenen Farben/Größen', (
+    tester,
+  ) async {
     const names = [
-      'Alex', 'Bea', 'Chris', 'Dana', 'Elias', 'Finn', 'Greta', 'Hodor',
-      'Ida', 'Jonas', 'Kira', 'Lars', 'Mila', 'Noah', 'Ole', 'Pia',
-      'Quin', 'Rosa', 'Sven', 'Tara', 'Uwe', 'Vera', 'Wim', 'Xena',
+      'Alex',
+      'Bea',
+      'Chris',
+      'Dana',
+      'Elias',
+      'Finn',
+      'Greta',
+      'Hodor',
+      'Ida',
+      'Jonas',
+      'Kira',
+      'Lars',
+      'Mila',
+      'Noah',
+      'Ole',
+      'Pia',
+      'Quin',
+      'Rosa',
+      'Sven',
+      'Tara',
+      'Uwe',
+      'Vera',
+      'Wim',
+      'Xena',
     ];
     await tester.pumpWidget(
       MaterialApp(
@@ -61,7 +83,9 @@ void main() {
         ),
       ),
     );
-    await expectLater(find.byKey(const Key('preview')),
-        matchesGoldenFile('goldens/default_avatar_preview.png'));
+    await expectLater(
+      find.byKey(const Key('preview')),
+      matchesGoldenFile('goldens/default_avatar_preview.png'),
+    );
   });
 }

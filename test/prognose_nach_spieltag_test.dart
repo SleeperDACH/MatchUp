@@ -13,25 +13,25 @@ import 'package:matchup/features/fantasy/ui/matchup_lineups.dart';
 /// Anpfiff, obwohl inzwischen der Spieltag selbst in der Statistik steht und
 /// ein Spieler sich verletzt hat.
 FantasyPlayer _p(String id, String club) => FantasyPlayer(
-      id: id,
-      name: 'Spieler $id',
-      position: PlayerPosition.mid,
-      club: club,
-      nationality: 'de',
-      birthDate: DateTime(1998, 5, 4),
-    );
+  id: id,
+  name: 'Spieler $id',
+  position: PlayerPosition.mid,
+  club: club,
+  nationality: 'de',
+  birthDate: DateTime(1998, 5, 4),
+);
 
 Fixture _spiel(int runde, DateTime anpfiff, FixtureStatus status) => Fixture(
-      id: 'sportmonks:$runde',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: runde,
-      roundName: '$runde. Spieltag',
-      kickoff: anpfiff,
-      status: status,
-      home: const TeamRef(id: 'h', name: 'FC Bayern München', shortName: 'FCB'),
-      away: const TeamRef(id: 'a', name: 'Borussia Dortmund', shortName: 'BVB'),
-    );
+  id: 'sportmonks:$runde',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: runde,
+  roundName: '$runde. Spieltag',
+  kickoff: anpfiff,
+  status: status,
+  home: const TeamRef(id: 'h', name: 'FC Bayern München', shortName: 'FCB'),
+  away: const TeamRef(id: 'a', name: 'Borussia Dortmund', shortName: 'BVB'),
+);
 
 const _gut = PlayerMatchStats(minutes: 90, played: true, goals: 1);
 const _maessig = PlayerMatchStats(minutes: 90, played: true);
@@ -40,8 +40,13 @@ void main() {
   final heimSpieler = [_p('h1', 'FC Bayern München')];
   final gastSpieler = [_p('g1', 'Borussia Dortmund')];
   MatchupSideData seite(List<FantasyPlayer> elf, double punkte) =>
-      MatchupSideData(elf, const [], {for (final p in elf) p.id: punkte},
-          punkte * elf.length, {for (final p in elf) p.id});
+      MatchupSideData(
+        elf,
+        const [],
+        {for (final p in elf) p.id: punkte},
+        punkte * elf.length,
+        {for (final p in elf) p.id},
+      );
 
   final anpfiff6 = DateTime(2026, 10, 18, 15, 30);
   final regeln = FantasyScoringRules.standard;
@@ -52,8 +57,11 @@ void main() {
     heim: seite(heimSpieler, 0),
     gast: seite(gastSpieler, 0),
     spiele: [
-      _spiel(5, anpfiff6.subtract(const Duration(days: 7)),
-          FixtureStatus.finished),
+      _spiel(
+        5,
+        anpfiff6.subtract(const Duration(days: 7)),
+        FixtureStatus.finished,
+      ),
       _spiel(6, anpfiff6, FixtureStatus.scheduled),
     ],
     saisonGewertet: {
@@ -77,8 +85,11 @@ void main() {
       heim: seite(heimSpieler, 3),
       gast: seite(gastSpieler, 40),
       spiele: [
-        _spiel(5, anpfiff6.subtract(const Duration(days: 7)),
-            FixtureStatus.finished),
+        _spiel(
+          5,
+          anpfiff6.subtract(const Duration(days: 7)),
+          FixtureStatus.finished,
+        ),
         _spiel(6, anpfiff6, FixtureStatus.finished),
       ],
       // … Spieltag 6 steht in der Statistik …

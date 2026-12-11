@@ -66,7 +66,10 @@ void main() {
             (ref, id) => Stream.value([
               for (final p in pool)
                 RosterEntry(
-                    managerId: 'm1', playerId: p.id, acquiredVia: 'draft'),
+                  managerId: 'm1',
+                  playerId: p.id,
+                  acquiredVia: 'draft',
+                ),
             ]),
           ),
         ],

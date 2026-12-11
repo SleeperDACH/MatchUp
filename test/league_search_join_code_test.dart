@@ -14,17 +14,14 @@ import 'support/schrift.dart';
 /// hier: wer eingeladen wurde, musste den Schirm verlassen und das „+" auf dem
 /// Homescreen finden. Diese Tests halten den Knopf und seinen Dialog fest.
 Widget _screen(List<PublicLeagueResult> treffer) => ProviderScope(
-      overrides: [
-        // Die ganze Family überschreiben, nicht nur den leeren Suchbegriff:
-        // sonst greift beim ersten Tippen wieder das echte Repository — und
-        // das fasst `Supabase.instance` an, die es im Test nicht gibt.
-        publicLeagueSearchProvider.overrideWith((ref, query) => treffer),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        home: const LeagueSearchScreen(),
-      ),
-    );
+  overrides: [
+    // Die ganze Family überschreiben, nicht nur den leeren Suchbegriff:
+    // sonst greift beim ersten Tippen wieder das echte Repository — und
+    // das fasst `Supabase.instance` an, die es im Test nicht gibt.
+    publicLeagueSearchProvider.overrideWith((ref, query) => treffer),
+  ],
+  child: MaterialApp(theme: buildAppTheme(), home: const LeagueSearchScreen()),
+);
 
 /// Ein öffentlicher Treffer, damit die Liste nicht leer ist.
 const _treffer = PublicLeagueResult(
@@ -50,12 +47,15 @@ void main() {
     await tester.pumpWidget(_screen(const [_treffer]));
     await tester.pumpAndSettle();
 
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/league_search_join_code.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/league_search_join_code.png'),
+    );
   });
 
-  testWidgets('Der Knopf steht auf dem Schirm, auch wenn es Treffer gibt',
-      (tester) async {
+  testWidgets('Der Knopf steht auf dem Schirm, auch wenn es Treffer gibt', (
+    tester,
+  ) async {
     await tester.pumpWidget(_screen(const [_treffer]));
     await tester.pump();
 
@@ -78,14 +78,21 @@ void main() {
     expect(find.widgetWithText(TextField, 'Einladungscode'), findsOneWidget);
   });
 
-  testWidgets('Der leere Schirm nennt den Einladungscode als Weg',
-      (tester) async {
+  testWidgets('Der leere Schirm nennt den Einladungscode als Weg', (
+    tester,
+  ) async {
     await tester.pumpWidget(_screen(const []));
     await tester.pump();
 
-    final hinweis = tester.widget<Text>(find.byWidgetPredicate((w) =>
-        w is Text && (w.data ?? '').contains('keine öffentlichen Ligen')));
-    expect(hinweis.data, contains('Einladungscode'),
-        reason: 'ein Leerzustand ohne Ausweg ist eine Sackgasse');
+    final hinweis = tester.widget<Text>(
+      find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').contains('keine öffentlichen Ligen'),
+      ),
+    );
+    expect(
+      hinweis.data,
+      contains('Einladungscode'),
+      reason: 'ein Leerzustand ohne Ausweg ist eine Sackgasse',
+    );
   });
 }

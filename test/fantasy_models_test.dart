@@ -27,13 +27,13 @@ void main() {
     final cutoff = DateTime(2025, 8, 1); // ~1. Spieltag
 
     FantasyPlayer player(int birthYear) => FantasyPlayer(
-          id: 'x',
-          name: 'Test',
-          position: PlayerPosition.mid,
-          club: 'Test',
-          birthDate: DateTime(birthYear, 1, 1),
-          nationality: 'de',
-        );
+      id: 'x',
+      name: 'Test',
+      position: PlayerPosition.mid,
+      club: 'Test',
+      birthDate: DateTime(birthYear, 1, 1),
+      nationality: 'de',
+    );
 
     test('Alter zum Stichtag', () {
       expect(player(2005).ageOn(cutoff), 20);
@@ -64,7 +64,8 @@ void main() {
   // U20-Draft, der sie einmal gebraucht hat, existiert nicht mehr — die
   // Einordnung „ist das ein Rookie dieser Saison?" schon.
   group('isRookieFor (Rookie-Einordnung nach Alter)', () {
-    FantasyPlayer player(int birthYear, {bool foreign = false}) => FantasyPlayer(
+    FantasyPlayer player(int birthYear, {bool foreign = false}) =>
+        FantasyPlayer(
           id: 'x',
           name: 'T',
           position: PlayerPosition.fwd,
@@ -106,37 +107,46 @@ void main() {
       const r = RosterConfig();
       // gültige Formationen
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 4, midCount: 4, fwdCount: 2),
-          isTrue);
+        r.isValidFormation(gkCount: 1, defCount: 4, midCount: 4, fwdCount: 2),
+        isTrue,
+      );
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 3, midCount: 4, fwdCount: 3),
-          isTrue);
+        r.isValidFormation(gkCount: 1, defCount: 3, midCount: 4, fwdCount: 3),
+        isTrue,
+      );
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 5, midCount: 4, fwdCount: 1),
-          isTrue);
+        r.isValidFormation(gkCount: 1, defCount: 5, midCount: 4, fwdCount: 1),
+        isTrue,
+      );
       // zu wenige Abwehrspieler
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 2, midCount: 5, fwdCount: 3),
-          isFalse);
+        r.isValidFormation(gkCount: 1, defCount: 2, midCount: 5, fwdCount: 3),
+        isFalse,
+      );
       // Vier Stürmer gehen — aber nur mit vier Abwehrspielern (0086).
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 4, midCount: 2, fwdCount: 4),
-          isTrue);
+        r.isValidFormation(gkCount: 1, defCount: 4, midCount: 2, fwdCount: 4),
+        isTrue,
+      );
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 3, midCount: 3, fwdCount: 4),
-          isFalse);
+        r.isValidFormation(gkCount: 1, defCount: 3, midCount: 3, fwdCount: 4),
+        isFalse,
+      );
       // Fünf sind weiterhin zu viele.
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 3, midCount: 2, fwdCount: 5),
-          isFalse);
+        r.isValidFormation(gkCount: 1, defCount: 3, midCount: 2, fwdCount: 5),
+        isFalse,
+      );
       // falsche Gesamtzahl
       expect(
-          r.isValidFormation(gkCount: 1, defCount: 4, midCount: 4, fwdCount: 1),
-          isFalse);
+        r.isValidFormation(gkCount: 1, defCount: 4, midCount: 4, fwdCount: 1),
+        isFalse,
+      );
       // zwei Torhüter
       expect(
-          r.isValidFormation(gkCount: 2, defCount: 4, midCount: 3, fwdCount: 2),
-          isFalse);
+        r.isValidFormation(gkCount: 2, defCount: 4, midCount: 3, fwdCount: 2),
+        isFalse,
+      );
     });
 
     test('RosterConfig: validFormations zählt nur gültige 11er auf', () {

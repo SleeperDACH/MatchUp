@@ -45,9 +45,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    const gespielt = '1. FSV Mainz 05';   // Spieltag 1 am Samstag gelaufen
-    const spaeter = 'FC Augsburg';        // spielt erst Sonntag 15:30
-    const ruht = 'AS Monaco';             // keine Ansetzung
+    const gespielt = '1. FSV Mainz 05'; // Spieltag 1 am Samstag gelaufen
+    const spaeter = 'FC Augsburg'; // spielt erst Sonntag 15:30
+    const ruht = 'AS Monaco'; // keine Ansetzung
 
     final pool = [
       _p('a', 'Hyun-seok Hong', PlayerPosition.fwd, gespielt),
@@ -66,9 +66,19 @@ void main() {
     // Punkte der laufenden Saison — danach wird sortiert, und deshalb müssen
     // sie im Bild stehen. Ohne sie wäre die Reihenfolge nicht zu beurteilen.
     const s1 = PlayerMatchStats(
-        minutes: 90, played: true, goals: 2, assists: 1, shotsOnTarget: 4);
+      minutes: 90,
+      played: true,
+      goals: 2,
+      assists: 1,
+      shotsOnTarget: 4,
+    );
     const s2 = PlayerMatchStats(
-        minutes: 90, played: true, goals: 1, assists: 2, keyPasses: 3);
+      minutes: 90,
+      played: true,
+      goals: 1,
+      assists: 2,
+      keyPasses: 3,
+    );
     const s3 = PlayerMatchStats(minutes: 62, played: true, assists: 1);
     const s4 = PlayerMatchStats(minutes: 90, played: true, tacklesWon: 4);
     // **Zwei gewertete Spieltage, nicht einer.** Bei einem einzigen sind
@@ -95,16 +105,16 @@ void main() {
     );
 
     Fixture f(String h, String a, FixtureStatus st, DateTime k) => Fixture(
-          id: 'sportmonks:${h.hashCode}',
-          leagueId: 'bundesliga',
-          season: 2026,
-          round: 1,
-          roundName: 'Spieltag 1',
-          kickoff: k,
-          home: TeamRef(id: h, name: h, shortName: h),
-          away: TeamRef(id: a, name: a, shortName: a),
-          status: st,
-        );
+      id: 'sportmonks:${h.hashCode}',
+      leagueId: 'bundesliga',
+      season: 2026,
+      round: 1,
+      roundName: 'Spieltag 1',
+      kickoff: k,
+      home: TeamRef(id: h, name: h, shortName: h),
+      away: TeamRef(id: a, name: a, shortName: a),
+      status: st,
+    );
     // **Fester Zeitpunkt statt `DateTime.now()`.** Der Schirm schreibt die
     // Waiver-Frist hin („Waiver bis Mo, 15:00"), und die hängt am Wochentag:
     // Lägen die Anpfiffe relativ zu heute, fiele der Spieltag irgendwann
@@ -115,54 +125,74 @@ void main() {
     // Augsburg spielt erst Sonntag (noch direkt zu holen).
     final jetzt = DateTime(2026, 8, 29, 18);
     final spiele = [
-      f(gespielt, 'Paderborn', FixtureStatus.finished,
-          DateTime(2026, 8, 29, 15, 30)),
-      f(spaeter, 'FC Schalke 04', FixtureStatus.scheduled,
-          DateTime(2026, 8, 30, 17, 30)),
+      f(
+        gespielt,
+        'Paderborn',
+        FixtureStatus.finished,
+        DateTime(2026, 8, 29, 15, 30),
+      ),
+      f(
+        spaeter,
+        'FC Schalke 04',
+        FixtureStatus.scheduled,
+        DateTime(2026, 8, 30, 17, 30),
+      ),
     ];
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           playerPoolProvider.overrideWith((ref) async => pool),
           clubIconsProvider.overrideWith((ref) async => const {}),
-          leagueRosterProvider.overrideWith((ref, id) => Stream.value(const [
-                RosterEntry(
-                    managerId: 'm2', playerId: 'f', acquiredVia: 'draft'),
-                RosterEntry(
-                    managerId: 'm3', playerId: 'g', acquiredVia: 'draft'),
-                RosterEntry(
-                    managerId: 'ich', playerId: 'h', acquiredVia: 'draft'),
-              ])),
-          fantasyManagersProvider.overrideWith((ref, id) => Stream.value(const [
-                FantasyManager(userId: 'ich', username: 'SFV03'),
-                FantasyManager(userId: 'm2', username: 'JojoAcz44'),
-                FantasyManager(userId: 'm3', username: 'tamara'),
-              ])),
+          leagueRosterProvider.overrideWith(
+            (ref, id) => Stream.value(const [
+              RosterEntry(managerId: 'm2', playerId: 'f', acquiredVia: 'draft'),
+              RosterEntry(managerId: 'm3', playerId: 'g', acquiredVia: 'draft'),
+              RosterEntry(
+                managerId: 'ich',
+                playerId: 'h',
+                acquiredVia: 'draft',
+              ),
+            ]),
+          ),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(const [
+              FantasyManager(userId: 'ich', username: 'SFV03'),
+              FantasyManager(userId: 'm2', username: 'JojoAcz44'),
+              FantasyManager(userId: 'm3', username: 'tamara'),
+            ]),
+          ),
           seasonStatsProvider.overrideWith((ref) async => saison),
           // Ein Spieler liegt zusätzlich auf dem Wire — damit im Bild steht,
           // wie sich „Waiver" und „Spiel läuft" unterscheiden.
           waiverPlayersProvider.overrideWith((ref, id) => Stream.value({'e'})),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          myWaiverClaimsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
-          absencesProvider.overrideWith((ref) => Stream.value({
-                'c': const PlayerAbsence(
-                    playerId: 'c',
-                    gesperrt: false,
-                    grundQuelle: 'Knee Injury'),
-                'd': const PlayerAbsence(
-                    playerId: 'd',
-                    gesperrt: true,
-                    grundQuelle: 'Red Card Suspension'),
-              })),
+          absencesProvider.overrideWith(
+            (ref) => Stream.value({
+              'c': const PlayerAbsence(
+                playerId: 'c',
+                gesperrt: false,
+                grundQuelle: 'Knee Injury',
+              ),
+              'd': const PlayerAbsence(
+                playerId: 'd',
+                gesperrt: true,
+                grundQuelle: 'Red Card Suspension',
+              ),
+            }),
+          ),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),
@@ -185,11 +215,16 @@ void main() {
     // **Verfügbar** (seit 16.10.2026 ein eigener Reiter): nur freie Spieler,
     // nach Saisonpunkten.
     final frei = namen();
-    expect(frei.take(3).toList(),
-        ['HYUN-SEOK HONG', 'ANDREAS HANCHE-OLSEN', 'MARIUS WOLF'],
-        reason: '49,5 vor 28 vor 18 — freie Spieler nach Punkten');
-    expect(frei, isNot(contains('SERHOU GUIRASSY')),
-        reason: 'ein vergebener Spieler steht nicht unter „Verfügbar"');
+    expect(
+      frei.take(3).toList(),
+      ['HYUN-SEOK HONG', 'ANDREAS HANCHE-OLSEN', 'MARIUS WOLF'],
+      reason: '49,5 vor 28 vor 18 — freie Spieler nach Punkten',
+    );
+    expect(
+      frei,
+      isNot(contains('SERHOU GUIRASSY')),
+      reason: 'ein vergebener Spieler steht nicht unter „Verfügbar"',
+    );
     expect(find.text('Spieler'), findsOneWidget, reason: 'der neue Titel');
 
     // Die Vorschau zeigt den ersten Reiter.
@@ -204,16 +239,29 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     final alle = namen();
-    expect(alle, contains('SERHOU GUIRASSY'),
-        reason: 'in den Leaders stehen auch vergebene Spieler');
-    expect(alle.indexOf('SERHOU GUIRASSY'), lessThan(alle.indexOf('MARIUS WOLF')),
-        reason: 'sortiert nur nach Punkten, nicht nach frei/vergeben');
-    expect(find.textContaining('JojoAcz44'), findsOneWidget,
-        reason: 'Wem der Spieler gehört, muss dranstehen');
+    expect(
+      alle,
+      contains('SERHOU GUIRASSY'),
+      reason: 'in den Leaders stehen auch vergebene Spieler',
+    );
+    expect(
+      alle.indexOf('SERHOU GUIRASSY'),
+      lessThan(alle.indexOf('MARIUS WOLF')),
+      reason: 'sortiert nur nach Punkten, nicht nach frei/vergeben',
+    );
+    expect(
+      find.textContaining('JojoAcz44'),
+      findsOneWidget,
+      reason: 'Wem der Spieler gehört, muss dranstehen',
+    );
     expect(find.text('1'), findsWidgets, reason: 'der Rang steht vorn');
-    expect(find.textContaining('Mainz 05'), findsNothing,
-        reason: 'der Vereinsname steht nicht mehr in der Zeile — das Wappen '
-            'sagt ihn schon (16.10.2026)');
+    expect(
+      find.textContaining('Mainz 05'),
+      findsNothing,
+      reason:
+          'der Vereinsname steht nicht mehr in der Zeile — das Wappen '
+          'sagt ihn schon (16.10.2026)',
+    );
     await expectLater(
       find.byType(FreeAgencyScreen),
       matchesGoldenFile('goldens/spieler_leaders.png'),
@@ -243,14 +291,22 @@ void main() {
     addTearDown(tester.view.reset);
 
     const gespielt = '1. FSV Mainz 05';
-    final zugang = _p('neu', 'Andreas Hanche-Olsen', PlayerPosition.def, gespielt);
+    final zugang = _p(
+      'neu',
+      'Andreas Hanche-Olsen',
+      PlayerPosition.def,
+      gespielt,
+    );
 
     // Ein voller Kader: 16 Spieler.
     final meine = [
       for (var i = 0; i < 16; i++)
-        _p('m$i', 'Mein Spieler $i',
-            PlayerPosition.values[i % PlayerPosition.values.length],
-            'FC Augsburg')
+        _p(
+          'm$i',
+          'Mein Spieler $i',
+          PlayerPosition.values[i % PlayerPosition.values.length],
+          'FC Augsburg',
+        ),
     ];
 
     final liga = FantasyLeague(
@@ -296,24 +352,33 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           playerPoolProvider.overrideWith((ref) async => [zugang, ...meine]),
           clubIconsProvider.overrideWith((ref) async => const {}),
-          leagueRosterProvider.overrideWith((ref, id) => Stream.value([
-                for (final p in meine)
-                  RosterEntry(
-                      managerId: 'ich', playerId: p.id, acquiredVia: 'draft'),
-              ])),
-          waiverPlayersProvider
-              .overrideWith((ref, id) => Stream.value(const <String>{})),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          leagueRosterProvider.overrideWith(
+            (ref, id) => Stream.value([
+              for (final p in meine)
+                RosterEntry(
+                  managerId: 'ich',
+                  playerId: p.id,
+                  acquiredVia: 'draft',
+                ),
+            ]),
+          ),
+          waiverPlayersProvider.overrideWith(
+            (ref, id) => Stream.value(const <String>{}),
+          ),
+          myWaiverClaimsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           fantasySeasonFixturesProvider.overrideWith((ref) async => spiele),
         ],
         child: MaterialApp(
@@ -343,8 +408,12 @@ void main() {
     // **Im Blatt, nicht in der Liste.** Seit die Free Agency auch die Spieler
     // in Kadern zeigt, steht derselbe Name zweimal auf dem Schirm: einmal in
     // der Liste dahinter, einmal in der Auswahl des Abgangs.
-    await tester.tap(find.descendant(
-        of: find.byType(BottomSheet), matching: find.text('MEIN SPIELER 0')));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('MEIN SPIELER 0'),
+      ),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -354,9 +423,16 @@ void main() {
     );
 
     final knopf = tester.widget<FilledButton>(
-        find.ancestor(of: find.text('Bestätigen'), matching: find.byType(FilledButton)));
-    expect(knopf.onPressed, isNotNull,
-        reason: 'Mit gewähltem Abgang muss abgeschickt werden können');
+      find.ancestor(
+        of: find.text('Bestätigen'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(
+      knopf.onPressed,
+      isNotNull,
+      reason: 'Mit gewähltem Abgang muss abgeschickt werden können',
+    );
 
     // **Der Pfeil öffnet das Profil, die Auswahl bleibt** (19.10.2026).
     // Vorher ließ sich aus dem Blatt kein Profil aufrufen.
@@ -364,22 +440,33 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    expect(find.byType(BottomSheet), findsNWidgets(2),
-        reason: 'Das Profil liegt über dem Blatt');
+    expect(
+      find.byType(BottomSheet),
+      findsNWidgets(2),
+      reason: 'Das Profil liegt über dem Blatt',
+    );
     expect(find.text('Übersicht'), findsOneWidget);
     Navigator.of(tester.element(find.text('Übersicht'))).pop();
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.byType(BottomSheet), findsOneWidget);
-    final nochGewaehlt = tester.widget<FilledButton>(find.ancestor(
-        of: find.text('Bestätigen'), matching: find.byType(FilledButton)));
-    expect(nochGewaehlt.onPressed, isNotNull,
-        reason: 'Nach dem Profil ist die Auswahl noch da');
+    final nochGewaehlt = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Bestätigen'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(
+      nochGewaehlt.onPressed,
+      isNotNull,
+      reason: 'Nach dem Profil ist die Auswahl noch da',
+    );
   });
 
-  testWidgets('Ein Tipp auf den Namen öffnet das Spielerprofil',
-      (tester) async {
+  testWidgets('Ein Tipp auf den Namen öffnet das Spielerprofil', (
+    tester,
+  ) async {
     // Vorher reagierte die Zeile gar nicht — nur der Knopf rechts tat etwas.
     // Wer entscheiden soll, ob er einen Spieler holt, braucht aber Leistung,
     // Spielplan und die voraussichtliche Aufstellung.
@@ -391,8 +478,12 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    final held = _p('x', 'Andreas Hanche-Olsen', PlayerPosition.def,
-        '1. FSV Mainz 05');
+    final held = _p(
+      'x',
+      'Andreas Hanche-Olsen',
+      PlayerPosition.def,
+      '1. FSV Mainz 05',
+    );
     final liga = FantasyLeague(
       id: 'l1',
       name: 'MatchUp! #1',
@@ -411,24 +502,32 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
+          currentUserProvider.overrideWith(
+            (ref) => User(
+              id: 'ich',
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'authenticated',
+              createdAt: DateTime(2026).toIso8601String(),
+            ),
+          ),
           playerPoolProvider.overrideWith((ref) async => [held]),
           clubIconsProvider.overrideWith((ref) async => const {}),
-          leagueRosterProvider.overrideWith((ref, id) => Stream.value(const [])),
-          leagueLineupsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
-          fantasyManagersProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
-          waiverPlayersProvider
-              .overrideWith((ref, id) => Stream.value(const <String>{})),
-          myWaiverClaimsProvider
-              .overrideWith((ref, id) => Stream.value(const [])),
+          leagueRosterProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
+          leagueLineupsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
+          fantasyManagersProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
+          waiverPlayersProvider.overrideWith(
+            (ref, id) => Stream.value(const <String>{}),
+          ),
+          myWaiverClaimsProvider.overrideWith(
+            (ref, id) => Stream.value(const []),
+          ),
           seasonStatsProvider.overrideWith((ref) async => const {}),
           prognoseElfProvider.overrideWith((ref, k) async => null),
           fantasySeasonFixturesProvider.overrideWith((ref) async => const []),
@@ -449,8 +548,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.byType(BottomSheet), findsOneWidget,
-        reason: 'Der Name muss das Profil öffnen');
+    expect(
+      find.byType(BottomSheet),
+      findsOneWidget,
+      reason: 'Der Name muss das Profil öffnen',
+    );
     // Die Reiter des Profils belegen, dass wirklich das Profil offen ist und
     // nicht irgendein Blatt.
     expect(find.text('Übersicht'), findsOneWidget);

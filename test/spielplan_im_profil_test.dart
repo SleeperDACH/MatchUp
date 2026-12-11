@@ -31,16 +31,16 @@ const _paare = <String, String>{
 };
 
 Fixture _f(String heim, String gast, int runde) => Fixture(
-      id: 'sportmonks:$heim$runde',
-      leagueId: 'bundesliga',
-      season: 2026,
-      round: runde,
-      roundName: '$runde. Spieltag',
-      kickoff: DateTime(2026, 9, runde + 4, 15, 30),
-      home: TeamRef(id: heim, name: heim, shortName: heim),
-      away: TeamRef(id: gast, name: gast, shortName: gast),
-      status: FixtureStatus.scheduled,
-    );
+  id: 'sportmonks:$heim$runde',
+  leagueId: 'bundesliga',
+  season: 2026,
+  round: runde,
+  roundName: '$runde. Spieltag',
+  kickoff: DateTime(2026, 9, runde + 4, 15, 30),
+  home: TeamRef(id: heim, name: heim, shortName: heim),
+  away: TeamRef(id: gast, name: gast, shortName: gast),
+  status: FixtureStatus.scheduled,
+);
 
 void main() {
   test('jede der sieben Schreibweisen findet ihren Spielplan', () {

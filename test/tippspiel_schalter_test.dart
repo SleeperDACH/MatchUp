@@ -36,19 +36,19 @@ class _MerkendesRepo extends FantasyLeagueRepository {
 }
 
 FantasyLeague _liga({required bool tipEnabled}) => FantasyLeague(
-      id: 'l1',
-      name: 'MatchUp! #1',
-      mode: FantasyMode.liga,
-      season: 2026,
-      pickTime: DraftPickTime.h2,
-      scoring: const FantasyScoringRules(),
-      roster: RosterConfig.standard,
-      inviteCode: 'ABC123',
-      draftStatus: DraftStatus.setup,
-      createdBy: 'ich',
-      maxTeams: 10,
-      tipEnabled: tipEnabled,
-    );
+  id: 'l1',
+  name: 'MatchUp! #1',
+  mode: FantasyMode.liga,
+  season: 2026,
+  pickTime: DraftPickTime.h2,
+  scoring: const FantasyScoringRules(),
+  roster: RosterConfig.standard,
+  inviteCode: 'ABC123',
+  draftStatus: DraftStatus.setup,
+  createdBy: 'ich',
+  maxTeams: 10,
+  tipEnabled: tipEnabled,
+);
 
 Future<_MerkendesRepo> _aufbauen(
   WidgetTester tester, {
@@ -71,23 +71,30 @@ Future<_MerkendesRepo> _aufbauen(
   // **Ohne `autoRefreshToken: false` hinterlässt der Client einen Timer**, und
   // der Test scheitert am Ende an „A Timer is still pending". Angesprochen
   // wird der Client hier ohnehin nie — `setTipEnabled` ist überschrieben.
-  final client = SupabaseClient('http://localhost', 'anon',
-      authOptions: const AuthClientOptions(autoRefreshToken: false));
+  final client = SupabaseClient(
+    'http://localhost',
+    'anon',
+    authOptions: const AuthClientOptions(autoRefreshToken: false),
+  );
   final repo = _MerkendesRepo(client);
 
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        currentUserProvider.overrideWith((ref) => User(
-              id: 'ich',
-              appMetadata: const {},
-              userMetadata: const {},
-              aud: 'authenticated',
-              createdAt: DateTime(2026).toIso8601String(),
-            )),
+        currentUserProvider.overrideWith(
+          (ref) => User(
+            id: 'ich',
+            appMetadata: const {},
+            userMetadata: const {},
+            aud: 'authenticated',
+            createdAt: DateTime(2026).toIso8601String(),
+          ),
+        ),
         fantasyLeagueRepositoryProvider.overrideWithValue(repo),
         draftLeagueProvider.overrideWith((ref, id) => Stream.value(liga)),
-        fantasyManagersProvider.overrideWith((ref, id) => Stream.value(const [])),
+        fantasyManagersProvider.overrideWith(
+          (ref, id) => Stream.value(const []),
+        ),
         fantasyTipRoundProvider.overrideWith((ref, id) async => runde),
       ],
       child: MaterialApp(
@@ -121,10 +128,16 @@ void main() {
     final repo = await _aufbauen(tester, tipEnabled: false);
 
     await _tippeZeile(tester, 'Ligainternes Tippspiel einschalten');
-    expect(find.text('TIPPSPIEL EINSCHALTEN?'), findsOneWidget,
-        reason: 'Der Tipp muss fragen, nicht handeln');
-    expect(repo.gesetzt, isEmpty,
-        reason: 'Vor der Antwort darf nichts geschrieben werden');
+    expect(
+      find.text('TIPPSPIEL EINSCHALTEN?'),
+      findsOneWidget,
+      reason: 'Der Tipp muss fragen, nicht handeln',
+    );
+    expect(
+      repo.gesetzt,
+      isEmpty,
+      reason: 'Vor der Antwort darf nichts geschrieben werden',
+    );
 
     await tester.tap(find.text('Abbrechen'));
     await tester.pumpAndSettle();
@@ -136,8 +149,9 @@ void main() {
     expect(repo.gesetzt, [true]);
   });
 
-  testWidgets('Ausschalten gibt es auch — und ebenfalls mit Rückfrage',
-      (tester) async {
+  testWidgets('Ausschalten gibt es auch — und ebenfalls mit Rückfrage', (
+    tester,
+  ) async {
     final repo = await _aufbauen(tester, tipEnabled: true);
 
     await _tippeZeile(tester, 'Ligainternes Tippspiel ausschalten');
@@ -149,8 +163,9 @@ void main() {
     expect(repo.gesetzt, [false]);
   });
 
-  testWidgets('Steht die Runde, verspricht der Schirm keinen Schalter mehr',
-      (tester) async {
+  testWidgets('Steht die Runde, verspricht der Schirm keinen Schalter mehr', (
+    tester,
+  ) async {
     // Die Übersicht zeigt das Tippspiel, sobald es **eine Runde gibt** — der
     // Merker allein bewirkt dann nichts mehr. Ein Schalter, der nichts tut,
     // wäre schlimmer als keiner.
@@ -179,15 +194,19 @@ void main() {
   // malt keinen Grund; das Golden davon war weiße Fläche auf weißer Fläche.
   // Der hohe Schirm zeigt die Einstellungen ohnehin erstmals vollständig —
   // die bisherige Vorschau reicht nur bis „Playoff-Einstellungen".
-  testWidgets('Vorschau: Einstellungen mit eingeschaltetem Tippspiel',
-      (tester) async {
+  testWidgets('Vorschau: Einstellungen mit eingeschaltetem Tippspiel', (
+    tester,
+  ) async {
     await _aufbauen(tester, tipEnabled: true);
-    await expectLater(find.byType(FantasyLeagueSettingsScreen),
-        matchesGoldenFile('goldens/fantasy_einstellungen_tippspiel_an.png'));
+    await expectLater(
+      find.byType(FantasyLeagueSettingsScreen),
+      matchesGoldenFile('goldens/fantasy_einstellungen_tippspiel_an.png'),
+    );
   });
 
-  testWidgets('Vorschau: Einstellungen, wenn die Tipprunde schon steht',
-      (tester) async {
+  testWidgets('Vorschau: Einstellungen, wenn die Tipprunde schon steht', (
+    tester,
+  ) async {
     await _aufbauen(
       tester,
       tipEnabled: true,
@@ -202,7 +221,9 @@ void main() {
         fantasyLeagueId: 'l1',
       ),
     );
-    await expectLater(find.byType(FantasyLeagueSettingsScreen),
-        matchesGoldenFile('goldens/fantasy_einstellungen_tippspiel_laeuft.png'));
+    await expectLater(
+      find.byType(FantasyLeagueSettingsScreen),
+      matchesGoldenFile('goldens/fantasy_einstellungen_tippspiel_laeuft.png'),
+    );
   });
 }

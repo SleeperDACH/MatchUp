@@ -31,22 +31,22 @@ class _Rahmen extends StatefulWidget {
 class _RahmenState extends State<_Rahmen> {
   @override
   Widget build(BuildContext context) => ProviderScope(
-        child: MaterialApp(
-          theme: buildAppTheme(brightness: Brightness.dark),
-          home: Scaffold(
-            body: ValueListenableBuilder(
-              valueListenable: widget.verlauf,
-              builder: (_, liste, _) => LeagueChat(
-                messages: AsyncValue.data(liste),
-                names: const {'u1': 'SFV03'},
-                myId: 'u1',
-                onSend: widget.onSend,
-                onRetry: () {},
-              ),
-            ),
+    child: MaterialApp(
+      theme: buildAppTheme(brightness: Brightness.dark),
+      home: Scaffold(
+        body: ValueListenableBuilder(
+          valueListenable: widget.verlauf,
+          builder: (_, liste, _) => LeagueChat(
+            messages: AsyncValue.data(liste),
+            names: const {'u1': 'SFV03'},
+            myId: 'u1',
+            onSend: widget.onSend,
+            onRetry: () {},
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 Future<void> _tippenUndSenden(WidgetTester tester, String text) async {
@@ -68,8 +68,10 @@ void main() {
     await _tippenUndSenden(tester, 'Bin dabei');
     expect(find.text('Bin dabei'), findsOneWidget);
     // Das Eingabefeld ist sofort wieder frei.
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        isEmpty);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
 
     // Server bestätigt, und die echte Zeile kommt an: genau **eine** Blase.
     antwort.complete();
@@ -87,9 +89,7 @@ void main() {
 
   testWidgets('zweimal derselbe Text sind zwei Nachrichten', (tester) async {
     final verlauf = ValueNotifier<List<ChatMessage>>(const []);
-    await tester.pumpWidget(
-      _Rahmen(onSend: (_, _) async {}, verlauf: verlauf),
-    );
+    await tester.pumpWidget(_Rahmen(onSend: (_, _) async {}, verlauf: verlauf));
     await _tippenUndSenden(tester, 'ok');
     await _tippenUndSenden(tester, 'ok');
     expect(find.text('ok'), findsNWidgets(2));
@@ -97,14 +97,19 @@ void main() {
     // Erst eine der beiden ist beim Server angekommen.
     verlauf.value = [
       ChatMessage(
-          id: 'e1', userId: 'u1', body: 'ok', createdAt: DateTime.now()),
+        id: 'e1',
+        userId: 'u1',
+        body: 'ok',
+        createdAt: DateTime.now(),
+      ),
     ];
     await tester.pump();
     expect(find.text('ok'), findsNWidgets(2));
   });
 
-  testWidgets('ein Fehlschlag nimmt die Blase weg und gibt den Text zurück',
-      (tester) async {
+  testWidgets('ein Fehlschlag nimmt die Blase weg und gibt den Text zurück', (
+    tester,
+  ) async {
     final verlauf = ValueNotifier<List<ChatMessage>>(const []);
     await tester.pumpWidget(
       _Rahmen(

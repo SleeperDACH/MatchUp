@@ -15,8 +15,10 @@ void main() {
   });
 
   test('morgen wird benannt', () {
-    expect(kurzeFrist(DateTime(2026, 8, 19, 15, 30), jetzt),
-        'bis morgen 15:30');
+    expect(
+      kurzeFrist(DateTime(2026, 8, 19, 15, 30), jetzt),
+      'bis morgen 15:30',
+    );
   });
 
   test('diese Woche: Wochentag und Uhrzeit', () {

@@ -23,24 +23,25 @@ final _koeln = _t('3320', '1. FC Köln');
 final _hsv = _t('2708', 'Hamburger SV');
 
 Fixture _f(int tag, TeamRef h, TeamRef a, int? hs, int? as) => Fixture(
-      id: 'sportmonks:$tag${h.id}${a.id}',
-      leagueId: 'bundesliga',
-      season: 2030,
-      round: tag,
-      roundName: '$tag. Spieltag',
-      kickoff: DateTime(2030, 8, tag * 7),
-      home: h,
-      away: a,
-      status: hs == null ? FixtureStatus.scheduled : FixtureStatus.finished,
-      homeScore: hs,
-      awayScore: as,
-    );
+  id: 'sportmonks:$tag${h.id}${a.id}',
+  leagueId: 'bundesliga',
+  season: 2030,
+  round: tag,
+  roundName: '$tag. Spieltag',
+  kickoff: DateTime(2030, 8, tag * 7),
+  home: h,
+  away: a,
+  status: hs == null ? FixtureStatus.scheduled : FixtureStatus.finished,
+  homeScore: hs,
+  awayScore: as,
+);
 
 void main() {
   setUpAll(ladeSchrift);
 
-  testWidgets('Tippkarte zeigt die Form beider Teams und verlinkt den Verein',
-      (tester) async {
+  testWidgets('Tippkarte zeigt die Form beider Teams und verlinkt den Verein', (
+    tester,
+  ) async {
     await initializeDateFormatting('de_DE');
     tester.view.physicalSize = const Size(402 * 3, 300 * 3);
     tester.view.devicePixelRatio = 3.0;
@@ -72,27 +73,30 @@ void main() {
       status: FixtureStatus.scheduled,
     );
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        leagueSeasonFixturesProvider
-            .overrideWith((ref, id) async => id == 'bundesliga' ? saison : []),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(),
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 380,
-              child: RepaintBoundary(
-                key: const Key('vorschau'),
-                child: Container(
-                  color: MatchUpColors.base,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: FixtureCard(
-                    fixture: spiel,
-                    dayLabel: 'Montag, 30. September',
-                    zeitLabel: '15:30',
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          leagueSeasonFixturesProvider.overrideWith(
+            (ref, id) async => id == 'bundesliga' ? saison : [],
+          ),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          debugShowCheckedModeBanner: false,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 380,
+                child: RepaintBoundary(
+                  key: const Key('vorschau'),
+                  child: Container(
+                    color: MatchUpColors.base,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: FixtureCard(
+                      fixture: spiel,
+                      dayLabel: 'Montag, 30. September',
+                      zeitLabel: '15:30',
+                    ),
                   ),
                 ),
               ),
@@ -100,7 +104,7 @@ void main() {
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.pump();
 
@@ -113,8 +117,7 @@ void main() {
 
     // Wappen und Name führen auf die Vereinsseite, mit der Liga des Spiels.
     final links = tester.widgetList<ClubLink>(find.byType(ClubLink)).toList();
-    expect(links.map((l) => l.team.id),
-        ['sportmonks:503', 'sportmonks:68']);
+    expect(links.map((l) => l.team.id), ['sportmonks:503', 'sportmonks:68']);
     expect(links.every((l) => l.leagueId == 'bundesliga'), isTrue);
 
     if (!autoUpdateGoldenFiles) return;

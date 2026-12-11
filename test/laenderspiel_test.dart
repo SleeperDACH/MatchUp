@@ -11,23 +11,29 @@ import 'package:matchup/core/models/models.dart';
 /// Quelle OpenLigaDB `DFBN`; der Spielverlauf im Detail liest Ereignisse, also
 /// werden die Tore dorthin übersetzt.
 void main() {
-  Map<String, dynamic> tor(int minute, int h, int a,
-          {String name = 'F. Nmecha',
-          bool nachspiel = false,
-          bool elfmeter = false,
-          bool eigentor = false}) =>
-      {
-        'matchMinute': minute,
-        'scoreTeam1': h,
-        'scoreTeam2': a,
-        'goalGetterName': name,
-        'isOvertime': nachspiel,
-        'isPenalty': elfmeter,
-        'isOwnGoal': eigentor,
-      };
+  Map<String, dynamic> tor(
+    int minute,
+    int h,
+    int a, {
+    String name = 'F. Nmecha',
+    bool nachspiel = false,
+    bool elfmeter = false,
+    bool eigentor = false,
+  }) => {
+    'matchMinute': minute,
+    'scoreTeam1': h,
+    'scoreTeam2': a,
+    'goalGetterName': name,
+    'isOvertime': nachspiel,
+    'isPenalty': elfmeter,
+    'isOwnGoal': eigentor,
+  };
 
   test('Tor mit Minute, Spieler und Stand', () {
-    final e = OpenLigaDbProvider.torAlsEreignis(tor(32, 0, 1), heimTraf: false)!;
+    final e = OpenLigaDbProvider.torAlsEreignis(
+      tor(32, 0, 1),
+      heimTraf: false,
+    )!;
     expect(e.minute, 32);
     expect(e.extra, isNull);
     expect(e.type, 'Goal');
@@ -39,29 +45,37 @@ void main() {
   test('Nachspielzeit: 92 mit isOvertime wird 90+2', () {
     // Gakpo, Niederlande–Deutschland 1:1 (24.09.2026).
     final e = OpenLigaDbProvider.torAlsEreignis(
-        tor(92, 1, 1, name: 'Cody Gakpo', nachspiel: true),
-        heimTraf: true)!;
+      tor(92, 1, 1, name: 'Cody Gakpo', nachspiel: true),
+      heimTraf: true,
+    )!;
     expect((e.minute, e.extra), (90, 2));
   });
 
   test('Elfmeter und Eigentor tragen ihren Typ', () {
     expect(
-        OpenLigaDbProvider.torAlsEreignis(tor(10, 1, 0, elfmeter: true),
-                heimTraf: true)!
-            .type,
-        'Penalty');
+      OpenLigaDbProvider.torAlsEreignis(
+        tor(10, 1, 0, elfmeter: true),
+        heimTraf: true,
+      )!.type,
+      'Penalty',
+    );
     expect(
-        OpenLigaDbProvider.torAlsEreignis(tor(10, 1, 0, eigentor: true),
-                heimTraf: true)!
-            .type,
-        'Own Goal');
+      OpenLigaDbProvider.torAlsEreignis(
+        tor(10, 1, 0, eigentor: true),
+        heimTraf: true,
+      )!.type,
+      'Own Goal',
+    );
   });
 
   test('ohne Minute kein Ereignis', () {
     expect(
-        OpenLigaDbProvider.torAlsEreignis(
-            {'scoreTeam1': 1, 'scoreTeam2': 0}, heimTraf: true),
-        isNull);
+      OpenLigaDbProvider.torAlsEreignis({
+        'scoreTeam1': 1,
+        'scoreTeam2': 0,
+      }, heimTraf: true),
+      isNull,
+    );
   });
 
   test('Deutschland steht im Live-Tab, nicht bei den Wettbewerben', () {
@@ -75,21 +89,24 @@ void main() {
     // Echte Antwort der Function `laenderspiel` (umgeformt aus API-Football,
     // Köln–Leverkusen 1:2 am 08.11.2026 — ein Länderspiel lag im Fenster
     // des Gratis-Tarifs nicht).
-    final j = jsonDecode(
-      File('test/fixtures/laenderspiel_af_koeln_leverkusen.json')
-          .readAsStringSync(),
-    ) as Map<String, dynamic>;
+    final j =
+        jsonDecode(
+              File(
+                'test/fixtures/laenderspiel_af_koeln_leverkusen.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
 
     MatchDetail basis({int? heim, int? gast}) => MatchDetail(
-          id: 'openligadb:1',
-          home: const TeamRef(id: 'a', name: 'Deutschland', shortName: 'GER'),
-          away: const TeamRef(id: 'b', name: 'Serbien', shortName: 'SRB'),
-          kickoff: DateTime.utc(2026, 11, 13, 19, 45),
-          status: FixtureStatus.finished,
-          homeScore: heim,
-          awayScore: gast,
-          goals: const [],
-        );
+      id: 'openligadb:1',
+      home: const TeamRef(id: 'a', name: 'Deutschland', shortName: 'GER'),
+      away: const TeamRef(id: 'b', name: 'Serbien', shortName: 'SRB'),
+      kickoff: DateTime.utc(2026, 11, 13, 19, 45),
+      status: FixtureStatus.finished,
+      homeScore: heim,
+      awayScore: gast,
+      goals: const [],
+    );
 
     test('Aufstellung mit Formation und Raster', () {
       final d = ergaenzeLaenderspiel(basis(heim: 1, gast: 2), j);

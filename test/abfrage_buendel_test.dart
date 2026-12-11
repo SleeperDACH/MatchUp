@@ -17,11 +17,15 @@ void main() {
     // `fantasySeasonFixturesProvider` fragen alle nach derselben Saison.
     var abrufe = 0;
     final buendel = AbfrageBuendel();
-    Future<String> frage() => buendel.hole('seasonFixtures|82', const Duration(seconds: 20), () async {
-          abrufe++;
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-          return 'Spielplan';
-        });
+    Future<String> frage() => buendel.hole(
+      'seasonFixtures|82',
+      const Duration(seconds: 20),
+      () async {
+        abrufe++;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        return 'Spielplan';
+      },
+    );
 
     final antworten = await Future.wait([for (var i = 0; i < 6; i++) frage()]);
 
@@ -34,15 +38,23 @@ void main() {
     final buendel = AbfrageBuendel();
     var jetzt = DateTime(2026, 9, 7, 15);
     buendel.jetzt = () => jetzt;
-    Future<int> frage() =>
-        buendel.hole('standings|82', const Duration(seconds: 30), () async => ++abrufe);
+    Future<int> frage() => buendel.hole(
+      'standings|82',
+      const Duration(seconds: 30),
+      () async => ++abrufe,
+    );
 
     expect(await frage(), 1);
     jetzt = jetzt.add(const Duration(seconds: 29));
     expect(await frage(), 1, reason: 'noch gültig');
     jetzt = jetzt.add(const Duration(seconds: 2));
-    expect(await frage(), 2, reason: 'abgelaufen — ein laufendes Spiel darf '
-        'seinen Stand ändern');
+    expect(
+      await frage(),
+      2,
+      reason:
+          'abgelaufen — ein laufendes Spiel darf '
+          'seinen Stand ändern',
+    );
   });
 
   test('ein Fehler wird nicht gemerkt', () async {
@@ -107,8 +119,11 @@ void main() {
     // gleich da ist.
     final steuerung = Completer<int>();
     final buendel = AbfrageBuendel();
-    final antwort =
-        buendel.hole('y', const Duration(minutes: 5), () => steuerung.future);
+    final antwort = buendel.hole(
+      'y',
+      const Duration(minutes: 5),
+      () => steuerung.future,
+    );
     buendel.leeren();
     steuerung.complete(7);
     expect(await antwort, 7);

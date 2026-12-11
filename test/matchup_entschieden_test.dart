@@ -55,12 +55,25 @@ void main() {
   final sonntag = DateTime(2026, 11, 8, 17, 30);
   final jetzt = DateTime(2026, 11, 7, 18, 0); // Samstag durch, Sonntag offen
   final spiele = [
-    _spiel('1', 'FC Bayern München', 'Borussia Dortmund', samstag,
-        FixtureStatus.finished),
-    _spiel('2', 'SC Freiburg', 'VfB Stuttgart', sonntag,
-        FixtureStatus.scheduled),
+    _spiel(
+      '1',
+      'FC Bayern München',
+      'Borussia Dortmund',
+      samstag,
+      FixtureStatus.finished,
+    ),
+    _spiel(
+      '2',
+      'SC Freiburg',
+      'VfB Stuttgart',
+      sonntag,
+      FixtureStatus.scheduled,
+    ),
   ];
-  final samstagsElf = [_p('a', 'FC Bayern München'), _p('b', 'Borussia Dortmund')];
+  final samstagsElf = [
+    _p('a', 'FC Bayern München'),
+    _p('b', 'Borussia Dortmund'),
+  ];
   final gemischt = [_p('c', 'FC Bayern München'), _p('d', 'SC Freiburg')];
 
   group('elfDurch', () {
@@ -90,8 +103,13 @@ void main() {
 
     test('hängender Status: nach der sicheren Spieldauer trotzdem durch', () {
       final haengt = [
-        _spiel('1', 'FC Bayern München', 'Borussia Dortmund', samstag,
-            FixtureStatus.live),
+        _spiel(
+          '1',
+          'FC Bayern München',
+          'Borussia Dortmund',
+          samstag,
+          FixtureStatus.live,
+        ),
       ];
       expect(
         elfDurch(
@@ -112,9 +130,7 @@ void main() {
       gast: _seite(gemischt, 5),
       spiele: spiele,
       saisonGewertet: {
-        9: {
-          'a': const PlayerMatchStats(minutes: 90, played: true),
-        },
+        9: {'a': const PlayerMatchStats(minutes: 90, played: true)},
       },
       regeln: FantasyScoringRules.standard,
       ausfaelle: const {},
@@ -188,8 +204,11 @@ void main() {
     );
     // Nur die Gastseite trägt noch eine Prognose.
     expect(find.textContaining('Prognose'), findsOneWidget);
-    expect(find.textContaining('182'), findsOneWidget,
-        reason: 'die 182,4 steht nur noch als Stand, nicht als Prognose');
+    expect(
+      find.textContaining('182'),
+      findsOneWidget,
+      reason: 'die 182,4 steht nur noch als Stand, nicht als Prognose',
+    );
     expect(find.textContaining('% SIEG'), findsNWidgets(2));
   });
 }

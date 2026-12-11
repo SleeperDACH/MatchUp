@@ -12,7 +12,12 @@ import 'package:matchup/features/tippspiel/logic/nachtrag.dart';
 /// verloren ginge oder still erfunden würde.
 NachtragZeile _z(String id, String h, String a, {int? vh, int? va}) =>
     NachtragZeile(
-        fixtureId: id, heim: h, gast: a, vorherHeim: vh, vorherGast: va);
+      fixtureId: id,
+      heim: h,
+      gast: a,
+      vorherHeim: vh,
+      vorherGast: va,
+    );
 
 void main() {
   group('pruefeNachtrag', () {

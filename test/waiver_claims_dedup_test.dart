@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matchup/features/fantasy/data/fantasy_league_repository.dart';
 import 'package:matchup/features/fantasy/models/fantasy_models.dart';
 
-WaiverClaim _claim(String id, {String status = 'pending'}) => WaiverClaim.fromJson({
+WaiverClaim _claim(String id, {String status = 'pending'}) =>
+    WaiverClaim.fromJson({
       'id': id,
       'league_id': 'lg',
       'manager_id': 'mgr',
@@ -32,7 +33,11 @@ void main() {
     });
 
     test('lässt eindeutige Anträge in Reihenfolge unverändert', () {
-      final result = dedupWaiverClaimsById([_claim('a'), _claim('b'), _claim('c')]);
+      final result = dedupWaiverClaimsById([
+        _claim('a'),
+        _claim('b'),
+        _claim('c'),
+      ]);
       expect(result.map((c) => c.id).toList(), ['a', 'b', 'c']);
     });
   });

@@ -54,26 +54,30 @@ ProviderContainer _behaelter({
   bool angemeldet = true,
 }) {
   Future<List<T>> quelle<T>(_Zustand z) => switch (z) {
-        _Zustand.laedt => _haengt<List<T>>(),
-        _Zustand.fertig => Future.value(<T>[]),
-        _Zustand.fehler => Future.error(Exception('Netz weg')),
-      };
+    _Zustand.laedt => _haengt<List<T>>(),
+    _Zustand.fertig => Future.value(<T>[]),
+    _Zustand.fehler => Future.error(Exception('Netz weg')),
+  };
 
   return ProviderContainer(
     overrides: [
       currentUserProvider.overrideWith((ref) => angemeldet ? _nutzer : null),
       myFantasyLeaguesProvider.overrideWith(
-          (ref) => Stream.fromFuture(quelle<FantasyLeague>(ligen))),
+        (ref) => Stream.fromFuture(quelle<FantasyLeague>(ligen)),
+      ),
       myRoundsProvider.overrideWith((ref) => quelle<TipRound>(runden)),
-      favoritenSpieleProvider
-          .overrideWith((ref) => quelle<TeamFixture>(favoriten)),
+      favoritenSpieleProvider.overrideWith(
+        (ref) => quelle<TeamFixture>(favoriten),
+      ),
       newsProvider.overrideWith((ref, thema) => quelle<NewsItem>(news)),
       favoritenFertigProvider.overrideWith((ref) => true),
-      tippligaProvider.overrideWith((ref) => switch (tippliga) {
-            _Zustand.laedt => _haengt<Tippliga?>(),
-            _Zustand.fertig => Future.value(null),
-            _Zustand.fehler => Future.error(Exception('Netz weg')),
-          }),
+      tippligaProvider.overrideWith(
+        (ref) => switch (tippliga) {
+          _Zustand.laedt => _haengt<Tippliga?>(),
+          _Zustand.fertig => Future.value(null),
+          _Zustand.fehler => Future.error(Exception('Netz weg')),
+        },
+      ),
     ],
   );
 }

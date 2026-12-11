@@ -32,8 +32,10 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 50));
-      await expectLater(find.byType(VisibilityPicker),
-          matchesGoldenFile('goldens/visibility_$name.png'));
+      await expectLater(
+        find.byType(VisibilityPicker),
+        matchesGoldenFile('goldens/visibility_$name.png'),
+      );
     }
   });
 }

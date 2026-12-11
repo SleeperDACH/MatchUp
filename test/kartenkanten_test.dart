@@ -36,14 +36,14 @@ void main() {
       1,
       'Leerzustand „Liga erstellen": eine Einladung, keine Fläche — sie trägt '
           'die Farbe des Bereichs, in den sie führt (bewusst so entschieden, '
-          'nachdem der Schirm als „trostlos" gemeldet worden war).'
+          'nachdem der Schirm als „trostlos" gemeldet worden war).',
     ),
     // `core/ui/league_chat.dart` stand hier für den grün gerahmten Kasten der
     // Systemnachricht. Seit dem 17.10.2026 spricht die Liga mit eigenem
     // Zeichen und ohne Kasten — wie bei Sleeper.
     'features/fantasy/ui/draft_room_screen.dart': (
       1,
-      'Auto-Pick-Warnung — hier ist etwas kaputt, und das darf man sehen.'
+      'Auto-Pick-Warnung — hier ist etwas kaputt, und das darf man sehen.',
     ),
     'features/fantasy/ui/lineup_screen.dart': (
       3,
@@ -57,24 +57,24 @@ void main() {
           'fällt damit nicht unter die Regel — sie meint den Rahmen **um** '
           'einen Behälter, nicht eine Trennlinie **in** ihm. Die Kachel selbst '
           'ist schwarz und deckend; die erste Fassung färbte das ganze '
-          'Namensband ein und wurde als „sehr, sehr bunt" zurückgewiesen.'
+          'Namensband ein und wurde als „sehr, sehr bunt" zurückgewiesen.',
     ),
     // `app/live_screen.dart` stand hier für den Rahmen um den heutigen Tag in
     // der Tagesleiste. Seit dem 17.10.2026 sagt das Wort „HEUTE" es — der
     // Rahmen ist weg.
     'core/ui/form_section.dart': (
       1,
-      '`FormError` — hier ist etwas kaputt, und das darf man sehen.'
+      '`FormError` — hier ist etwas kaputt, und das darf man sehen.',
     ),
     'features/fantasy/ui/roster_limit_banner.dart': (
       1,
-      'Der Kader liegt über einem Limit — dieselbe Sorte wie `FormError`.'
+      'Der Kader liegt über einem Limit — dieselbe Sorte wie `FormError`.',
     ),
     'features/fantasy/ui/playoff_bracket_screen.dart': (
       1,
       'Die eigene Zeile im Baum — ein Zustand. **Sie trägt dafür noch Grün**, '
           'während Tabelle und Navileiste „das bist du" längst hell sagen; '
-          'wer den Baum das nächste Mal anfasst, zieht das mit.'
+          'wer den Baum das nächste Mal anfasst, zieht das mit.',
     ),
     'features/fantasy/ui/trade_screen.dart': (
       2,
@@ -82,11 +82,11 @@ void main() {
           'der Angebotskarte: Ein eingehendes, offenes Angebot will etwas von '
           'mir und trägt dafür Hauch **und** getönte Kante. Die Kante ist der '
           'Teil, der zur Regel quer steht — wer die Karte das nächste Mal '
-          'anfasst, lässt sie weg; der Hauch sagt es schon.'
+          'anfasst, lässt sie weg; der Hauch sagt es schon.',
     ),
     'core/ui/option_tile.dart': (
       1,
-      'Die ausgewählte Option — ein Zustand, dieselbe Sorte wie `PillChip`.'
+      'Die ausgewählte Option — ein Zustand, dieselbe Sorte wie `PillChip`.',
     ),
     // `fantasy_league_screen.dart` stand hier für die kleine Kachel mit rotem
     // Zähler im Kader-Reiter. **Die gibt es seit dem 16.10.2026 nicht mehr**
@@ -100,11 +100,11 @@ void main() {
     // sonst wächst die Liste und niemand räumt sie.
     'features/fantasy/ui/spieler_kachel.dart': (
       1,
-      'Auswahl-Hervorhebung der Spielerkachel — ein Zustand.'
+      'Auswahl-Hervorhebung der Spielerkachel — ein Zustand.',
     ),
     'features/favorites/ui/vereinswahl_screen.dart': (
       1,
-      'Gewählter Verein beim ersten Start — ein Zustand, mit Haken.'
+      'Gewählter Verein beim ersten Start — ein Zustand, mit Haken.',
     ),
   };
 
@@ -114,10 +114,8 @@ void main() {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final t = f.readAsStringSync();
       for (final m in RegExp(r'Border\.all\(').allMatches(t)) {
-        final vor = t.substring(
-            (m.start - 420).clamp(0, t.length), m.start);
-        final nach =
-            t.substring(m.start, (m.start + 200).clamp(0, t.length));
+        final vor = t.substring((m.start - 420).clamp(0, t.length), m.start);
+        final nach = t.substring(m.start, (m.start + 200).clamp(0, t.length));
         // **Neutral zählt nur, wenn es unbedingt gilt.** Die Prüfung sah
         // vorher bloß nach, ob irgendwo im Umfeld `dividerColor` oder
         // `outlineVariant` steht — und übersah damit jede Kante, deren Farbe
@@ -127,13 +125,13 @@ void main() {
         // Stelle unsichtbar.
         final neutral =
             nach.contains('dividerColor') || nach.contains('outlineVariant');
-        if (neutral && !nach.substring(0, nach.indexOf(')') + 1).contains('?')) {
+        if (neutral &&
+            !nach.substring(0, nach.indexOf(')') + 1).contains('?')) {
           continue;
         }
-        final radien = RegExp(r'BorderRadius\.circular\((\d+)')
-            .allMatches(vor)
-            .map((r) => int.parse(r.group(1)!))
-            .toList();
+        final radien = RegExp(
+          r'BorderRadius\.circular\((\d+)',
+        ).allMatches(vor).map((r) => int.parse(r.group(1)!)).toList();
         if (radien.isEmpty) continue;
         // Der letzte Radius vor der Kante gehört zu derselben Dekoration.
         if (radien.last < 12) continue;
@@ -146,22 +144,28 @@ void main() {
     gefunden.forEach((pfad, anzahl) {
       final e = erlaubt[pfad];
       if (e == null) {
-        fehler.add('$pfad: $anzahl farbige Kartenkante(n), nicht eingetragen.\n'
-            '    Entweder die Haarlinie (Theme.of(context).dividerColor) '
-            'benutzen und die Farbe als Hauch aus der Ecke tragen —\n'
-            '    oder hier mit Begründung eintragen, falls sie einen Zustand '
-            'anzeigt.');
+        fehler.add(
+          '$pfad: $anzahl farbige Kartenkante(n), nicht eingetragen.\n'
+          '    Entweder die Haarlinie (Theme.of(context).dividerColor) '
+          'benutzen und die Farbe als Hauch aus der Ecke tragen —\n'
+          '    oder hier mit Begründung eintragen, falls sie einen Zustand '
+          'anzeigt.',
+        );
       } else if (anzahl != e.$1) {
-        fehler.add('$pfad: $anzahl statt ${e.$1} erwartet.\n'
-            '    Bisheriger Grund: ${e.$2}');
+        fehler.add(
+          '$pfad: $anzahl statt ${e.$1} erwartet.\n'
+          '    Bisheriger Grund: ${e.$2}',
+        );
       }
     });
     // Eingetragene Stellen, die es nicht mehr gibt, sollen auch auffallen —
     // sonst wächst die Liste und niemand räumt sie.
     for (final pfad in erlaubt.keys) {
       if (!gefunden.containsKey(pfad)) {
-        fehler.add('$pfad steht in der Liste, hat aber keine farbige '
-            'Kartenkante mehr — Eintrag entfernen.');
+        fehler.add(
+          '$pfad steht in der Liste, hat aber keine farbige '
+          'Kartenkante mehr — Eintrag entfernen.',
+        );
       }
     }
 

@@ -51,44 +51,49 @@ FantasyPlayer _p(String id, String name, PlayerPosition pos, String club) =>
       birthDate: DateTime(1998, 5, 4),
     );
 
-MatchupSideData _seite(List<FantasyPlayer> elf,
-        {List<FantasyPlayer> bank = const []}) =>
-    MatchupSideData(
-      elf,
-      bank,
-      {for (final p in [...elf, ...bank]) p.id: 4.5},
-      elf.length * 4.5,
-      {for (final p in [...elf, ...bank]) p.id},
-    );
+MatchupSideData _seite(
+  List<FantasyPlayer> elf, {
+  List<FantasyPlayer> bank = const [],
+}) => MatchupSideData(
+  elf,
+  bank,
+  {
+    for (final p in [...elf, ...bank]) p.id: 4.5,
+  },
+  elf.length * 4.5,
+  {
+    for (final p in [...elf, ...bank]) p.id,
+  },
+);
 
 /// Zehn Feldspieler, kein Torwart — Lewins Fall.
 List<FantasyPlayer> _ohneTorwart() => [
-      for (var i = 0; i < 4; i++)
-        _p('d$i', 'Abwehr $i', PlayerPosition.def, 'RB Leipzig'),
-      for (var i = 0; i < 4; i++)
-        _p('m$i', 'Mittelfeld $i', PlayerPosition.mid, 'SC Freiburg'),
-      for (var i = 0; i < 2; i++)
-        _p('f$i', 'Sturm $i', PlayerPosition.fwd, 'FC Bayern München'),
-    ];
+  for (var i = 0; i < 4; i++)
+    _p('d$i', 'Abwehr $i', PlayerPosition.def, 'RB Leipzig'),
+  for (var i = 0; i < 4; i++)
+    _p('m$i', 'Mittelfeld $i', PlayerPosition.mid, 'SC Freiburg'),
+  for (var i = 0; i < 2; i++)
+    _p('f$i', 'Sturm $i', PlayerPosition.fwd, 'FC Bayern München'),
+];
 
 /// Eine reguläre Elf, 4-4-2.
 List<FantasyPlayer> _mitTorwart() => [
-      _p('gk', 'Torwart', PlayerPosition.gk, 'FC Bayern München'),
-      ..._ohneTorwart().map(
-        (p) => _p('x${p.id}', '${p.name} B', p.position, p.club),
-      ),
-    ];
+  _p('gk', 'Torwart', PlayerPosition.gk, 'FC Bayern München'),
+  ..._ohneTorwart().map(
+    (p) => _p('x${p.id}', '${p.name} B', p.position, p.club),
+  ),
+];
 
 /// Eine 3-5-2 — andere Formation, aber nichts fehlt.
 List<FantasyPlayer> _andereFormation() => [
-      _p('ygk', 'Torwart Y', PlayerPosition.gk, 'VfB Stuttgart'),
-      for (var i = 0; i < 3; i++)
-        _p('yd$i', 'Abwehr Y$i', PlayerPosition.def, 'VfB Stuttgart'),
-      for (var i = 0; i < 5; i++)
-        _p('ym$i', 'Mittelfeld Y$i', PlayerPosition.mid, 'VfB Stuttgart'),
-      for (var i = 0; i < 2; i++)
-        _p('yf$i', 'Sturm Y$i', PlayerPosition.fwd, 'VfB Stuttgart'),
-    ];
+  _p('ygk', 'Torwart Y', PlayerPosition.gk, 'VfB Stuttgart'),
+  for (var i = 0; i < 3; i++)
+    _p('yd$i', 'Abwehr Y$i', PlayerPosition.def, 'VfB Stuttgart'),
+  for (var i = 0; i < 5; i++)
+    _p('ym$i', 'Mittelfeld Y$i', PlayerPosition.mid, 'VfB Stuttgart'),
+  for (var i = 0; i < 2; i++)
+    _p('yf$i', 'Sturm Y$i', PlayerPosition.fwd, 'VfB Stuttgart'),
+];
 
 Widget _duell(MatchupSideData heim, MatchupSideData gast, String titel) =>
     Column(
@@ -148,12 +153,21 @@ void main() {
             body: SingleChildScrollView(
               child: Column(
                 children: [
-                  _duell(_seite(_ohneTorwart()), _seite(_mitTorwart()),
-                      'links ohne Torwart'),
-                  _duell(_seite(_ohneTorwart()), _seite(_ohneTorwart()),
-                      'beide ohne Torwart'),
-                  _duell(_seite(_mitTorwart()), _seite(_andereFormation()),
-                      '4-4-2 gegen 3-5-2 — hier fehlt nichts'),
+                  _duell(
+                    _seite(_ohneTorwart()),
+                    _seite(_mitTorwart()),
+                    'links ohne Torwart',
+                  ),
+                  _duell(
+                    _seite(_ohneTorwart()),
+                    _seite(_ohneTorwart()),
+                    'beide ohne Torwart',
+                  ),
+                  _duell(
+                    _seite(_mitTorwart()),
+                    _seite(_andereFormation()),
+                    '4-4-2 gegen 3-5-2 — hier fehlt nichts',
+                  ),
                 ],
               ),
             ),
@@ -167,10 +181,16 @@ void main() {
 
     // **Die Messungen tragen, nicht das Bild.** Zwei Seiten ohne Torwart
     // ergeben zwei Meldungen, das Duell mit vollen Elfen keine.
-    expect(find.text('Kein Torwart'), findsNWidgets(3),
-        reason: 'einmal links, zweimal im Duell ohne Torwart auf beiden Seiten');
-    expect(find.text('Kein Abwehrspieler'), findsNothing,
-        reason: 'eine andere Formation ist kein Mangel');
+    expect(
+      find.text('Kein Torwart'),
+      findsNWidgets(3),
+      reason: 'einmal links, zweimal im Duell ohne Torwart auf beiden Seiten',
+    );
+    expect(
+      find.text('Kein Abwehrspieler'),
+      findsNothing,
+      reason: 'eine andere Formation ist kein Mangel',
+    );
     expect(find.text('Kein Mittelfeldspieler'), findsNothing);
 
     await expectLater(

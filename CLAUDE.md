@@ -132,8 +132,12 @@ und Code-Kommentare: Deutsch. Live-Demo: https://sleeperdach.github.io/MatchUp/
   Teilnehmer in den Spielen der Do–Mi-Woche, beste zuerst; die Woche gilt
   ab **24 h vor ihrem ersten Anstoß** — `aktuelleSpieltagWoche`, nicht
   `currentWeekIndex`, das nach dem letzten Abpfiff sofort weiterspringt —,
-  bei lauter Nullen „–" statt Plätzen; beim Globalen Tippspiel ausgeblendet,
-  weil die App dort nur den Ausschnitt kennt), die Kurztabelle (Top 3 + ich)
+  bei lauter Nullen „–" statt Plätzen; **im Globalen Tippspiel seit
+  11.12.2026 vom Server** — `tipp_spieltag` (0171) wertet die Spiele der
+  Woche samt Live-Stand, den die App mitschickt (`p_spiele`, weil `fixtures`
+  laufende Spiele nicht mit Stand führt), und liefert die ersten fünf plus
+  einen um mich; die Balken tragen dort den Platz vor dem Namen,
+  `globalerSpieltagProvider` ist nach dem Stand geschlüsselt), die Kurztabelle (Top 3 + ich)
   und unter „Liga" die Zeilen
   Bonustipps, Regeln und Liga-Chat (`TipRundenChat`, eigener Schirm).
   **Einladen steht nur im Zahnrad** („Mitglieder einladen" samt Code) — in

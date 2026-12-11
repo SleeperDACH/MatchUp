@@ -45,14 +45,20 @@ void main() {
   test('Mittelfeld: Zu Null zählt jetzt mit 4', () {
     // **Neu.** Vorher ging das Mittelfeld hier leer aus; seit der Anpassung
     // bekommt es 4 je Null hinten (Abwehr und Torwart weiter 12).
-    const t =
-        SeasonTotals(goals: 4, assists: 8, appearances: 28, cleanSheets: 9);
+    const t = SeasonTotals(
+      goals: 4,
+      assists: 8,
+      appearances: 28,
+      cleanSheets: 9,
+    );
     // 28*10 + 4*15 + 8*10 + 9*4 = 280 + 60 + 80 + 36 = 456
     expect(projectedSeasonPoints(t, PlayerPosition.mid, scoring), 456);
   });
 
   test('leere Totals ⇒ 0 Punkte', () {
-    expect(projectedSeasonPoints(const SeasonTotals(), PlayerPosition.fwd, scoring),
-        0);
+    expect(
+      projectedSeasonPoints(const SeasonTotals(), PlayerPosition.fwd, scoring),
+      0,
+    );
   });
 }

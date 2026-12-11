@@ -12,10 +12,10 @@ void main() {
   const regeln = FantasyScoringRules();
 
   double punkte(int paesse, PlayerPosition pos) => scorePlayer(
-        PlayerMatchStats(minutes: 90, played: true, accuratePasses: paesse),
-        pos,
-        regeln,
-      );
+    PlayerMatchStats(minutes: 90, played: true, accuratePasses: paesse),
+    pos,
+    regeln,
+  );
 
   /// **Nur der Zuwachs durch die Pässe.**
   ///
@@ -51,7 +51,11 @@ void main() {
     test('die Aufschlüsselung nennt den Bonus beim Namen', () {
       final s = scorePlayerDetailed(
         const PlayerMatchStats(
-            minutes: 90, played: true, accuratePasses: 41, goalsConceded: 1),
+          minutes: 90,
+          played: true,
+          accuratePasses: 41,
+          goalsConceded: 1,
+        ),
         PlayerPosition.mid,
         regeln,
       );

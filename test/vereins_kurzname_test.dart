@@ -41,7 +41,10 @@ void main() {
   test('Unbekanntes bleibt, wie es ist', () {
     expect(vereinsKurzname('Deutschland'), 'Deutschland');
     expect(vereinsKurzname('Saudi Arabien'), 'Saudi Arabien');
-    expect(vereinsKurzname('Bosnien und Herzegowina'), 'Bosnien und Herzegowina');
+    expect(
+      vereinsKurzname('Bosnien und Herzegowina'),
+      'Bosnien und Herzegowina',
+    );
     expect(vereinsKurzname('Jeddeloh'), 'Jeddeloh');
   });
 }

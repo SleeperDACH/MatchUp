@@ -7,17 +7,22 @@ import 'package:matchup/core/models/models.dart';
 
 import 'support/schrift.dart';
 
-MatchEvent _wechsel(int minute, String rein, int reinId, String raus,
-        int rausId, bool heim) =>
-    MatchEvent(
-      minute: minute,
-      type: 'Substitution',
-      forHomeTeam: heim,
-      player: rein,
-      playerId: reinId,
-      related: raus,
-      relatedPlayerId: rausId,
-    );
+MatchEvent _wechsel(
+  int minute,
+  String rein,
+  int reinId,
+  String raus,
+  int rausId,
+  bool heim,
+) => MatchEvent(
+  minute: minute,
+  type: 'Substitution',
+  forHomeTeam: heim,
+  player: rein,
+  playerId: reinId,
+  related: raus,
+  relatedPlayerId: rausId,
+);
 
 // Vorschau der Aufstellung (kein Regressionstest):
 //   flutter test --update-goldens test/lineup_preview_test.dart
@@ -28,19 +33,25 @@ MatchEvent _wechsel(int minute, String rein, int reinId, String raus,
 // Auswärts unten, Trikots in Vereinsfarben, Formation in der Seitenleiste
 // und die Mannschaftszuordnung der Bank-Spalten.
 
-TeamRef _t(String name) => TeamRef(id: 'sportmonks:1', name: name, shortName: name);
+TeamRef _t(String name) =>
+    TeamRef(id: 'sportmonks:1', name: name, shortName: name);
 
-LineupPlayer _p(String name, int nr, bool heim, int row, int col,
-        {bool start = true}) =>
-    LineupPlayer(
-      name: name,
-      forHomeTeam: heim,
-      starting: start,
-      playerId: nr + (heim ? 0 : 100),
-      number: nr,
-      row: row,
-      col: col,
-    );
+LineupPlayer _p(
+  String name,
+  int nr,
+  bool heim,
+  int row,
+  int col, {
+  bool start = true,
+}) => LineupPlayer(
+  name: name,
+  forHomeTeam: heim,
+  starting: start,
+  playerId: nr + (heim ? 0 : 100),
+  number: nr,
+  row: row,
+  col: col,
+);
 
 /// 4-2-3-1 bzw. 4-3-3 als Raster (Reihe 1 = Torwart).
 List<LineupPlayer> _elf(bool heim, List<int> formation) {
@@ -61,8 +72,9 @@ void main() {
   // nicht, ob die Beschriftung neben dem Trikot überhaupt trägt.
   setUpAll(ladeSchrift);
 
-  testWidgets('Vorschau: Spielfeld — Heim oben, Auswärts unten',
-      (tester) async {
+  testWidgets('Vorschau: Spielfeld — Heim oben, Auswärts unten', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 1500);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -98,8 +110,10 @@ void main() {
       ),
     );
     await tester.pump();
-    await expectLater(find.byKey(const Key('pitch')),
-        matchesGoldenFile('goldens/lineup_pitch_preview.png'));
+    await expectLater(
+      find.byKey(const Key('pitch')),
+      matchesGoldenFile('goldens/lineup_pitch_preview.png'),
+    );
   });
 
   testWidgets('Vorschau: Bank mit Mannschaftszuordnung', (tester) async {
@@ -121,13 +135,18 @@ void main() {
                     title: 'Bank',
                     home: [
                       for (var i = 0; i < 4; i++)
-                        _p('Ersatz ${i + 1}', 20 + i, true, 0, 0,
-                            start: false)
+                        _p('Ersatz ${i + 1}', 20 + i, true, 0, 0, start: false),
                     ],
                     away: [
                       for (var i = 0; i < 4; i++)
-                        _p('Reserve ${i + 1}', 30 + i, false, 0, 0,
-                            start: false)
+                        _p(
+                          'Reserve ${i + 1}',
+                          30 + i,
+                          false,
+                          0,
+                          0,
+                          start: false,
+                        ),
                     ],
                     homeTeam: _t('Borussia Dortmund'),
                     awayTeam: _t('FC Bayern München'),
@@ -145,7 +164,9 @@ void main() {
       ),
     );
     await tester.pump();
-    await expectLater(find.byKey(const Key('bench')),
-        matchesGoldenFile('goldens/lineup_bench_preview.png'));
+    await expectLater(
+      find.byKey(const Key('bench')),
+      matchesGoldenFile('goldens/lineup_bench_preview.png'),
+    );
   });
 }

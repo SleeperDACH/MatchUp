@@ -37,33 +37,55 @@ void main() {
   test('ein Ausfall ohne Anpfiff bringt nichts', () {
     final h = hochrechnung([
       const HochrechnungsPosten(
-          lage: SpielLage.offen, punkte: 0, schnitt: 12, faellt: true),
+        lage: SpielLage.offen,
+        punkte: 0,
+        schnitt: 12,
+        faellt: true,
+      ),
     ], jetzt: anpfiff);
     expect(h.erwartet, 0);
   });
 
   test('die Spielminute zieht die Halbzeit ab und endet bei 90', () {
     expect(geschaetzteMinute(anpfiff, anpfiff), 0);
-    expect(geschaetzteMinute(anpfiff, anpfiff.add(const Duration(minutes: 30))),
-        30);
+    expect(
+      geschaetzteMinute(anpfiff, anpfiff.add(const Duration(minutes: 30))),
+      30,
+    );
     // In der Pause bleibt die Uhr bei 45.
-    expect(geschaetzteMinute(anpfiff, anpfiff.add(const Duration(minutes: 55))),
-        45);
-    expect(geschaetzteMinute(anpfiff, anpfiff.add(const Duration(minutes: 80))),
-        65);
-    expect(geschaetzteMinute(anpfiff, anpfiff.add(const Duration(hours: 3))),
-        90);
+    expect(
+      geschaetzteMinute(anpfiff, anpfiff.add(const Duration(minutes: 55))),
+      45,
+    );
+    expect(
+      geschaetzteMinute(anpfiff, anpfiff.add(const Duration(minutes: 80))),
+      65,
+    );
+    expect(
+      geschaetzteMinute(anpfiff, anpfiff.add(const Duration(hours: 3))),
+      90,
+    );
   });
 
   group('Siegchance während des Spieltags', () {
     Hochrechnung h(double stand, double offen, double voll) => Hochrechnung(
-        stand: stand, erwartet: stand + offen, offen: offen, voll: voll);
+      stand: stand,
+      erwartet: stand + offen,
+      offen: offen,
+      voll: voll,
+    );
 
     test('je weniger offen ist, desto deutlicher dieselbe Differenz', () {
       final frueh = siegchanceLive(
-          heim: h(10, 90, 100), gast: h(5, 85, 100), wochenStreuung: 30)!;
+        heim: h(10, 90, 100),
+        gast: h(5, 85, 100),
+        wochenStreuung: 30,
+      )!;
       final spaet = siegchanceLive(
-          heim: h(95, 5, 100), gast: h(85, 5, 100), wochenStreuung: 30)!;
+        heim: h(95, 5, 100),
+        gast: h(85, 5, 100),
+        wochenStreuung: 30,
+      )!;
       // Beide Male 10 Punkte Vorsprung in der Erwartung.
       expect(frueh, greaterThan(0.5));
       expect(spaet, greaterThan(frueh));
@@ -71,24 +93,40 @@ void main() {
 
     test('ist alles gespielt, steht es fest', () {
       expect(
-          siegchanceLive(
-              heim: h(120, 0, 100), gast: h(90, 0, 100), wochenStreuung: 30),
-          1);
+        siegchanceLive(
+          heim: h(120, 0, 100),
+          gast: h(90, 0, 100),
+          wochenStreuung: 30,
+        ),
+        1,
+      );
       expect(
-          siegchanceLive(
-              heim: h(80, 0, 100), gast: h(90, 0, 100), wochenStreuung: 30),
-          0);
+        siegchanceLive(
+          heim: h(80, 0, 100),
+          gast: h(90, 0, 100),
+          wochenStreuung: 30,
+        ),
+        0,
+      );
       expect(
-          siegchanceLive(
-              heim: h(90, 0, 100), gast: h(90, 0, 100), wochenStreuung: 30),
-          0.5);
+        siegchanceLive(
+          heim: h(90, 0, 100),
+          gast: h(90, 0, 100),
+          wochenStreuung: 30,
+        ),
+        0.5,
+      );
     });
 
     test('ohne gemessene Streuung keine Zahl, solange etwas offen ist', () {
       expect(
-          siegchanceLive(
-              heim: h(10, 50, 60), gast: h(5, 50, 55), wochenStreuung: null),
-          isNull);
+        siegchanceLive(
+          heim: h(10, 50, 60),
+          gast: h(5, 50, 55),
+          wochenStreuung: null,
+        ),
+        isNull,
+      );
     });
   });
 }

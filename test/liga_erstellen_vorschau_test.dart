@@ -21,20 +21,22 @@ void main() {
   setUpAll(ladeSchrift);
 
   Widget rahmen() => ProviderScope(
-        overrides: [
-          currentUserProvider.overrideWith((ref) => User(
-                id: 'ich',
-                appMetadata: const {},
-                userMetadata: const {},
-                aud: 'authenticated',
-                createdAt: DateTime(2026).toIso8601String(),
-              )),
-        ],
-        child: MaterialApp(
-          theme: buildAppTheme(),
-          home: const CreateFantasyLeagueScreen(mode: FantasyMode.liga),
+    overrides: [
+      currentUserProvider.overrideWith(
+        (ref) => User(
+          id: 'ich',
+          appMetadata: const {},
+          userMetadata: const {},
+          aud: 'authenticated',
+          createdAt: DateTime(2026).toIso8601String(),
         ),
-      );
+      ),
+    ],
+    child: MaterialApp(
+      theme: buildAppTheme(),
+      home: const CreateFantasyLeagueScreen(mode: FantasyMode.liga),
+    ),
+  );
 
   Future<void> takt(WidgetTester tester) async {
     for (var i = 0; i < 4; i++) {
@@ -61,8 +63,10 @@ void main() {
     // Das Namensfeld ist ein beschriftetes Feld, kein grauer Beispieltext.
     expect(find.text('Name der Liga'), findsOneWidget);
     expect(find.textContaining('z. B.'), findsNothing);
-    await expectLater(find.byType(CreateFantasyLeagueScreen),
-        matchesGoldenFile('goldens/liga_erstellen_1.png'));
+    await expectLater(
+      find.byType(CreateFantasyLeagueScreen),
+      matchesGoldenFile('goldens/liga_erstellen_1.png'),
+    );
 
     // Ohne Namen geht es nicht weiter — mit Grund.
     await tester.tap(find.text('Weiter'));
@@ -82,8 +86,10 @@ void main() {
     // Vier Positionen plus Vereins-Limit, alle offen.
     expect(find.text('ohne Limit'), findsNWidgets(5));
     expect(find.text('Spieler je Verein'), findsOneWidget);
-    await expectLater(find.byType(CreateFantasyLeagueScreen),
-        matchesGoldenFile('goldens/liga_erstellen_2.png'));
+    await expectLater(
+      find.byType(CreateFantasyLeagueScreen),
+      matchesGoldenFile('goldens/liga_erstellen_2.png'),
+    );
 
     // Zurück führt auf Schritt 1, der Name ist noch da.
     await tester.tap(find.text('Zurück'));
@@ -100,8 +106,10 @@ void main() {
     expect(find.text('Schritt 3 von 4'), findsOneWidget);
     expect(find.text('Playoff-Teams'), findsOneWidget);
     expect(find.text('Reset'), findsOneWidget);
-    await expectLater(find.byType(CreateFantasyLeagueScreen),
-        matchesGoldenFile('goldens/liga_erstellen_3.png'));
+    await expectLater(
+      find.byType(CreateFantasyLeagueScreen),
+      matchesGoldenFile('goldens/liga_erstellen_3.png'),
+    );
 
     await tester.tap(find.text('Weiter'));
     await takt(tester);
@@ -118,8 +126,10 @@ void main() {
     expect(find.text('WETTBEWERBE'), findsOneWidget);
     expect(find.text('Exaktes Ergebnis'), findsOneWidget);
     expect(find.text('Quoten-Bonus'), findsOneWidget);
-    await expectLater(find.byType(CreateFantasyLeagueScreen),
-        matchesGoldenFile('goldens/liga_erstellen_4.png'));
+    await expectLater(
+      find.byType(CreateFantasyLeagueScreen),
+      matchesGoldenFile('goldens/liga_erstellen_4.png'),
+    );
 
     // Ein Tipp auf das erste Segment springt zurück zum Anfang.
     await tester.tap(find.bySemanticsLabel('Schritt 1: Liga'));
@@ -127,8 +137,9 @@ void main() {
     expect(find.text('Schritt 1 von 4'), findsOneWidget);
   });
 
-  testWidgets('Kader-Limits begrenzen einzeln, der Rest bleibt offen',
-      (tester) async {
+  testWidgets('Kader-Limits begrenzen einzeln, der Rest bleibt offen', (
+    tester,
+  ) async {
     final vorher = AppConfig.supabaseInitialized;
     AppConfig.supabaseInitialized = true;
     addTearDown(() => AppConfig.supabaseInitialized = vorher);
@@ -143,29 +154,34 @@ void main() {
     await takt(tester);
     await tester.tap(find.text('ohne Limit').first);
     await takt(tester);
-    expect(find.text('ohne Limit'), findsNWidgets(4),
-        reason: 'Die offenen Positionen müssen erkennbar bleiben');
+    expect(
+      find.text('ohne Limit'),
+      findsNWidgets(4),
+      reason: 'Die offenen Positionen müssen erkennbar bleiben',
+    );
   });
 
   test('die Summenregel gilt erst, wenn alle vier gedeckelt sind', () {
     const r = RosterConfig.standard;
     // Drei gesetzt, eine offen: Die offene nimmt jede Restmenge auf.
     expect(
-        KaderLimitsEditor.reichtFuerKader(r, {
-          PlayerPosition.gk: 2,
-          PlayerPosition.def: 2,
-          PlayerPosition.mid: 2,
-          PlayerPosition.fwd: null,
-        }),
-        isTrue);
+      KaderLimitsEditor.reichtFuerKader(r, {
+        PlayerPosition.gk: 2,
+        PlayerPosition.def: 2,
+        PlayerPosition.mid: 2,
+        PlayerPosition.fwd: null,
+      }),
+      isTrue,
+    );
     // Alle vier gesetzt, zusammen zu wenig für den Kader.
     expect(
-        KaderLimitsEditor.reichtFuerKader(r, {
-          PlayerPosition.gk: 2,
-          PlayerPosition.def: 2,
-          PlayerPosition.mid: 2,
-          PlayerPosition.fwd: 2,
-        }),
-        isFalse);
+      KaderLimitsEditor.reichtFuerKader(r, {
+        PlayerPosition.gk: 2,
+        PlayerPosition.def: 2,
+        PlayerPosition.mid: 2,
+        PlayerPosition.fwd: 2,
+      }),
+      isFalse,
+    );
   });
 }

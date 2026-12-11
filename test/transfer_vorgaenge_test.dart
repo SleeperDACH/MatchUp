@@ -3,17 +3,22 @@ import 'package:matchup/features/fantasy/logic/transfer_vorgaenge.dart';
 import 'package:matchup/features/fantasy/models/roster_move.dart';
 
 /// Zugang und Abgang gehören zusammen, wenn sie zusammen passiert sind.
-RosterMove _m(int id, String mgr, String pid, bool zugang, DateTime t,
-        {String? weg}) =>
-    RosterMove(
-      id: id,
-      leagueId: 'l1',
-      managerId: mgr,
-      playerId: pid,
-      zugang: zugang,
-      weg: weg,
-      passiertAm: t,
-    );
+RosterMove _m(
+  int id,
+  String mgr,
+  String pid,
+  bool zugang,
+  DateTime t, {
+  String? weg,
+}) => RosterMove(
+  id: id,
+  leagueId: 'l1',
+  managerId: mgr,
+  playerId: pid,
+  zugang: zugang,
+  weg: weg,
+  passiertAm: t,
+);
 
 void main() {
   final t1 = DateTime(2026, 8, 30, 12, 0, 0, 0, 500);
@@ -56,8 +61,14 @@ void main() {
     final gleich = DateTime(2026, 8, 30, 12, 0, 30);
     final v = vorgaengeAus([
       _m(2, 'a', 'x', true, gleich, weg: 'fa'),
-      _m(1, 'a', 'y', true, gleich.add(const Duration(microseconds: 1)),
-          weg: 'fa'),
+      _m(
+        1,
+        'a',
+        'y',
+        true,
+        gleich.add(const Duration(microseconds: 1)),
+        weg: 'fa',
+      ),
     ]);
     expect(v.length, 2);
   });
@@ -81,18 +92,23 @@ void main() {
   group('Marktlage eines abgegebenen Spielers', () {
     test('auf dem Waiver', () {
       expect(
-          marktlage('x', aufWaiver: {'x'}, imKader: const {}),
-          Marktlage.aufDemWaiver);
+        marktlage('x', aufWaiver: {'x'}, imKader: const {}),
+        Marktlage.aufDemWaiver,
+      );
     });
     test('wieder frei', () {
-      expect(marktlage('x', aufWaiver: const {}, imKader: const {}),
-          Marktlage.frei);
+      expect(
+        marktlage('x', aufWaiver: const {}, imKader: const {}),
+        Marktlage.frei,
+      );
     });
     test('schon vergeben schlaegt den Waiver', () {
       // Wer schon wieder in einem Kader steht, ist nicht holbar — auch wenn
       // sein Wire-Eintrag noch nicht aufgeraeumt ist.
-      expect(marktlage('x', aufWaiver: {'x'}, imKader: {'x'}),
-          Marktlage.vergeben);
+      expect(
+        marktlage('x', aufWaiver: {'x'}, imKader: {'x'}),
+        Marktlage.vergeben,
+      );
     });
   });
 }
@@ -147,9 +163,10 @@ void _ereignisse() {
         final namen = x.seiten.map((s) => s.managerId).toSet();
         // Kein Ereignis darf Manager aus verschiedenen Trades mischen.
         expect(
-            namen.containsAll({'eric', 'majusch'}) ||
-                namen.containsAll({'anna', 'bert'}),
-            isTrue);
+          namen.containsAll({'eric', 'majusch'}) ||
+              namen.containsAll({'anna', 'bert'}),
+          isTrue,
+        );
       }
     });
 
@@ -174,12 +191,13 @@ void _ereignisse() {
       expect(e.length, 2, reason: 'zwei Tausche, zwei Ereignisse');
       // Juengster zuerst: SFV03 gibt Kristof an julius.
       expect(e.first.passiertAm, spaet);
-      expect(e.first.seiten.map((s) => s.managerId).toSet(),
-          {'sfv', 'julius'});
+      expect(e.first.seiten.map((s) => s.managerId).toSet(), {'sfv', 'julius'});
       // Und der aeltere behaelt seinen eigenen Zeitpunkt samt Beteiligten.
       expect(e.last.passiertAm, frueh);
-      expect(e.last.seiten.map((s) => s.managerId).toSet(),
-          {'sfv', 'hollmann'});
+      expect(e.last.seiten.map((s) => s.managerId).toSet(), {
+        'sfv',
+        'hollmann',
+      });
     });
 
     test('eine Seite ohne Gegenstueck bleibt allein stehen', () {
@@ -196,21 +214,23 @@ void _ereignisse() {
     test('Free Agency bleibt ein Ereignis je Manager', () {
       final e = ereignisseAus([
         RosterMove(
-            id: 2,
-            leagueId: 'l1',
-            managerId: 'a',
-            playerId: 'x',
-            zugang: true,
-            weg: 'fa',
-            passiertAm: t),
+          id: 2,
+          leagueId: 'l1',
+          managerId: 'a',
+          playerId: 'x',
+          zugang: true,
+          weg: 'fa',
+          passiertAm: t,
+        ),
         RosterMove(
-            id: 1,
-            leagueId: 'l1',
-            managerId: 'b',
-            playerId: 'y',
-            zugang: true,
-            weg: 'fa',
-            passiertAm: t),
+          id: 1,
+          leagueId: 'l1',
+          managerId: 'b',
+          playerId: 'y',
+          zugang: true,
+          weg: 'fa',
+          passiertAm: t,
+        ),
       ]);
       expect(e.length, 2);
       expect(e.every((x) => !x.istTrade), isTrue);

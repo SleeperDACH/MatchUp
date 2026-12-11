@@ -9,31 +9,37 @@ import 'package:matchup/app/widgets/leise_reiter.dart';
 /// beschrifteten. Das las sich nicht als Marke, sondern als Bruch. Ein Golden
 /// zeigt das zwar, aber nur, wenn jemand hinsieht; die Zusicherung fängt es
 /// beim ersten Aufbau.
-Widget leiste(List<String> titel,
-        {Map<int, Widget Function(bool, Color)> symbole = const {}}) =>
-    MaterialApp(
-      home: DefaultTabController(
-        length: titel.length,
-        child: Scaffold(
-          appBar: AppBar(bottom: LeiseReiter(titel: titel, symbole: symbole)),
-        ),
+Widget leiste(
+  List<String> titel, {
+  Map<int, Widget Function(bool, Color)> symbole = const {},
+}) => MaterialApp(
+  home: DefaultTabController(
+    length: titel.length,
+    child: Scaffold(
+      appBar: AppBar(
+        bottom: LeiseReiter(titel: titel, symbole: symbole),
       ),
-    );
+    ),
+  ),
+);
 
 /// Dieselbe Leiste **ohne** `AppBar`. Für den Fehlerfall: In der `AppBar`
 /// zieht der gescheiterte Aufbau einen zweiten Fehler nach sich (die
 /// Ersatzfläche passt nicht in die reservierte Höhe), und `takeException`
 /// fasst mehrere Fehler zu einer nichtssagenden Sammelmeldung zusammen.
-Widget losseLeiste(List<String> titel,
-        {Map<int, Widget Function(bool, Color)> symbole = const {}}) =>
-    MaterialApp(
-      home: DefaultTabController(
-        length: titel.length,
-        child: Scaffold(
-          body: Column(children: [LeiseReiter(titel: titel, symbole: symbole)]),
-        ),
+Widget losseLeiste(
+  List<String> titel, {
+  Map<int, Widget Function(bool, Color)> symbole = const {},
+}) => MaterialApp(
+  home: DefaultTabController(
+    length: titel.length,
+    child: Scaffold(
+      body: Column(
+        children: [LeiseReiter(titel: titel, symbole: symbole)],
       ),
-    );
+    ),
+  ),
+);
 
 Widget punkt(bool aktiv, Color farbe) => Icon(Icons.circle, color: farbe);
 
@@ -41,9 +47,9 @@ void main() {
   const vier = ['Übersicht', 'MatchUp', 'Kader', 'Tabelle'];
 
   testWidgets('mit Symbolen steht über jedem Wort ein Zeichen', (tester) async {
-    await tester.pumpWidget(leiste(vier, symbole: {
-      for (var i = 0; i < vier.length; i++) i: punkt,
-    }));
+    await tester.pumpWidget(
+      leiste(vier, symbole: {for (var i = 0; i < vier.length; i++) i: punkt}),
+    );
 
     // Jedes Wort steht weiterhin da — das Symbol ersetzt es nicht.
     for (final t in vier) {
@@ -52,8 +58,9 @@ void main() {
     expect(find.byIcon(Icons.circle), findsNWidgets(4));
   });
 
-  testWidgets('eine Leiste mit einem einzelnen Symbol fliegt auf',
-      (tester) async {
+  testWidgets('eine Leiste mit einem einzelnen Symbol fliegt auf', (
+    tester,
+  ) async {
     // Die rote Ersatzfläche will unendlich hoch werden und löst dabei einen
     // zweiten Fehler aus; `takeException` fasst mehrere zu einer
     // nichtssagenden Sammelmeldung zusammen. Hier ersetzt sie ein Nichts.
@@ -76,9 +83,9 @@ void main() {
         .preferredSize
         .height;
 
-    await tester.pumpWidget(leiste(vier, symbole: {
-      for (var i = 0; i < vier.length; i++) i: punkt,
-    }));
+    await tester.pumpWidget(
+      leiste(vier, symbole: {for (var i = 0; i < vier.length; i++) i: punkt}),
+    );
     final mit = tester
         .widget<LeiseReiter>(find.byType(LeiseReiter))
         .preferredSize
@@ -90,9 +97,9 @@ void main() {
   testWidgets('die Leiste ist so hoch, wie sie sich ausgibt', (tester) async {
     // Beim Umbau meldete `preferredSize` schon die neue Höhe, während der
     // Aufbau noch die alte Konstante benutzte: Die Leiste lief unten über.
-    await tester.pumpWidget(leiste(vier, symbole: {
-      for (var i = 0; i < vier.length; i++) i: punkt,
-    }));
+    await tester.pumpWidget(
+      leiste(vier, symbole: {for (var i = 0; i < vier.length; i++) i: punkt}),
+    );
     expect(tester.takeException(), isNull);
 
     final leiste_ = tester.widget<LeiseReiter>(find.byType(LeiseReiter));

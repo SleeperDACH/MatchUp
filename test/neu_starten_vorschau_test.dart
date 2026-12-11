@@ -18,32 +18,38 @@ import 'support/schrift.dart';
 void main() {
   setUpAll(ladeSchrift);
 
-  Future<void> oeffne(WidgetTester tester,
-      {Size groesse = const Size(402, 874), double schrift = 1}) async {
+  Future<void> oeffne(
+    WidgetTester tester, {
+    Size groesse = const Size(402, 874),
+    double schrift = 1,
+  }) async {
     tester.view.physicalSize = groesse * 3;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(schrift)),
-          child: child!,
-        ),
-        home: Consumer(
-          builder: (context, ref, _) => Scaffold(
-            body: Center(
-              child: TextButton(
-                onPressed: () => showCreateOrJoin(context, ref),
-                child: const Text('öffnen'),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(schrift)),
+            child: child!,
+          ),
+          home: Consumer(
+            builder: (context, ref, _) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => showCreateOrJoin(context, ref),
+                  child: const Text('öffnen'),
+                ),
               ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     await tester.pumpAndSettle();
   }
@@ -56,12 +62,15 @@ void main() {
     // Die Untertitel und der Erklärsatz sind weg.
     expect(find.textContaining('draften'), findsNothing);
     expect(find.textContaining('Was möchtest du spielen'), findsNothing);
-    await expectLater(find.byType(Scaffold).last,
-        matchesGoldenFile('goldens/neu_starten.png'));
+    await expectLater(
+      find.byType(Scaffold).last,
+      matchesGoldenFile('goldens/neu_starten.png'),
+    );
   });
 
-  testWidgets('Kleines Gerät, große Schrift: nichts läuft über',
-      (tester) async {
+  testWidgets('Kleines Gerät, große Schrift: nichts läuft über', (
+    tester,
+  ) async {
     await oeffne(tester, groesse: const Size(375, 667), schrift: 1.6);
     expect(tester.takeException(), isNull);
     expect(find.text('Mit Code beitreten'), findsOneWidget);
