@@ -306,6 +306,30 @@ schräg in Versalien. Spielköpfe mit Tag („SA 13.12.", „HEUTE") und Zeit al
 Marke, „VS"-Marke statt Strich — die Boxen für Uhrzeit und VS sind
 ausdrücklich gewollt.
 
+## Weg vom Kasten: Karten ohne Rand, Wappen in 3D (11.12.2026)
+
+Auf Ansage: *„Es sieht alles so gleich aus … dass es Boxen sind, ist halt
+einfach nicht so cool."* Umgesetzt (Punkt 3 der Ideenliste):
+
+- **Karten tragen keine Haarlinie mehr.** `kartenDeko` gibt die Tiefe über die
+  Fläche: dunkel oben 4,5 % Weiß, nach unten in die Kartenfarbe (mit Hauch
+  wie bisher aus der Ecke); hell bleibt die graue Fläche auf Weiß eben. Die
+  direkten `Border.all(dividerColor)` an Karten sind mit raus (Kopfkarte,
+  Ligakarten, Tipp-Streifen, Podest, MatchUp-Kasten und -Zeilen,
+  Spielerprofil, Trades, Transfers, Playoffs, Einstellungen). **Bewusst
+  geblieben:** Ränder ohne Fläche (Knopf „Weiter", leere Bankplätze im Draft),
+  kleine Chips und die Kanten auf dem Rasen bzw. im hellen Modus, wo sie die
+  einzige Grenze sind. Wer eine Karte ohne Füllung baut, braucht also selbst
+  eine Fläche — ohne Rand verschwindet sie. Der Satz „Kante überall die
+  Haarlinie" weiter unten ist damit überholt.
+- **Kopfkarte: Wappen in 3D und über die Kante** (`Wappen3D`,
+  `app/widgets/wappen_3d.dart`): Perspektive, zur Mitte geneigt, Kante aus
+  abgedunkelten Kopien, Bodenschatten, Glanz auf der Wappenform, langsames
+  Wiegen (still bei „Bewegung reduzieren"). 76 groß, 30 über der Oberkante
+  (`_HeroVerein.ueberstand`, die Karte hält oben denselben Abstand frei).
+  Wettbewerb und HEUTE/LIVE/ENDE stehen deshalb in der Mitte über und unter
+  der Zeit.
+
 ## Live-Spieler im MatchUp: Hauch & Uhr (10.11.2026)
 
 Auf Ansage nach einem Sleeper-Screenshot, gewählt aus drei Entwürfen

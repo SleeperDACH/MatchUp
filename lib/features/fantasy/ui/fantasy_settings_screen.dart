@@ -1162,7 +1162,6 @@ class _PlayoffSummary extends StatelessWidget {
             Theme.of(context).cardColor,
           ],
         ),
-        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

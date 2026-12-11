@@ -37,24 +37,32 @@ BoxDecoration kartenDeko(
   Color? grund,
 }) {
   final flaeche = grund ?? Theme.of(context).cardColor;
+  final dunkel = Theme.of(context).brightness == Brightness.dark;
+  // **Licht von oben statt Rand** (11.12.2026, auf Ansage: „weg vom Kasten
+  // mit Rand"). Die Haarlinie um jede Karte machte aus jedem Bereich
+  // denselben gerahmten Kasten. Jetzt trägt die Fläche die Tiefe: oben eine
+  // Spur heller, nach unten in die Kartenfarbe. Auf Hell reicht die graue
+  // Fläche auf Weiß, dort bleibt sie eben.
+  final oben = dunkel
+      ? Color.alphaBlend(Colors.white.withValues(alpha: 0.045), flaeche)
+      : flaeche;
   return BoxDecoration(
-    color: hauch == null ? flaeche : null,
     gradient: hauch == null
-        ? null
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [oben, flaeche],
+          )
         : LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             stops: const [0.0, 0.75],
             colors: [
-              Color.alphaBlend(hauch.withValues(alpha: 0.12), flaeche),
+              Color.alphaBlend(hauch.withValues(alpha: 0.12), oben),
               flaeche,
             ],
           ),
     borderRadius: BorderRadius.circular(radius),
-    // **Eine Kante für alle.** Kein farbiger Rand, auch nicht bei „läuft
-    // gerade" — dafür ist der Hauch da, und daneben sagen es Wort und Zeichen
-    // im Inhalt deutlicher, als eine Linie es je könnte.
-    border: Border.all(color: Theme.of(context).dividerColor),
   );
 }
 

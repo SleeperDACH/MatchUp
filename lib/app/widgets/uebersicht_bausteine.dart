@@ -432,7 +432,6 @@ class _Stufe extends StatelessWidget {
               top: Radius.circular(12),
               bottom: Radius.circular(4),
             ),
-            border: Border.all(color: scheme.outlineVariant),
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,

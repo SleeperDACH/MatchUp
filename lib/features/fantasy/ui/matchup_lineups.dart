@@ -891,7 +891,6 @@ class _PlayerRow extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Theme.of(context).dividerColor),
                 color: live
                     ? null
                     : (offen

@@ -314,7 +314,6 @@ class HeroShell extends StatelessWidget {
             // Behandlungen für dieselbe Sorte Objekt. Dass etwas läuft,
             // sagen der kräftigere Hauch aus der Ecke, der rote Punkt und
             // das Wort „LIVE"; eine Linie sagt es nicht besser.
-            border: Border.all(color: Theme.of(context).dividerColor),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(18),

@@ -876,7 +876,6 @@ class _SeasonFallbackBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         children: [
