@@ -139,7 +139,7 @@ class _DivisionSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
       child: PillSelector<int>(
         options: const {1: '1. Bundesliga', 2: '2. Bundesliga'},
         value: division,
@@ -201,7 +201,7 @@ class _ClubFilterBar extends StatelessWidget {
       height: 52,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         children: [
           PillChip(
             label: 'Alle',
@@ -237,7 +237,7 @@ class _ClubFilterBar extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
           ],
         ],
       ),
@@ -274,7 +274,7 @@ class _DealList extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(doneDealsProvider),
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         itemCount: deals.length,
         separatorBuilder: (_, _) =>
             const Divider(height: 1, indent: 12, endIndent: 12),
@@ -302,11 +302,11 @@ class _DealTile extends StatelessWidget {
     final otherLogo = incoming ? deal.fromLogo : deal.toLogo;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
           ClubCrest(url: clubLogo, size: 38),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,7 +330,7 @@ class _DealTile extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     ClubCrest(url: otherLogo, size: 16),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 4),
                     Flexible(
                       child: Text(
                         otherName,

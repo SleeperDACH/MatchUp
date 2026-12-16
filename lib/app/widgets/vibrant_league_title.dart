@@ -74,7 +74,7 @@ class VibrantLeagueTitle extends StatelessWidget {
           size: 32,
           cornerRadius: 9,
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Flexible(child: textBlock),
       ],
     );

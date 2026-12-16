@@ -1,3 +1,4 @@
+import 'package:matchup/features/fantasy/ui/trade_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -315,7 +316,7 @@ void main() {
     // Was gehalten werden muss, steht als **Messung** daneben und läuft bei
     // jedem `flutter test`.
     expect(
-      find.text('Trade-Angebot'),
+      find.byType(TradeCard),
       findsWidgets,
       reason: 'Eingehende und selbst gestellte Angebote gehören hierher',
     );
@@ -351,9 +352,10 @@ void main() {
     // Karten hoch und laut. Der Test hält fest, dass sie weg bleibt.
     expect(find.textContaining('liegt auf dem Waiver'), findsNothing);
     expect(find.textContaining('ist wieder frei'), findsNothing);
-    // **Ein Trade steht in genau einer Box**, mit beiden Managern im Kopf —
-    // nicht zweimal spiegelverkehrt untereinander.
-    expect(find.textContaining('Trade · '), findsOneWidget);
-    expect(find.text('Trade · SFV03 und lennartruepke'), findsOneWidget);
+    // **Ein Trade steht als ein Vorgang da**, darunter je Seite, wer was
+    // bekommt — nicht zweimal spiegelverkehrt untereinander.
+    expect(find.text('TRADE'), findsOneWidget);
+    expect(find.text('SFV03 BEKOMMT'), findsOneWidget);
+    expect(find.text('LENNARTRUEPKE BEKOMMT'), findsOneWidget);
   });
 }

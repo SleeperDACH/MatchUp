@@ -122,18 +122,18 @@ void main() {
   testWidgets('Eingehend: die Karte nennt den Absender', (tester) async {
     await _zeige(tester, _karte('rein'));
 
-    // Der Liganame (Teamname) steht vorn, nicht der Nutzername.
-    expect(find.text('Von Erics Elf'), findsOneWidget);
-    expect(find.textContaining('An '), findsNothing);
-    // Die Marke bleibt erhalten, rückt aber in die zweite Zeile.
-    expect(find.textContaining('Trade-Angebot'), findsOneWidget);
+    // Der Teamname steht vorn, schräg in Versalien — ohne „Von" (seit
+    // 12.12.2026 auf Ansage), und „Trade-Angebot" steht nicht mehr da.
+    expect(find.text('ERICS ELF'), findsOneWidget);
+    expect(find.textContaining('Von '), findsNothing);
+    expect(find.textContaining('Trade-Angebot'), findsNothing);
   });
 
   testWidgets('Selbst gestellt: die Karte nennt den Empfänger', (tester) async {
     await _zeige(tester, _karte('raus'));
 
-    expect(find.text('An Erics Elf'), findsOneWidget);
-    expect(find.textContaining('Von '), findsNothing);
+    expect(find.text('ERICS ELF'), findsOneWidget);
+    expect(find.textContaining('An '), findsNothing);
   });
 
   testWidgets('Unbekannter Manager: kein geratener Name', (tester) async {
@@ -146,8 +146,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Trade-Angebot'), findsOneWidget);
-    expect(find.textContaining('Von '), findsNothing);
-    expect(find.textContaining('An '), findsNothing);
+    expect(find.text('TRADE'), findsOneWidget);
+    expect(find.text('ERICS ELF'), findsNothing);
   });
 }

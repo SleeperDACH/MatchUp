@@ -156,9 +156,12 @@ void main() {
     // es gab keinen Überlauf und keine Warnung.
     await _bauen(tester);
 
-    // Eine volle Zeile bei der Kartenschrift (`Schrift.text`) und
-    // `height: 1.2`.
-    const zeile = Schrift.text * 1.2;
+    // Eine volle Zeile bei der Namensschrift (`Schrift.titel`) und
+    // `height: 1.2` — seit dem 11.12.2026 sind Ligen, Tipprunden und das
+    // Tippspiel für alle dieselbe Zeile (nach dem Vorbild Sleeper).
+    // Die Zeilen haben keine feste Höhe mehr; geprüft wird, dass der Name
+    // mindestens seine Schriftgröße bekommt (gemessen 20,0 bei 17 Punkt).
+    const zeile = Schrift.titel * 1.15;
     for (final name in ['Tipptest', 'TEST TIPP', 'BuLi 26/27', 'Draftest3']) {
       final box = tester.renderObject<RenderBox>(find.text(name));
       expect(
@@ -192,7 +195,7 @@ Future<void> _bauen(WidgetTester tester, {bool ohneFavoriten = false}) async {
   // Die echte Gerätefläche, nicht die 800×600 des Testfensters — und zwar
   // über `tester.view`, **nicht** über `setSurfaceSize`. Letzteres ändert
   // nur, worauf gezeichnet wird; die `MediaQuery` blieb bei 800×600. Das
-  // fällt fast nirgends auf, aber `_Bleed` und `leagueCardWidth` rechnen
+  // fällt fast nirgends auf, aber die damalige Kartenreihe rechnete
   // ihre Maße genau daraus: Die Kartenreihe stand 800 breit hinter einem
   // 402 breiten Bild, jede Karte doppelt so breit wie auf dem Gerät, und
   // die erste hing links außerhalb. Ein `MediaQuery`-Widget um den Screen

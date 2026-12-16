@@ -195,7 +195,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: glassBorder, width: 0.8),
       ),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     ),
     // Seitenmenü: **neutrale** Fläche. Ohne diese Angabe mischt Material 3 die
     // Seed-Farbe in den Drawer-Grund (`surfaceContainerLow`) — aus dem grünen
@@ -232,7 +232,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
         disabledBackgroundColor: scheme.surfaceContainerHigh,
         disabledForegroundColor: MatchUpColors.gedaempft(dark),
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         // Die Familie muss auch hier stehen — dieselbe Falle wie beim
         // Chip-Stil: Ein Stil in einem Theme-Feld ersetzt den aufgelösten.
         textStyle: const TextStyle(
@@ -297,7 +297,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.dark}) {
         fontWeight: FontWeight.w700,
         fontSize: Schrift.text,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

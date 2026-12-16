@@ -180,7 +180,7 @@ class EinladungsLinkKnopf extends StatelessWidget {
               child: const Text('Einladungslink teilen'),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             'Per WhatsApp, iMessage oder Mail — auch an Leute ohne MatchUp.',
             textAlign: TextAlign.center,

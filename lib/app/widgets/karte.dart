@@ -80,7 +80,7 @@ class Karte extends StatelessWidget {
     required this.child,
     this.hauch,
     this.stufe = KartenStufe.ruhig,
-    this.padding = const EdgeInsets.all(14),
+    this.padding = const EdgeInsets.all(16),
     this.radius = 16,
     this.onTap,
   });

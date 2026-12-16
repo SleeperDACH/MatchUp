@@ -94,7 +94,7 @@ class LigaZeile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
             child: Row(
               children: [
                 Container(
@@ -110,7 +110,7 @@ class LigaZeile extends StatelessWidget {
                   ),
                   child: Icon(icon, size: 20, color: scheme.onSurfaceVariant),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
                 Expanded(
                   // **Der Hinweis steht jetzt unter dem Wort, nicht daneben.**
                   // Rechtsbündig war er ein Zusatz, den man übersah; als zweite
@@ -156,7 +156,7 @@ class LigaZeile extends StatelessWidget {
                   Container(
                     constraints: const BoxConstraints(minWidth: 20),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
+                      horizontal: 8,
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(

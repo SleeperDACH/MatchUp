@@ -231,7 +231,7 @@ class _PlanBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         // Karte wie jede andere: Hauch aus der Ecke, Haarlinie.
@@ -290,7 +290,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
       child: Row(
         children: [
           Icon(icon, size: 20, color: color),
@@ -314,7 +314,7 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: Text(
         text,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -378,7 +378,7 @@ class _MatchCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -395,7 +395,7 @@ class _MatchCard extends StatelessWidget {
                 _StatusChip(match: match),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             _SideRow(
               slot: match.home,
               points: match.homePoints,
@@ -482,7 +482,7 @@ class _SideRow extends StatelessWidget {
         ),
         if (winner)
           Padding(
-            padding: EdgeInsets.only(right: 6),
+            padding: EdgeInsets.only(right: 8),
             child: Icon(
               Icons.check_circle,
               size: 16,
@@ -590,7 +590,7 @@ class _PlacementRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           AppAvatar(
             imageUrl: avatar?.url,
             emoji: avatar?.emoji,
@@ -598,7 +598,7 @@ class _PlacementRow extends StatelessWidget {
             fallbackText: name,
             size: 28,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               name,

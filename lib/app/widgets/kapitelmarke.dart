@@ -53,7 +53,7 @@ class Kapitelmarke extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 8),
           ],
           Text(
             text.toUpperCase(),
@@ -65,7 +65,7 @@ class Kapitelmarke extends StatelessWidget {
               letterSpacing: 1.2,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Container(
               height: 0.8,

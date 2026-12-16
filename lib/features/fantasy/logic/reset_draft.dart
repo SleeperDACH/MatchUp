@@ -30,3 +30,12 @@ List<DraftPick> picksDerPhase(List<DraftPick> picks, String phase) => [
   for (final p in picks)
     if (p.phase == phase) p,
 ];
+
+/// **Hinrunde einer Liga mit Reset** (16.12.2026): Der erste Draft ist fertig,
+/// der Reset zur Winterpause steht noch aus. Der Draft-Raum zeigt dann schon
+/// den Reset-Draft zum Vorbereiten (Board nach aktueller Tabelle,
+/// Warteschlange), ohne dass gepickt werden kann.
+bool rueckrundeInVorbereitung(FantasyLeague league) =>
+    league.resetAktiv &&
+    league.draftPhase != 'reset' &&
+    league.draftStatus == DraftStatus.done;

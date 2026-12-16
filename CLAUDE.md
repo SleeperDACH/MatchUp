@@ -329,6 +329,138 @@ einfach nicht so cool."* Umgesetzt (Punkt 3 der Ideenliste):
   (`WappenPodest`, auch über die Kante) — „gefällt mir wirklich nicht".
   Nicht wieder vorschlagen.
 
+## Runden als Zeilen nach Sleeper (11.12.2026)
+
+Auf Ansage („mehr Übersicht, mehr Einheitliches, weniger Durcheinander"),
+nach einem Sleeper-Screenshot („Fantasy Leagues" mit Dynasty/Redraft und dem
+Pick'em darunter): Fantasy-Ligen, eigene Tipprunden und das Tippspiel für
+alle stehen auf dem Startbildschirm als **dieselbe Zeile ohne Kasten**
+(`_RundenZeile` in `home_screen.dart`): kein Zeichen davor (die farbigen
+Quadrate standen einen Nachmittag lang da und sind auf Ansage raus), der Name
+(`Schrift.titel`, schräg) und nur eine Unterzeile, wenn sie etwas sagt —
+„Draft läuft"/„Draft ausstehend" bzw. „4 Teilnehmer" beim Tippspiel für
+alle; Teamzahl und Wettbewerb sind auf Ansage raus. **Fläche: ein sehr leiser Hauch** in der
+Farbe des Bereichs (Grün Fantasy, Gold Tippspiel, Rot „Für alle"; eigene
+Logofarbe sticht), von links 13 % nach rechts 3 % auslaufend, Radius 16,
+rechts das MatchUp-Zeichen **ausgegraut** (Vordergrund bei 5 %) als
+Wasserzeichen — auf Ansage, nachdem die nackten Zeilen „wieder langweilig"
+aussahen. Kein roter Punkt für offene Tipps (stand kurz da, auf Ansage raus; `home_tip_status.dart` bleibt ohne Aufrufer). **Unter jeder gedrafteten Fantasy-Liga steht das eigene Duell**
+(`MeinDuellZeile` in `liga_duelle_band.dart`): ich und der Gegner mit
+Platz/Bilanz, je Seite Bild, Stand (vor Anpfiff „–") und Prognose klein, in
+der Mitte meine Siegchance mit Balken, nach dem Abpfiff SIEG/NIEDERLAGE. Die
+Zahlen kommen aus `_ligaDuelle`, derselben Rechnung wie das Duell-Band im
+Tabellen-Reiter. Damit ist ein Teil dessen zurück, was am 20.10. vom
+Startbildschirm genommen wurde (siehe oben) — auf Ansage; der Preis sind
+Roster, Aufstellungen und Wochenstreuung je Liga beim Öffnen.
+
+Weg sind dafür die quer wischbare Ligakarten-Reihe (`_Bleed`,
+`leagueCardWidth`, `_kKartenHoehe`), der Tipp-Streifen und `_kartenFlaeche`.
+Die Abschnitte oben, die von Kartenreihe, 92er-Karten, Hauch aus der Ecke
+der Startkarten und `leagueCardWidth` sprechen, beschreiben den Stand davor.
+
+## „Mein Wochenende" nach Tagen, ohne Kasten (11.12.2026)
+
+Auf Ansage: Die Partien stehen nicht mehr in einer umrandeten Fläche mit
+Trennlinien, sondern direkt auf dem Grund, **je Tag gruppiert** unter einer
+kleinen Versal-Marke („HEUTE · FREITAG · 11.12.", sonst „SAMSTAG ·
+12.12."; `_nachTagen`, `_tagesTitel`). Der Wochentag steht deshalb nicht
+mehr über der Uhrzeit in jeder Zeile — die Mitte zeigt nur noch Anstoß bzw.
+Ergebnis (rot, solange es läuft). Die Abschnitte weiter oben, die „der Tag
+steht klein über der Zeit" sagen, beschreiben den Stand davor.
+
+## Fantasy-Übersicht: Richtung C (11.12.2026)
+
+Auf Ansage („weniger Boxen", dann „die Übersicht nicht übersichtlich"),
+gewählt aus drei Entwürfen (Artefakt „Fantasy-Übersicht – drei Entwürfe":
+A Duell zuerst, B eine Tabelle, **C Diese Woche / Saison**). Von oben:
+`AktionsLeiste(kasten: false)` → **„Diese Woche"** (große Überschrift
+`_BereichsTitel`, `Schrift.gross` schräg): `MeinDuellZeile` (dieselbe wie auf
+dem Startbildschirm), Wochenrückblick, Kapitelmarke „Spieltagspunkte" mit
+`SpieltagBalken` → **„Saison"**: `AnzeigeTafel(kasten: false)` mit Platz /
+Bilanz / **Punkte** (Saisonsumme `pointsFor`, vorher Spieltag — der steht
+jetzt im Duell), darunter zwei `_WegZeile`n zwischen Haarlinien: „Tabelle
+1. Du · 2. …" (springt in den Reiter) und „3. Spieltag · 9 Spiele" (klappt
+die Spiele darunter auf, `_MatchdayFixtures(aufklappbar: true)`). Das
+**Podest ist aus der Fantasy-Übersicht raus** (die Tippspiel-Übersicht
+behält es). Ohne laufende Saison bleibt es bei `_NaechsterSchritt`, Leiste
+und offenem Spieltag. **Der `SpieltagBalken` ist wieder der alte** (Name
+daneben, 14 hoch, graue Spur) — ein dezenterer Entwurf (Name darüber, 6
+hoch) stand kurz drin und ist auf Ansage zurück. Tippspiel-Übersicht
+unverändert. Vorschau `liga_uebersicht_vorschau.png` (Spieltag aufgeklappt).
+**Zweiter Durchgang, näher am Entwurf** (gleicher Tag, auf Ansage: „sieht
+null so aus wie auf dem Entwurf"): Das Duell ist **`KompaktDuell`**
+(`liga_duelle_band.dart`) — eine Zeile „Du 68,4 · LIVE · 54 % · 61,2
+Gegner", Stände in `Schrift.gross`, ohne Bilder und Prognosen; die
+Aktionsleiste ohne Kasten steht **immer in einer Reihe**, ohne Linien,
+Symbol 24; die Tafel ohne Kasten hat keine Trennlinien; „Spieltagspunkte"
+ist eine leise graue Marke ohne Linie (`_LeiseMarke`) und zeigt nur die
+ersten vier plus mich. **Der Wochenrückblick (`WeeklyRecapCard`) ist aus der
+Übersicht raus** — der Entwurf hatte ihn nicht.
+
+## Saison leise, Tippspiel-Übersicht wie Fantasy (16.12.2026)
+
+Auf Ansage („der Tab mit der Saison viel zu präsent", „die Übersicht im
+Tippspiel übersichtlicher"): **„Saison" ist eine leise Marke** (`LeiseMarke`)
+statt großer Überschrift, die Tafel mit Platz/Bilanz/Punkten ist weg — der
+Stand steht in der Tabellen-Zeile („Platz 1/12 · 9-3 · 812,4 Pkt.").
+`BereichsTitel`, `WegZeile`, `LeiseMarke` liegen jetzt öffentlich in
+`uebersicht_bausteine.dart`. **Die Tippspiel-Übersicht folgt Richtung C:**
+`AktionsLeiste` (Bonustipps, Prognosen, Regeln, Liga-Chat) → „Diese Woche"
+(offene Tipps mit Ring und Knopf, Spieltag als leise Marke mit Balken, erste
+vier plus ich) → leise „Saison" mit einer Zeile zur Tabelle. Anzeigetafel,
+Podest und Wegkacheln sind aus der Tippspiel-Übersicht raus; die Abschnitte
+oben, die „A + B" beschreiben, sind damit der Stand davor.
+**Nachtrag (gleicher Tag, auf Ansage):** Der Bundesliga-Spieltag steht in
+der Fantasy-Übersicht **offen unter „Diese Woche"** (leise Marke „3.
+Spieltag", `_MatchdayFixtures(leise: true)`) statt aufklappbar unter
+„Saison". „Regeln" ist aus der Leiste der Tippspiel-Übersicht raus und steht
+für **jede** Runde im Zahnrad (`tip_settings_sheet.dart`, vorher nur für
+gekoppelte und globale); ohne Bonustipps in einer gekoppelten Runde fällt
+die Leiste ganz weg.
+
+**Zweiter Nachtrag (16.12.2026, auf Ansage):** Die Tippspiel-Übersicht
+beginnt mit „Diese Woche"; darunter steht in eigenen Runden die **ganze
+Tabelle offen** (`_Tabelle`, Platz/Name/Punkte, `berechnen(oben:
+members.length)`), im Globalen Tippspiel weiter die Zeile in den
+Tabellen-Reiter; die Wege (Bonustipps, Prognosen, Liga-Chat) stehen
+**unten**. In der Fantasy-Übersicht bleiben die **Spieltagspunkte beim
+vorigen Spieltag, bis der nächste in 24 Stunden anfängt**
+(`spieltagspunkteRunde`, Marke dann „Spieltagspunkte · 13. Spieltag") —
+`currentFantasyRound` springt schon an der Waiver-Frist weiter. Gehalten von
+`spieltagspunkte_runde_test.dart`.
+
+## Trades für die ganze Liga, Meldungen kurz (0176, 16.12.2026)
+
+Auf Ansage („Trade im Chat wie die Trade-Karte, mit den Picks … eine
+Benachrichtigung an die ganze Liga … nicht viel Text … auch der
+Wochenbericht"). **Angenommene Trades sieht jedes Ligamitglied** samt
+Spielern und Picks (neue Select-Policies über `is_fantasy_member`; offene,
+abgelehnte, zurückgezogene bleiben bei den Beteiligten). Folge:
+`leagueTradesProvider` liefert jetzt auch fremde angenommene Trades — wer
+daraus „meine" liest, filtert auf `fromManager`/`toManager` (die Historie
+im Trade-Schirm tut das jetzt). **Im Liga-Chat steht der Trade als
+`TradeCard`** zum Zeitpunkt des Annehmens (`resolved_at`, ID
+`trade:<id>`); für Unbeteiligte heißt die Karte „TRADE", darunter „A & B",
+die Seiten „B BEKOMMT"/„A BEKOMMT", ohne Knöpfe und ohne den langen
+Vorgemerkt-Hinweis. Die Kaderbewegung zum Vollzug fällt dafür aus dem Chat
+(`kaderMeldungen` überspringt Trades). **Push:** an die Liga mit dem
+**Liganamen als Titel** und „Trade abgeschlossen · A ⇄ B" als Text (ohne
+Spielerliste); `kategorie: liga_chat` öffnet beim Antippen die Liga und
+darüber direkt den Liga-Chat (`push_ziel_oeffnen.dart`). **Dieselbe Form für
+Wochenrückblick und Tipp-Erinnerung:** oben die Liga bzw. Runde(n), unten
+die Nachricht („MatchUp! #1" / „Wochenrückblick · Spieltag 12";
+„BuLi 26/27 · Knapp daneben" / „Noch nicht getippt · 5 Spiele, 15:30") —
+löst die Form aus 0156 für die Tipp-Erinnerung ab. Rollback-Probe: Drittes Mitglied sieht 18 angenommene Trades, 32
+Positionen, 18 Picks; Annehmen legt die Liga-Meldungen an.
+
+## Ruhige Abschnittsköpfe (11.12.2026)
+
+Auf Ansage (Punkt 2 der Liste „mehr Übersicht"): `abschnittsKopf` trägt
+**kein „?" und keinen Zähler** mehr. Die Erklärung öffnet ein Tipp auf den
+Titel (`zeigeErklaerung`, Vorlese-Hinweis „Erklärung anzeigen"); die Anzahl
+sieht man an den Zeilen. Die Wege im Kopf (Suchen, Neu, Transfers, Alle)
+stehen gleich: Versal-Marke in `Schrift.label`, w800, Vordergrundfarbe.
+
 ## Live-Spieler im MatchUp: Hauch & Uhr (10.11.2026)
 
 Auf Ansage nach einem Sleeper-Screenshot, gewählt aus drei Entwürfen
@@ -615,6 +747,17 @@ kommt aus der Leiter, und in `theme.dart` nennt jedes `TextStyle` die Familie.
 `Abstand` (4 · 8 · 16 · 24 · 32) steht neben der Schriftleiter. Die halbe
 Stufe bleibt, weil zwischen einem Symbol und seiner Beschriftung acht Punkte
 zu viel sind.
+
+**Seit dem 11.12.2026 ist der Bestand umgestellt** (auf Ansage: „Abstände
+und Ecken einheitlich"): alle `EdgeInsets` und `SizedBox`-Lücken bis 40 auf
+Vielfache von 4 (487 Werte; Gleichstand zum 8er: 6→8, 10→8, 14→16, 18→16;
+12 und 20 bleiben, der Seitenrand ist 12; unter 4 bleibt Feinabstand), und
+die Radien auf die Eckenleiter `Ecke` 8 · 12 · 16 (76 Werte; 10→8, 14→16,
+Striche bis 4 und Pillen ab 20 bleiben). Vorher alle Vorschaubilder als
+Ausgangsstand aufgenommen und danach Bild gegen Bild gelegt: 100 von 112
+verschieben sich um wenige Punkte, kein Überlauf, alle Tests grün. Gehalten
+von `test/raster_test.dart`. Der Absatz darunter beschreibt, warum es bis
+dahin nicht gemacht war.
 
 **Der Bestand ist noch nicht umgestellt, und das ist Absicht.** Gemessen: 716
 von 1789 Abstandswerten liegen neben dem Raster, am häufigsten 10 (137×), 6
@@ -3474,6 +3617,22 @@ alten Draft. Rollback-Proben an MatchUp! #1: erster Draft und Reset-Draft je
 18 Elfen, je Position höchstens 1/4/3/3, eine vorher gestellte Elf bleibt,
 zweiter Lauf 0.
 
+### Rückrunde vorbereiten: Draft-Raum in der Hinrunde (0175, 16.12.2026)
+
+Auf Ansage: In der Hinrunde einer Liga mit Reset (`rueckrundeInVorbereitung`
+in `logic/reset_draft.dart`: Reset aktiv, erster Draft fertig, Reset steht
+aus) führt die Übersicht statt „Draft-Board" in den **Draft-Raum** des
+Reset-Drafts: Banner „Draft Rückrunde · nach dem Reset am 24.12.", Board
+nach aktueller Tabelle (`resetReihenfolgeProvider`, alle Runden, Picks mit
+Rechten), **alle Spieler verfügbar** (Phase `reset` ohne Picks — die Kader
+werden am Termin geleert), Team-Reiter leer, **Warteschlange bearbeitbar**.
+Gepickt wird nichts, und der Raum setzt kein Anwesend/Abwesend
+(`setAutoPick` entfällt). Server (0175): Der Reset leert die Warteschlangen
+**nicht** mehr; geleert wird, wenn ein Draft endet (`draft_status → done`,
+Trigger `fantasy_queue_nach_draft_leeren`), Bestand einmalig (MatchUp! #1:
+72 Reste des ersten Drafts). Rollback-Probe: Eintrag übersteht den Reset,
+Draftende leert. Vorschau `draft_raum_rueckrunde.png`.
+
 ### Picks für den Reset-Draft handeln (0145, 20.10.2026)
 
 Auf Ansage: Während der Hinrunde lassen sich die Picks des Reset-Drafts
@@ -5848,6 +6007,124 @@ Knieverletzung, 34 Spiele; El Mala; Dompé, Achillessehne). Sie haben seither
 keine Minute gespielt, unsere Daten widersprechen also nicht — und ein
 Kreuzband- oder Achillesschaden läuft wirklich ein Jahr. Eine Altersgrenze für
 Verletzungen wäre geraten, kein Wissen.
+
+### Liga-Chat: gelesen beim Öffnen, Profile antippbar (12.12.2026)
+
+Gemeldet: *„Ich war auf dem Liga-Chat und der rote Punkt ist immer noch da."*
+`FantasyChatScreen` setzte die Lesemarke nie (nur Draft-Raum und
+Tippspiel-Chat taten es). Jetzt markiert er bis zur jüngsten Nachricht,
+solange er offen ist, und reicht die Marke von vor dem Öffnen als `neuAb`
+herein (Linie „Neue Nachrichten"). Dazu auf Ansage: **Bild oder Name eines
+Mitglieds antippen öffnet sein Ligaprofil** (`showManagerProfile`, Team und
+Saison) — `LeagueChat.onAutor`, im Tippspiel- und Direktchat nicht gesetzt.
+
+### Chat schräg, Transfers als Kadermeldungen (12.12.2026)
+
+Auf Ansage („Chat nicht wirklich clean … die Chatboxen so kursiv designen",
+„Transfers-Feed sehr unübersichtlich"). **`LeagueChat`** (Liga-, Tippspiel-
+und Direktchat): Blasen als Parallelogramm (`SchraegeKante`, Neigung 8,
+Ecken 4) wie die schräge Schrift; eigene Blasen Grün 20 % (Grün = ich),
+fremde `surfaceContainerHigh`. **Blöcke**: Nachrichten derselben Person
+innerhalb von 5 Minuten am selben Tag — Name (Versalien, schräg) und Zeit
+einmal über der ersten Blase, das Bild nur neben der letzten; die Zeit steht
+nicht mehr in jeder Blase. Datumstrenner als schräge Versal-Marke statt
+Pille, Eingabefeld als Fläche ohne Rahmen, Sendeknopf kleiner.
+**Transfers** (`_VorgangsKarte`, beide Reiter): kein Kasten mehr, je Vorgang
+ein Block zwischen Haarlinien — Manager schräg in Versalien, Art leise,
+Uhrzeit rechts; Spieler als `KaderSpieler` (aus `kader_meldung.dart`,
+dieselben wie im Chat: Wappen mit grünem Plus/rotem Minus, Name schräg,
+Position · Verein). Trade: „TRADE", darunter „X BEKOMMT" je Seite.
+Abschnittsmarken schräg. Die Trade-Angebote und Waiver-Anträge im Reiter
+„Meine Transfers" sind unverändert.
+
+### S11 / Bank / X im MatchUp (0174, 12.12.2026)
+
+Auf Ansage: Vor dem Anpfiff zeigt die Punktebox im MatchUp statt des Strichs
+den Stand in der **gemeldeten** Aufstellung (`predicted_lineups` mit
+`bestaetigt`): **S11** (Startelf, schräg), **Bank-Zeichen** oder **X** (nicht
+im Kader). Ab Anpfiff Punkte, sobald er eingesetzt ist, bis dahin das
+Bank-Zeichen; nicht im Kader bleibt X, abgepfiffen ohne Einsatz X. Regel in
+`einsatzFuer` (`matchup_lineups.dart`), Daten über `gemeldeteKaderProvider`
+(`logic/gemeldeter_kader.dart`; eine Meldung mit weniger als elf Startern
+zählt nicht, sonst stünde überall X). Der Provider fragt von 75 Minuten vor
+bis 10 nach einem Anstoß alle 2 Minuten nach, sonst ein Wecker auf das
+nächste Fenster. **Gezeigt wird ab Meldung** (meist ~60 Min. vor Anpfiff),
+nicht erst ab 30. Server: Migration **0174** legt den Job
+`sync-aufstellung-anpfiff` (alle 5 Min.) an, der `sync-predicted-lineups`
+mit `?anpfiff=1` ruft — nur Spiele mit Anstoß in −10…+75 Min., ohne Spiel
+kein Sportmonks-Request; das Kommando wird aus dem bestehenden Job
+abgeleitet. Erst nach `supabase db push` **und** Deploy der Function wirksam.
+Gehalten von `gemeldeter_kader_test.dart`.
+**Startelf zählt ab Anpfiff als gespielt** (gleicher Tag, gemeldet:
+Schlotterbeck, Bah, ter Horst, Rohr zeigten nach Anpfiff das Bank-Zeichen).
+Ursache: `sync-stats` nahm nur Spiele mit Status `live`/`finished`, und den
+Status spiegelt `sync-fixtures` nur alle 10 Minuten — die ersten Minuten
+jedes Anstoßes gab es keine Statistikzeile. Jetzt: gemeldete Startelf ab
+Anpfiff → Punkte (0), und `sync-stats` wählt nach Anstoßzeit statt Status
+(braucht Deploy). Außerdem kam die gemeldete Elf am 12.12. erst um 14:30:04
+an (Lauf zur vollen halben Stunde) — mit 0174 käme sie im 5-Minuten-Takt.
+
+### Trade-Karte und Liga-Einladung schräg (12.12.2026)
+
+Auf Ansage (Privatchat): `TradeCard` ist als Ganzes ein Parallelogramm
+(`SchraegeKante` Neigung 12, Ecken 6), der Kopf nur noch der **Name** der
+Gegenseite schräg in Versalien (kein „Von …"/„An …", kein „Trade-Angebot";
+darunter leise die Liga), Seitenmarken, Status und Knöpfe (Ablehnen,
+Annehmen, Kontern, Zurückziehen) schräg in Versalien, Knöpfe mit
+`SchraegeKante` (sie ist dafür ein `OutlinedBorder`). Die getönte Kante bei
+eingehenden Angeboten ist weg, der Hauch bleibt. **Die Nachricht zum Angebot
+steht im Chat als eigene Blase** unter der Karte (`ChatTextBlase` aus
+`league_chat.dart`), in Listen (`inList`) bleibt sie in der Karte. Die
+Liga-Einladung im Privatchat (`_LeagueInviteCard`) ist dieselbe schräge
+Karte mit „LIGA-EINLADUNG", schrägem Beitreten-Knopf und
+GESENDET/BEIGETRETEN als Marke statt Chip.
+
+### Spielerkarten schräg (12.12.2026)
+
+Auf Ansage („die schrägen Chatnachrichten gefallen mir … auch für die ganzen
+Spielerkarten, egal ob Kader oder MatchUp"). Die Form steht jetzt an einer
+Stelle: **`SchraegeKante`** (`app/widgets/schraege_kante.dart`, ein
+`ShapeBorder`: Neigung 8, Ecken 4, optional `seite` als Kante und `strich`
+= Positionsfarbe **entlang der schrägen Außenkante**, `strichLinks`). Benutzt
+von den Chatblasen, `SpielerKachel` (Trade, Free Agency …; Rand +4, weil die
+Schräge Platz nimmt), den MatchUp-Zeilen (`_PlayerRow`, Strich an der
+Außenseite, Heim links, Gast rechts) und den Namensschildern auf Rasen und
+Bank (`ClipPath`, Neigung 5, Ecken 2). Der gerade `PositionsStrich` steht an
+diesen Karten nicht mehr. **Kadermeldungen im Chat** (`KaderMeldung`) sind
+wie eine Nachricht der Liga gebaut: Liga-Zeichen als Bild, Kopf „MANAGER
+Kader geändert 10:00" (Trade: „A & B Trade"), Spieler in einer schrägen
+Blase; der alte Satz „@X hat den Kader geändert." bleibt nur als
+Vorlese-Text.
+
+### Ausfall-Historie im Profil (0173, 12.12.2026)
+
+Gemeldet: *„Eine Verletzungshistorie, damit man sieht, was der Spieler hatte
+und vor allem, warum er als nicht verletzt eingestuft ist … bei Mittelstädt
+und ter Horst fehlt mir die Info."* `player_absences` ist eine Liste des
+Jetzt — `sync-absences` überspringt `completed` und löscht, was die Quelle
+nicht mehr meldet; nach der Genesung war jede Spur weg. **Die Vereinsliste
+liefert keine abgeschlossenen Einträge, die Ausfallliste je Spiel schon**
+(`fixtures/…?include=sidelined.sideline`, mit `completed` und echtem Ende).
+`/players/{id}?include=sidelined` gibt es nicht (5013).
+
+- **`player_absence_history`**: jeder je gesehene Eintrag, nur ergänzt, nie
+  gelöscht. `sync-absences` schreibt ihn bei jedem Lauf (Vereinsliste plus
+  Spiele der letzten 10 Tage; die Ausfallliste nimmt aus den Spielen weiter
+  nur ab −3 h). Einmalig nachlesen: Body `{"historie":"saison"}` (180 Tage,
+  ~5 Requests).
+- **`player_absence_history_v`**: Einträge plus „verletzt ausgewechselt",
+  ohne 1612, mit `aktiv` (steht nicht überholt in `player_absences_v`),
+  `nicht_bundesliga` (Kartensperre ohne Bundesliga-Karte) und den Belegen
+  **erster Einsatz danach** und **erster offizieller Kader danach**.
+- **`player_fehlspiele_v`**: abgepfiffene Spiele mit offiziellem Kader des
+  Vereins ohne ihn (ab seinem ersten Einsatz der Saison). Die App zeigt nur
+  die, die kein Eintrag erklärt: „Nicht im Kader · Keine Verletzung oder
+  Sperre gemeldet" (ter Horst, 12. Spieltag).
+- App: Abschnitt „Ausfälle" am Ende der Profil-Übersicht
+  (`AusfallHistorieAbschnitt`), Logik pur in `models/ausfall_historie.dart`
+  (`fitGrund`: früheste Belege — Kader, Einsatz, Ende laut Quelle; Einsatz
+  als Nachsatz), Test `ausfall_historie_test.dart`. Ohne 0173 am Server
+  bleibt der Abschnitt weg.
 
 ### Ein fester `delay` ist keine Zusicherung
 
@@ -9124,3 +9401,21 @@ der Spieler aber noch keine Statistikzeile (`sync-stats` legt sie erst ab
 Minute 1 an), steht statt „0" ein **Bank-Zeichen** (`Icons.event_seat_outlined`).
 Mit Einwechslung kommen die Punkte. Ist das Spiel seines Vereins **beendet**
 ohne Einsatz, steht **„X"**. Vor dem Anpfiff bleibt der Strich. Anlass: Gruda.
+
+## Halbzeit-Quoten mitschreiben (12.12.2026)
+
+Auf Ansage (Wett-Auswertung „Führung mit ≥ 2 Toren zur Pause"): Historische
+Live-Quoten gibt es nirgends kostenlos — Sportmonks liefert sie nur während
+des Spiels, Betfair braucht ein Konto. Edge Function `halbzeit-quoten`
+(Cron alle 2 Min., Migration 0172) schreibt sie ab jetzt selbst mit: Spiele
+der 1./2. Bundesliga mit Anstoß vor 40–80 Min. → ein Sportmonks-Request
+(`/fixtures/multi`) → steht eins im Zustand HT mit ≥ 2 Toren Vorsprung, holt
+sie the-odds-api h2h (1 Credit je Liga) plus `double_chance` je Spiel
+(1 Credit) und speichert Sieg- und DC-Quote des Führenden (beste und Median)
+in `halbzeit_quoten`. Ohne Halbzeitkandidat kein externer Request.
+`quote_dc_aus_1x2` = 1/(1/Sieg + 1/Remis) desselben Buchmachers, nur als
+Ersatz, wenn kein Buchmacher den DC-Markt führt. Auswertung:
+`halbzeit_quoten_auswertung` (Endstand aus `fixtures`) und
+`halbzeit_quoten_bilanz` (Gewinn je Einheit je Saison/Liga). Die Teamtabelle
+in `halbzeit-quoten/teams.ts` ist eine **Kopie** aus `sync-fixtures` — beide
+mitziehen. Prüfen ohne zu schreiben: `POST …/halbzeit-quoten?probe=1`.

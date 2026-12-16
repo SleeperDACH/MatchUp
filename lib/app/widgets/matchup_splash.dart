@@ -261,7 +261,7 @@ class _LadepunkteState extends State<_Ladepunkte>
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < 3; i++) ...[
-              if (i > 0) const SizedBox(width: 7),
+              if (i > 0) const SizedBox(width: 8),
               _punkt(i),
             ],
           ],

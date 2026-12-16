@@ -59,7 +59,7 @@ class FormSection extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final farbe = gefahr ? scheme.error : scheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -121,7 +121,7 @@ class FormSection extends StatelessWidget {
               ),
             kinder[i],
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Divider(
             height: 1,
             color: scheme.outlineVariant.withValues(alpha: gefahr ? 0.0 : 0.45),
@@ -152,7 +152,7 @@ class FormError extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.error_outline, size: 20, color: scheme.error),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(text, style: TextStyle(color: scheme.error)),
           ),
@@ -190,7 +190,7 @@ class FormActionBar extends StatelessWidget {
         ),
       ),
       child: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: SizedBox(
           height: 50,
           child: FilledButton(

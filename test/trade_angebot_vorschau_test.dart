@@ -23,7 +23,7 @@ import 'support/schrift.dart';
 ///
 /// Seit dem Bericht *„Wenn man einen Trade bekommt, sieht man in der Box
 /// leider nicht, von wem der kommt"* trägt der Kopf die **Gegenseite**:
-/// Avatar plus „Von …" beziehungsweise „An …".
+/// Avatar plus der Name der Gegenseite (seit 12.12.2026 ohne „Von"/„An").
 FantasyPlayer _spieler(
   String id,
   String name,

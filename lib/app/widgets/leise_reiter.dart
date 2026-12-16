@@ -231,7 +231,7 @@ class _Reiter extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,

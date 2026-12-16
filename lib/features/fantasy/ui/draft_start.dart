@@ -274,7 +274,7 @@ class _StartBlattState extends State<_StartBlatt> {
                   ),
                 ),
             ],
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Icon(Icons.lock_outline, size: 16, color: context.farben.gold),

@@ -88,7 +88,7 @@ class _PushFrageBlatt extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             const Text(
               'NICHTS VERPASSEN',
               style: TextStyle(
@@ -130,7 +130,7 @@ class _PushFrageBlatt extends StatelessWidget {
                 height: 1.3,
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: FilledButton.styleFrom(
@@ -138,7 +138,7 @@ class _PushFrageBlatt extends StatelessWidget {
               ),
               child: const Text('Benachrichtigungen erlauben'),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
               style: TextButton.styleFrom(

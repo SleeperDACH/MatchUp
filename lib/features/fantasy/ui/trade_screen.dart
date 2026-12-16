@@ -20,6 +20,10 @@ import 'player_profile_sheet.dart';
 import 'spieler_kachel.dart';
 import 'meine_picks.dart';
 import '../../../app/widgets/karte.dart';
+import '../../../app/widgets/schraege_kante.dart';
+import '../../../app/theme.dart';
+import '../../../app/farben.dart';
+import '../../../core/ui/league_chat.dart' show ChatTextBlase;
 import '../logic/draft_rechte.dart';
 import '../../../app/widgets/segmented_tab_bar.dart';
 
@@ -180,7 +184,7 @@ class TradePartnerList extends ConsumerWidget {
               Card(
                 color: scheme.errorContainer,
                 child: const Padding(
-                  padding: EdgeInsets.all(14),
+                  padding: EdgeInsets.all(16),
                   child: Text(
                     'Die Trade-Deadline ist überschritten — '
                     'neue Angebote sind nicht mehr möglich.',
@@ -188,7 +192,7 @@ class TradePartnerList extends ConsumerWidget {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: Text(
                 'Mit wem möchtest du traden? Tippe auf einen Kader.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -200,7 +204,7 @@ class TradePartnerList extends ConsumerWidget {
             Expanded(
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(6, 2, 6, 10),
+                padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
                 itemCount: others.length,
                 itemBuilder: (context, i) {
                   final m = others[i];
@@ -301,12 +305,12 @@ class _ParticipantColumn extends StatelessWidget {
                 for (final pk in picks!)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
+                      horizontal: 8,
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
                       color: scheme.onSurface.withValues(alpha: 0.07),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       pk.fest
@@ -329,7 +333,7 @@ class _ParticipantColumn extends StatelessWidget {
 
     return Container(
       width: 196,
-      margin: const EdgeInsets.symmetric(horizontal: 5),
+      margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: kartenDeko(context),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -338,7 +342,7 @@ class _ParticipantColumn extends StatelessWidget {
           InkWell(
             onTap: enabled ? onOpen : null,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
               child: Row(
                 children: [
                   AppAvatar(
@@ -349,7 +353,7 @@ class _ParticipantColumn extends StatelessWidget {
                     seed: manager.userId,
                     size: 36,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,7 +399,7 @@ class _ParticipantColumn extends StatelessWidget {
                   ),
           ),
           Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton(
@@ -426,7 +430,7 @@ class _ParticipantColumn extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final s = schnitt[p.id];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       child: Row(
         children: [
           ClubBadge(club: p.club, iconUrl: clubIcons[p.club], size: 22),
@@ -448,7 +452,7 @@ class _ParticipantColumn extends StatelessWidget {
             ),
           ),
           if (s != null) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Text(
               formatPoints(s),
               style: TextStyle(
@@ -814,7 +818,7 @@ class _TradeComposeScreenState extends ConsumerState<TradeComposeScreen> {
               SafeArea(
                 top: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                   child: _SendeKnopf(
                     laeuft: _sending,
                     onPressed: canSend
@@ -878,7 +882,7 @@ class _ConfirmOfferSheet extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             _side(context, 'Du gibst', offer, offerPicks, scheme.primary),
             const SizedBox(height: 8),
             Icon(Icons.swap_vert, color: scheme.onSurfaceVariant),
@@ -937,7 +941,7 @@ class _ConfirmOfferSheet extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Column(
@@ -1077,10 +1081,10 @@ class _VorgemerktHinweis extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: scheme.primary.withValues(alpha: 0.30)),
       ),
       child: Row(
@@ -1121,7 +1125,7 @@ class _Spaltenmarke extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       child: Row(
         children: [
           Flexible(
@@ -1139,7 +1143,7 @@ class _Spaltenmarke extends StatelessWidget {
             ),
           ),
           if (anzahl > 0) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Text(
               '$anzahl',
               style: TextStyle(
@@ -1203,10 +1207,10 @@ class _Geschaeft extends StatelessWidget {
     // dasselbe, und sie sagen es auch noch, wenn erst eine Seite steht.
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 2),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1222,7 +1226,7 @@ class _Geschaeft extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Icon(
               Icons.swap_horiz,
               size: 18,
@@ -1297,7 +1301,7 @@ class _Geschaeft extends StatelessWidget {
       children: [
         for (final p in spieler)
           Container(
-            padding: const EdgeInsets.fromLTRB(3, 2, 7, 2),
+            padding: const EdgeInsets.fromLTRB(3, 2, 8, 2),
             decoration: BoxDecoration(
               // Neutral — die Position sagt das Wappen-Umfeld nicht, aber
               // eine Farbfläche je Pille sagte sie zu laut (Design-Ideen
@@ -1309,7 +1313,7 @@ class _Geschaeft extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ClubBadge(club: p.club, iconUrl: clubIcons[p.club], size: 16),
-                const SizedBox(width: 5),
+                const SizedBox(width: 4),
                 Text(
                   SpielerKachel.kurzerName(p.name).toUpperCase(),
                   style: TextStyle(
@@ -1324,7 +1328,7 @@ class _Geschaeft extends StatelessWidget {
           ),
         for (final p in picks)
           Container(
-            padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+            padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
             decoration: BoxDecoration(
               color: scheme.onSurface.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(20),
@@ -1474,7 +1478,7 @@ class _RosterColumn extends StatelessWidget {
         }
         if (i == players.length) {
           return Padding(
-            padding: const EdgeInsets.fromLTRB(10, 14, 8, 4),
+            padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
             child: Text(
               'PICKS · RESET-DRAFT',
               style: TextStyle(
@@ -1574,8 +1578,18 @@ class _TradeHistory extends ConsumerWidget {
     final trades =
         ref.watch(leagueTradesProvider(league.id)).valueOrNull ??
         const <TradeOffer>[];
-    final list = trades.where((t) => !t.status.isPending).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    // Seit 0176 sieht die Liga angenommene Trades anderer — die Historie
+    // bleibt bei den eigenen.
+    final myId = ref.watch(currentUserProvider)?.id;
+    final list =
+        trades
+            .where(
+              (t) =>
+                  !t.status.isPending &&
+                  (t.fromManager == myId || t.toManager == myId),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     if (list.isEmpty) {
       return const _EmptyState(
@@ -1782,6 +1796,9 @@ class TradeCard extends ConsumerWidget {
               (it.playerId, playerById[it.playerId]),
         ];
         final incoming = trade.toManager == myId;
+        // **Ligasicht** (0176): Wer nicht beteiligt ist, sieht den Trade im
+        // Liga-Chat — mit beiden Namen statt „Du bekommst/Du gibst".
+        final beteiligt = trade.fromManager == myId || trade.toManager == myId;
         // Picks für den Reset-Draft (0145) mit ihrer Nummer nach der
         // aktuellen Tabelle, soweit sie schon berechnet ist.
         final slots = ref.watch(resetPicksProvider(trade.leagueId));
@@ -1814,13 +1831,15 @@ class TradeCard extends ConsumerWidget {
         );
         // Ohne Namen bleibt es beim alten Kopf: lieber die neutrale Marke als
         // eine leere Zeile, wo ein Mensch stehen sollte.
-        final kopf = gegen == null
-            ? 'Trade-Angebot'
-            : (incoming ? 'Von ${gegen.display}' : 'An ${gegen.display}');
+        // **Nur der Name** (12.12.2026, auf Ansage: „‚Von ana' — reicht
+        // einfach nur ‚ana', und ‚Trade-Angebot' kann auch weg").
         final nameVon = {
           for (final m in managers ?? const <FantasyManager>[])
             m.userId: m.display,
         };
+        // In der Ligasicht trägt der Kopf „Trade", die beiden Namen stehen
+        // darunter (beide in einer Zeile wurden abgeschnitten).
+        final kopf = beteiligt ? gegen?.display ?? 'Trade' : 'Trade';
         Widget pickKachel(TradePick p) => PickKachel(
           runde: p.runde,
           team: nameVon[p.ursprung] ?? '?',
@@ -1830,11 +1849,13 @@ class TradeCard extends ConsumerWidget {
           hoehe: 46,
           breite: 152,
         );
-        final untertitel = gegen == null
+        final untertitel = beteiligt
             ? leagueName
-            : ['Trade-Angebot', ?leagueName].join(' · ');
+            : '${nameVon[trade.fromManager] ?? '?'} & '
+                  '${nameVon[trade.toManager] ?? '?'}';
+        final nachricht = (trade.message ?? '').trim();
 
-        return _shell(
+        final karte = _shell(
           context,
           // Nur ein eingehendes, offenes Angebot will etwas von mir.
           betont: incoming && trade.status.isPending,
@@ -1845,7 +1866,7 @@ class TradeCard extends ConsumerWidget {
                 children: [
                   // Das Gesicht der Gegenseite statt eines Piktogramms — in
                   // dieser App steht überall ein Avatar für einen Menschen.
-                  if (gegen != null)
+                  if (gegen != null && beteiligt)
                     AppAvatar(
                       imageUrl: gegen.avatarUrl,
                       emoji: gegen.avatarEmoji,
@@ -1863,52 +1884,67 @@ class TradeCard extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          kopf,
+                          kopf.toUpperCase(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: Schrift.titel,
+                            fontWeight: Schrift.ueberschriftGewicht,
+                            fontStyle: Schrift.ueberschriftStil,
+                          ),
                         ),
                         if (untertitel != null)
                           Text(
                             untertitel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: scheme.onSurfaceVariant),
+                            style: TextStyle(
+                              fontSize: Schrift.label,
+                              fontWeight: FontWeight.w600,
+                              color: MatchUpColors.gedaempft(!context.istHell),
+                            ),
                           ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   _statusChip(context, trade.status),
                 ],
               ),
               const SizedBox(height: 8),
               _seite(
                 context,
-                'Du bekommst',
-                incoming ? offered : requested,
+                beteiligt
+                    ? 'Du bekommst'
+                    : '${nameVon[trade.toManager] ?? '?'} bekommt',
+                incoming || !beteiligt ? offered : requested,
                 clubIcons,
                 scheme.primary,
                 picks: [
-                  for (final p in incoming ? offeredPicks : requestedPicks)
+                  for (final p
+                      in incoming || !beteiligt ? offeredPicks : requestedPicks)
                     pickKachel(p),
                 ],
               ),
               const SizedBox(height: 8),
               _seite(
                 context,
-                'Du gibst',
-                incoming ? requested : offered,
+                beteiligt
+                    ? 'Du gibst'
+                    : '${nameVon[trade.fromManager] ?? '?'} bekommt',
+                incoming || !beteiligt ? requested : offered,
                 clubIcons,
                 scheme.tertiary,
                 picks: [
-                  for (final p in incoming ? requestedPicks : offeredPicks)
+                  for (final p
+                      in incoming || !beteiligt ? requestedPicks : offeredPicks)
                     pickKachel(p),
                 ],
               ),
-              if (trade.message != null && trade.message!.isNotEmpty) ...[
-                const SizedBox(height: 6),
+              // Im Chat steht die Nachricht als eigene Blase unter der Karte
+              // (auf Ansage), in Listen bleibt sie in der Karte.
+              if (inList && nachricht.isNotEmpty) ...[
+                const SizedBox(height: 8),
                 Text(
                   '„${trade.message}"',
                   style: TextStyle(
@@ -1918,19 +1954,20 @@ class TradeCard extends ConsumerWidget {
                 ),
               ],
               if (trade.status.isPending && incoming) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: scheme.error,
+                          shape: const SchraegeKante(),
                           side: BorderSide(
                             color: scheme.error.withValues(alpha: 0.5),
                           ),
                         ),
                         onPressed: () => _respond(context, ref, trade, false),
-                        child: const Text('Ablehnen'),
+                        child: const Text('ABLEHNEN', style: _knopfStil),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1940,6 +1977,7 @@ class TradeCard extends ConsumerWidget {
                       // Rot, und ohne Grün verliert Rot sein Gegenüber.
                       child: FilledButton(
                         style: FilledButton.styleFrom(
+                          shape: const SchraegeKante(),
                           backgroundColor: Theme.of(
                             context,
                           ).colorScheme.primary,
@@ -1948,7 +1986,7 @@ class TradeCard extends ConsumerWidget {
                           ).colorScheme.onPrimary,
                         ),
                         onPressed: () => _respond(context, ref, trade, true),
-                        child: const Text('Annehmen'),
+                        child: const Text('ANNEHMEN', style: _knopfStil),
                       ),
                     ),
                   ],
@@ -1957,13 +1995,16 @@ class TradeCard extends ConsumerWidget {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      shape: const SchraegeKante(),
+                    ),
                     onPressed: () =>
                         _counter(context, ref, trade, d.items, d.picks),
-                    child: const Text('Kontern'),
+                    child: const Text('KONTERN', style: _knopfStil),
                   ),
                 ),
-              ] else if (trade.wartetAufAusfuehrung) ...[
-                const SizedBox(height: 10),
+              ] else if (trade.wartetAufAusfuehrung && beteiligt) ...[
+                const SizedBox(height: 8),
                 // Abgemacht, aber noch nicht vollzogen. Ohne diesen Hinweis
                 // wirkt der Kader falsch: Der Spieler steht noch da, obwohl
                 // der Tausch beschlossen ist.
@@ -1984,7 +2025,7 @@ class TradeCard extends ConsumerWidget {
                         foregroundColor: scheme.error,
                       ),
                       onPressed: () => _cancel(context, ref, trade),
-                      child: const Text('Zurückziehen'),
+                      child: const Text('ZURÜCKZIEHEN', style: _knopfStil),
                     ),
                   ],
                 ),
@@ -1992,9 +2033,33 @@ class TradeCard extends ConsumerWidget {
             ],
           ),
         );
+        if (inList || nachricht.isEmpty) return karte;
+        // **Die Nachricht als eigene Blase** (12.12.2026, auf Ansage: „sollte
+        // als extra Nachricht kommen und nicht innerhalb der Trade-Karte").
+        final vonMir = trade.fromManager == myId;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: vonMir
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
+          children: [
+            karte,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChatTextBlase(text: nachricht, mine: vonMir),
+            ),
+          ],
+        );
       },
     );
   }
+
+  static const _knopfStil = TextStyle(
+    fontSize: Schrift.text,
+    fontWeight: Schrift.ueberschriftGewicht,
+    fontStyle: Schrift.ueberschriftStil,
+    letterSpacing: 0.4,
+  );
 
   /// Die Fläche um das Angebot.
   ///
@@ -2016,9 +2081,12 @@ class TradeCard extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final grund = Theme.of(context).cardColor;
     final card = Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: grund,
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      // **Schräg wie die Chatblasen** (12.12.2026, auf Ansage: „die ganze
+      // Karte auch in dem kursiven Stil").
+      decoration: ShapeDecoration(
+        // ShapeDecoration nimmt Farbe oder Verlauf, nicht beides.
+        color: betont ? null : grund,
         gradient: betont
             ? LinearGradient(
                 begin: Alignment.topLeft,
@@ -2033,18 +2101,19 @@ class TradeCard extends ConsumerWidget {
                 ],
               )
             : null,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: betont
-              ? scheme.primary.withValues(alpha: 0.45)
-              : Theme.of(context).dividerColor,
+        shape: SchraegeKante(
+          neigung: 12,
+          radius: 6,
+          // Nur der Hauch sagt „will etwas von mir" — die getönte Kante war
+          // dasselbe Signal zweimal (`kartenkanten_test.dart`).
+          side: BorderSide(color: Theme.of(context).dividerColor),
         ),
       ),
       child: child,
     );
     if (inList) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: card,
       );
     }
@@ -2052,7 +2121,7 @@ class TradeCard extends ConsumerWidget {
       constraints: BoxConstraints(
         maxWidth: MediaQuery.of(context).size.width * 0.82,
       ),
-      margin: const EdgeInsets.only(top: 2, bottom: 6, left: 4, right: 4),
+      margin: const EdgeInsets.only(top: 2, bottom: 8, left: 4, right: 4),
       child: card,
     );
   }
@@ -2080,21 +2149,23 @@ class TradeCard extends ConsumerWidget {
         Row(
           children: [
             Container(width: 3, height: 11, color: farbe),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Text(
               label.toUpperCase(),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: TextStyle(
+                fontSize: Schrift.label,
+                fontWeight: Schrift.ueberschriftGewicht,
+                fontStyle: Schrift.ueberschriftStil,
+                letterSpacing: 0.6,
                 color: scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.1,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         if (spieler.isEmpty && picks.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(left: 9),
+            padding: const EdgeInsets.only(left: 8),
             child: Text('—', style: TextStyle(color: scheme.onSurfaceVariant)),
           )
         else
@@ -2152,20 +2223,24 @@ class TradeCard extends ConsumerWidget {
       TradeStatus.countered => scheme.tertiary,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: ShapeDecoration(
         color: ton?.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(10),
-        border: ton == null
-            ? Border.all(color: Theme.of(context).dividerColor)
-            : null,
+        shape: SchraegeKante(
+          neigung: 4,
+          radius: 2,
+          side: ton == null
+              ? BorderSide(color: Theme.of(context).dividerColor)
+              : BorderSide.none,
+        ),
       ),
       child: Text(
-        status.label,
+        status.label.toUpperCase(),
         style: TextStyle(
           color: ton ?? scheme.onSurfaceVariant,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontSize: Schrift.label,
+          fontWeight: Schrift.ueberschriftGewicht,
+          fontStyle: Schrift.ueberschriftStil,
         ),
       ),
     );

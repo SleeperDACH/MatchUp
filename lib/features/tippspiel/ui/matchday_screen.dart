@@ -332,7 +332,7 @@ class _FixtureCardState extends ConsumerState<FixtureCard> {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, Abstand.s),
           child: Karte(
             padding: const EdgeInsets.symmetric(
-              horizontal: 14,
+              horizontal: 16,
               vertical: Abstand.s + 2,
             ),
             child: Column(
@@ -345,7 +345,7 @@ class _FixtureCardState extends ConsumerState<FixtureCard> {
                   ],
                 ),
                 if (odds != null && !locked) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   _UnderOddsRow(odds: odds),
                 ],
                 if (locked)
@@ -596,7 +596,7 @@ class _SaveTipsBarState extends ConsumerState<_SaveTipsBar> {
     return Material(
       elevation: 1,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -610,10 +610,10 @@ class _SaveTipsBarState extends ConsumerState<_SaveTipsBar> {
             if (_errors.isNotEmpty) ...[
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: scheme.errorContainer,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,7 +630,7 @@ class _SaveTipsBarState extends ConsumerState<_SaveTipsBar> {
                 ),
               ),
             ] else if (_savedOk) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -639,7 +639,7 @@ class _SaveTipsBarState extends ConsumerState<_SaveTipsBar> {
                     size: 16,
                     color: scheme.primary,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Text(
                     'Tipps gespeichert',
                     style: TextStyle(color: scheme.primary),
@@ -724,8 +724,8 @@ class _TeamLabel extends ConsumerWidget {
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
             children: alignEnd
-                ? [name, const SizedBox(width: 7), badge]
-                : [badge, const SizedBox(width: 7), name],
+                ? [name, const SizedBox(width: 8), badge]
+                : [badge, const SizedBox(width: 8), name],
           ),
           if (form != null && form.isNotEmpty) ...[
             const SizedBox(height: Abstand.halb + 2),
@@ -888,7 +888,7 @@ class _SavedHint extends StatelessWidget {
         : saved
         ? (Icons.check, null, 'Gespeichert')
         : (Icons.remove, Colors.transparent, '');
-    if (label.isEmpty) return const SizedBox(height: 6);
+    if (label.isEmpty) return const SizedBox(height: 8);
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Row(
@@ -960,7 +960,7 @@ class _LockedTipRow extends ConsumerWidget {
 
     final children = <Widget>[
       Icon(Icons.lock_outline, size: 14, color: scheme.onSurfaceVariant),
-      const SizedBox(width: 6),
+      const SizedBox(width: 8),
       Text('Tipp: ${tip!.homeGoals} : ${tip!.awayGoals}', style: labelStyle),
     ];
 
@@ -972,7 +972,7 @@ class _LockedTipRow extends ConsumerWidget {
         resultAway: fixture.awayScore!,
         rules: ref.watch(scoringRulesProvider),
       );
-      children.addAll([const SizedBox(width: 10), _PointsChip(points: points)]);
+      children.addAll([const SizedBox(width: 8), _PointsChip(points: points)]);
     }
 
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: children);
@@ -992,7 +992,7 @@ class _PointsChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         '+$points',

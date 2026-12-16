@@ -339,7 +339,7 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
                 child: Text(_uploading ? 'Lädt hoch …' : 'Foto hochladen'),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(child: Divider(color: scheme.outlineVariant)),
@@ -365,7 +365,7 @@ class _AvatarEditorSheetState extends State<_AvatarEditorSheet> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: _emoji == e
                               ? scheme.primary

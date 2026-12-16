@@ -17,7 +17,7 @@ class Aufleuchten extends StatefulWidget {
     required this.zaehler,
     required this.child,
     this.farbe,
-    this.radius = const BorderRadius.all(Radius.circular(14)),
+    this.radius = const BorderRadius.all(Radius.circular(16)),
   });
 
   final int zaehler;

@@ -29,6 +29,7 @@ class TradeOffer {
     this.message,
     this.executeAfter,
     this.executedAt,
+    this.resolvedAt,
   });
 
   final String id;
@@ -54,6 +55,9 @@ class TradeOffer {
   /// Feld.
   final DateTime? executedAt;
 
+  /// Wann angenommen bzw. abgelehnt wurde — der Zeitpunkt im Liga-Chat.
+  final DateTime? resolvedAt;
+
   /// Angenommen, aber die Spieler haben den Kader noch nicht gewechselt.
   bool get wartetAufAusfuehrung =>
       status == TradeStatus.accepted && executedAt == null;
@@ -72,6 +76,9 @@ class TradeOffer {
     executedAt: json['executed_at'] == null
         ? null
         : DateTime.parse(json['executed_at'] as String).toLocal(),
+    resolvedAt: json['resolved_at'] == null
+        ? null
+        : DateTime.parse(json['resolved_at'] as String).toLocal(),
   );
 }
 

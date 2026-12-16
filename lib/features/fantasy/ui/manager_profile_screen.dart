@@ -131,7 +131,7 @@ class ManagerProfileScreen extends ConsumerWidget {
                 fallbackText: display,
                 size: 32,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Flexible(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +297,7 @@ class ManagerProfileScreen extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: FriendActionButton(userId: managerId),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -313,7 +313,7 @@ class ManagerProfileScreen extends ConsumerWidget {
                   child: const Text('Trade'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).push(
@@ -347,7 +347,7 @@ class ManagerProfileScreen extends ConsumerWidget {
       child: Row(
         children: [
           Icon(Icons.schedule_outlined, size: 16, color: gold),
-          const SizedBox(width: 7),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Noch nicht gestellt — gezeigt wird die beste Elf',
@@ -468,7 +468,7 @@ class ManagerProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
               decoration: BoxDecoration(
                 color: Colors.black38,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -524,7 +524,7 @@ class ManagerProfileScreen extends ConsumerWidget {
               context,
             ).textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           if (bench.isEmpty)
             Text(
               'Alle Spieler stehen in der Startelf.',
@@ -547,7 +547,7 @@ class ManagerProfileScreen extends ConsumerWidget {
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Text(
                         pos.label,
                         style: Theme.of(context).textTheme.labelMedium
@@ -605,7 +605,7 @@ class ManagerProfileScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 if (ausfaelle[p.id] != null) ...[
-                                  const SizedBox(width: 5),
+                                  const SizedBox(width: 4),
                                   AusfallZeichen(ausfall: ausfaelle[p.id]!),
                                 ],
                               ],

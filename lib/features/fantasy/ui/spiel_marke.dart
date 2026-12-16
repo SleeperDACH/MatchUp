@@ -57,7 +57,7 @@ class SpielMarke extends StatelessWidget {
             style: stil.copyWith(fontWeight: FontWeight.w700),
           ),
         if (mitZeit) ...[
-          const SizedBox(width: 5),
+          const SizedBox(width: 4),
           Text(anpfiffKurz(spiel.anpfiff), style: stil),
         ],
       ],

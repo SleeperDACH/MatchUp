@@ -57,10 +57,10 @@ class SegmentedTabBar extends StatelessWidget implements PreferredSizeWidget {
         // Navigationsleiste — Grün bleibt dem vorbehalten, was läuft.
         indicator: BoxDecoration(
           color: context.farben.auswahlFlaeche,
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(12),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
-        indicatorPadding: EdgeInsets.symmetric(vertical: _hasIcons ? 3 : 5),
+        indicatorPadding: EdgeInsets.symmetric(vertical: _hasIcons ? 3 : 4),
         dividerColor: Colors.transparent,
         dividerHeight: 0,
         labelColor: Theme.of(context).colorScheme.onSurface,
@@ -70,7 +70,7 @@ class SegmentedTabBar extends StatelessWidget implements PreferredSizeWidget {
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),
-        labelPadding: EdgeInsets.symmetric(horizontal: _hasIcons ? 6 : 14),
+        labelPadding: EdgeInsets.symmetric(horizontal: _hasIcons ? 8 : 16),
         // Kein grauer Wisch beim Antippen — die Pille ist Rückmeldung genug.
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         splashFactory: NoSplash.splashFactory,

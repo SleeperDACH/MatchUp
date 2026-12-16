@@ -77,12 +77,10 @@ void main() {
           'wer den Baum das nächste Mal anfasst, zieht das mit.',
     ),
     'features/fantasy/ui/trade_screen.dart': (
-      2,
-      'Der Richtungsblock („Kommt rein" / „wer macht Platz?"), und die Hülle '
-          'der Angebotskarte: Ein eingehendes, offenes Angebot will etwas von '
-          'mir und trägt dafür Hauch **und** getönte Kante. Die Kante ist der '
-          'Teil, der zur Regel quer steht — wer die Karte das nächste Mal '
-          'anfasst, lässt sie weg; der Hauch sagt es schon.',
+      1,
+      'Der Richtungsblock („Kommt rein" / „wer macht Platz?"). Die getönte '
+          'Kante der Angebotskarte ist seit 12.12.2026 weg — der Hauch sagt '
+          'es allein.',
     ),
     'core/ui/option_tile.dart': (
       1,
@@ -98,10 +96,6 @@ void main() {
     // jetzt das hellere Symbol und das Wort, das nur unter dem aktiven Reiter
     // steht. Ohne Kante kein Eintrag — der Test verlangt das Aufräumen selbst,
     // sonst wächst die Liste und niemand räumt sie.
-    'features/fantasy/ui/spieler_kachel.dart': (
-      1,
-      'Auswahl-Hervorhebung der Spielerkachel — ein Zustand.',
-    ),
     'features/favorites/ui/vereinswahl_screen.dart': (
       1,
       'Gewählter Verein beim ersten Start — ein Zustand, mit Haken.',

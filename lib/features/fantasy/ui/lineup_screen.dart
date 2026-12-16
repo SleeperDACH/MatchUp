@@ -1,3 +1,4 @@
+import '../../../app/widgets/schraege_kante.dart';
 import '../../../app/farben.dart';
 import 'dart:async';
 
@@ -543,7 +544,7 @@ class _LineupEditorState extends ConsumerState<LineupEditor> {
                       size: 16,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         gesperrt.length == 1
@@ -645,7 +646,7 @@ class _LineupEditorState extends ConsumerState<LineupEditor> {
               ),
             if (!allesZu)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 child: Builder(
                   builder: (context) {
                     // Vier Zustände, nicht einer. „Speichere …" stand vorher
@@ -680,7 +681,7 @@ class _LineupEditorState extends ConsumerState<LineupEditor> {
                           size: 14,
                           color: farbe,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                         Flexible(
                           child: Text(
                             switch (zustand) {
@@ -925,7 +926,7 @@ class _FormationChips extends StatelessWidget {
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         children: [
           for (final fm in formations)
             Padding(
@@ -1066,7 +1067,7 @@ class _Pitch extends StatelessWidget {
         height: 440,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           gradient: pitchGradient,
           // Dieselbe Haarlinie wie an jeder Karte dieser App.
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
@@ -1080,7 +1081,7 @@ class _Pitch extends StatelessWidget {
                 // seit die Kachel Gegner und Anstoß als eigene Zeilen trägt.
                 // Geholt werden sie am Rand des Rasens, nicht an der Schrift —
                 // kleiner setzen hieße, genau das aufzugeben, worum es ging.
-                padding: const EdgeInsets.fromLTRB(4, 12, 4, 10),
+                padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
                 child: Column(
                   children: [
                     for (final pos in _pitchOrder)
@@ -1272,7 +1273,7 @@ class _Slot extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 1),
       padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         color: highlight ? Colors.white.withValues(alpha: 0.18) : null,
         border: Border.all(
           color: highlight ? Colors.white : Colors.transparent,
@@ -1365,7 +1366,7 @@ class _ProjektionsBox extends StatelessWidget {
             ? 'Voraussichtlich ${formatPoints(werte.punkte)} Punkte. $grund'
             : 'Noch keine Prognose',
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             // Deckend wie die Spielerkacheln — auf dem Rasen ist alles
@@ -1560,7 +1561,7 @@ class _SpielerAufRasen extends StatelessWidget {
               ),
             ),
           if (schnitt != null) ...[
-            const SizedBox(width: 5),
+            const SizedBox(width: 4),
             Text(
               'Ø ${formatPoints(schnitt!)}',
               style: TextStyle(
@@ -1634,7 +1635,7 @@ class _SpielerAufRasen extends StatelessWidget {
                               behavior: HitTestBehavior.opaque,
                               onTap: onTausch,
                               child: Padding(
-                                padding: const EdgeInsets.all(6),
+                                padding: const EdgeInsets.all(8),
                                 child: ecke,
                               ),
                             ),
@@ -1643,20 +1644,27 @@ class _SpielerAufRasen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 4),
           // Namensschild und Zeile darunter als ein Stück: oben dunkel und
           // fett, unten eine Stufe heller.
           Container(
             // Auf Weiß braucht das Schild eine Kante, sonst verläuft es mit
             // dem Grund.
+            // **Schräg wie die Chatblasen** (12.12.2026, auf Ansage: alle
+            // Spielerkarten), flacher geneigt, weil das Schild klein ist.
             foregroundDecoration: hellBank
-                ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Theme.of(context).dividerColor),
+                ? ShapeDecoration(
+                    shape: SchraegeKante(
+                      neigung: 5,
+                      radius: 2,
+                      side: BorderSide(color: Theme.of(context).dividerColor),
+                    ),
                   )
                 : null,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+            child: ClipPath(
+              clipper: const ShapeBorderClipper(
+                shape: SchraegeKante(neigung: 5, radius: 2),
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1664,7 +1672,7 @@ class _SpielerAufRasen extends StatelessWidget {
                   Container(
                     height: 19,
                     color: schildGrund,
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -1742,7 +1750,7 @@ class _Sperrband extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
       gradient: LinearGradient(
         colors: [
@@ -1755,7 +1763,7 @@ class _Sperrband extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Icon(Icons.lock, size: 14, color: Color(0xFFFFC83D)),
-        const SizedBox(width: 7),
+        const SizedBox(width: 8),
         Text(
           'Aufstellung steht — alle Spiele laufen',
           style: TextStyle(
@@ -1984,19 +1992,19 @@ class _Bench extends ConsumerWidget {
       label: 'Freier Kaderplatz — Spieler holen',
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onOpenFreeAgency,
         child: Container(
           height: _SpielerAufRasen.hoehe,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Theme.of(context).dividerColor),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.add, size: 22, color: scheme.onSurfaceVariant),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 'Frei',
                 style: TextStyle(
@@ -2096,7 +2104,7 @@ class _PlayerPicker extends ConsumerWidget {
                         children: [
                           Flexible(child: GestufterSpielerName(p.name)),
                           if (ausfall != null) ...[
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 8),
                             AusfallZeichen(ausfall: ausfall, size: 14),
                           ],
                         ],

@@ -196,7 +196,7 @@ class _Profile extends ConsumerWidget {
                       right: -2,
                       bottom: -2,
                       child: Container(
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: scheme.primary,
                           shape: BoxShape.circle,
@@ -392,10 +392,10 @@ class _SettingTile extends StatelessWidget {
           : null,
       trailing: zaehler > 0
           ? Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: scheme.error,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 '$zaehler',
@@ -546,13 +546,13 @@ class _StatsSection extends ConsumerWidget {
               value: quote(stats.exact),
               accent: context.farben.gruen,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             _StatTile(
               label: 'Tordifferenz',
               value: quote(stats.goalDiff),
               accent: context.farben.tuerkis,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             _StatTile(
               label: 'Tendenz',
               value: quote(stats.tendency),
@@ -560,7 +560,7 @@ class _StatsSection extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         if (stats.scored > 0) ...[
           _BreakdownBar(stats: stats),
           const SizedBox(height: 8),
@@ -603,10 +603,10 @@ class _StatTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
@@ -651,7 +651,7 @@ class _BreakdownBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(8),
           child: SizedBox(
             height: 12,
             child: Row(
@@ -683,7 +683,7 @@ class _BreakdownBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 4),
                   Text(
                     '$label $count',
                     style: Theme.of(context).textTheme.labelSmall,
@@ -769,7 +769,7 @@ class _RechtlichesLink extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
         child: Text(

@@ -68,12 +68,20 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
 
   String get _leagueId => widget.league.id;
 
+  /// In der Hinrunde geöffnet, um den Reset-Draft vorzubereiten: kein
+  /// Anwesend/Abwesend — es läuft ja kein Draft.
+  late final bool _vorbereitungBeimOeffnen = rueckrundeInVorbereitung(
+    widget.league,
+  );
+
   @override
   void initState() {
     super.initState();
     _repo = ref.read(draftRepositoryProvider);
     // Anwesend im Raum → manueller Modus (hebt einen früheren Auto-Modus auf).
-    unawaited(_repo.setAutoPick(_leagueId, false));
+    if (!_vorbereitungBeimOeffnen) {
+      unawaited(_repo.setAutoPick(_leagueId, false));
+    }
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
   }
 
@@ -88,7 +96,9 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
     _ticker?.cancel();
     _tabs.dispose();
     // Raum verlassen → Auto-Modus, bis der Manager wieder beitritt.
-    unawaited(_repo.setAutoPick(_leagueId, true));
+    if (!_vorbereitungBeimOeffnen) {
+      unawaited(_repo.setAutoPick(_leagueId, true));
+    }
     super.dispose();
   }
 
@@ -190,7 +200,7 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
       inhalt: Row(
         children: [
           ClubBadge(club: player.club, iconUrl: icons[player.club], size: 44),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,13 +391,29 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
     // **Reset-Draft** (0143): Der Raum sieht nur die Picks dieser Phase und
     // die Reset-Position als Draft-Position (`managerFuerDraft`). Die echte
     // `draft_position` trägt die Duell-Paarungen und bleibt unberührt.
-    final managers = [
-      ...managerFuerDraft(managersV, league.draftPhase),
-    ]..sort((a, b) => (a.draftPosition ?? 99).compareTo(b.draftPosition ?? 99));
+    //
+    // **Rückrunde vorbereiten** (16.12.2026, 0175): In der Hinrunde zeigt der
+    // Raum schon den Reset-Draft — Board nach der aktuellen Tabelle, alle
+    // Spieler verfügbar (die Kader werden am 24.12. geleert), die
+    // Warteschlange ist bearbeitbar. Gepickt wird nichts.
+    final vorbereitung = rueckrundeInVorbereitung(league);
+    final phase = vorbereitung ? 'reset' : league.draftPhase;
+    final List<FantasyManager> managers;
+    if (vorbereitung) {
+      final folge = ref.watch(resetReihenfolgeProvider(_leagueId)) ?? const [];
+      managers = [
+        for (final (i, m) in folge.indexed) m.mitDraftPosition(i + 1),
+      ];
+    } else {
+      managers = [...managerFuerDraft(managersV, phase)]
+        ..sort(
+          (a, b) => (a.draftPosition ?? 99).compareTo(b.draftPosition ?? 99),
+        );
+    }
     final pool = poolV;
     final picks = picksDerPhase(
       picksAsync.valueOrNull ?? const <DraftPick>[],
-      league.draftPhase,
+      phase,
     );
 
     final playerById = {for (final p in pool) p.id: p};
@@ -398,7 +424,8 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
     final roster = rosterAsync.valueOrNull ?? const <RosterEntry>[];
     final mySquad = <PlayerPosition, List<FantasyPlayer>>{};
     for (final r in roster) {
-      if (r.managerId != myId) continue;
+      // Vorbereitung: Der Kader der Rückrunde ist noch leer.
+      if (vorbereitung || r.managerId != myId) continue;
       final p = playerById[r.playerId];
       if (p != null) mySquad.putIfAbsent(p.position, () => []).add(p);
     }
@@ -487,7 +514,7 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
     }
 
     // Im Reset-Draft zieht der Besitzer des Picks (0145).
-    final rechte = league.draftPhase == 'reset'
+    final rechte = phase == 'reset'
         ? (ref.watch(draftRechteProvider(_leagueId)).valueOrNull ??
               const <PickKey, String>{})
         : null;
@@ -550,6 +577,7 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
         children: [
           _StatusBanner(
             league: league,
+            vorbereitung: vorbereitung,
             current: cur,
             myTurn: myTurn,
             total: total,
@@ -633,7 +661,7 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
                   playerById: playerById,
                   managers: managers,
                   maxTeams: league.maxTeams,
-                  rounds: league.roundsThisPhase,
+                  rounds: vorbereitung ? league.rounds : league.roundsThisPhase,
                   currentManagerId: league.draftStatus == DraftStatus.drafting
                       ? cur?.userId
                       : null,
@@ -765,10 +793,10 @@ class _AutopickWarnung extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.error.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: scheme.error.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -814,11 +842,11 @@ class _AutoPickBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     if (on) {
       return Container(
-        margin: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
         decoration: BoxDecoration(
           color: context.farben.rot.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: context.farben.rot.withValues(alpha: 0.45)),
         ),
         child: Row(
@@ -845,7 +873,7 @@ class _AutoPickBar extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             FilledButton(
               onPressed: () => onChanged(false),
               child: const Text('Selbst picken'),
@@ -870,6 +898,7 @@ class _AutoPickBar extends StatelessWidget {
 class _StatusBanner extends StatelessWidget {
   const _StatusBanner({
     required this.league,
+    this.vorbereitung = false,
     required this.current,
     required this.myTurn,
     required this.total,
@@ -877,6 +906,9 @@ class _StatusBanner extends StatelessWidget {
   });
 
   final FantasyLeague league;
+
+  /// Hinrunde: Raum für den Reset-Draft, noch ohne Draft.
+  final bool vorbereitung;
   final FantasyManager? current;
   final bool myTurn;
   final int total;
@@ -885,6 +917,28 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+
+    if (vorbereitung) {
+      final t = FantasyLeague.resetTermin(league.season);
+      return _bar(
+        context,
+        scheme.surfaceContainerHighest,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.event_outlined, size: 18),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'Draft Rückrunde · nach dem Reset am ${t.day}.${t.month}.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     if (league.draftStatus == DraftStatus.done) {
       return _bar(
@@ -997,7 +1051,7 @@ class _StatusBanner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.timer_outlined, size: 16, color: timerColor),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Text(
                   clock,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -1008,7 +1062,7 @@ class _StatusBanner extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           // Wer ist dran + Phase/Runde/Pick — alles auf einen Blick.
           Expanded(
             child: Column(
@@ -1024,7 +1078,7 @@ class _StatusBanner extends StatelessWidget {
                       size: 16,
                       color: myTurn ? scheme.primary : scheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         myTurn
@@ -1253,7 +1307,7 @@ class _QueueTab extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Row(
             children: [
               Expanded(
@@ -1398,7 +1452,7 @@ class _MyTeamTab extends StatelessWidget {
                 painter: const PitchLinesPainter(mitStreifen: false),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 14,
+                    vertical: 16,
                     horizontal: 4,
                   ),
                   child: Column(
@@ -1432,7 +1486,7 @@ class _MyTeamTab extends StatelessWidget {
     if (benchSize <= 0 && overflow.isEmpty) return const SizedBox.shrink();
     final empties = (benchSize - overflow.length).clamp(0, 99);
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1459,16 +1513,16 @@ class _MyTeamTab extends StatelessWidget {
 
   Widget _benchChip(BuildContext context, PlayerPosition pos, FantasyPlayer p) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           ClubBadge(club: p.club, iconUrl: clubIcons[p.club], size: 22),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -1494,10 +1548,10 @@ class _MyTeamTab extends StatelessWidget {
   Widget _benchEmpty(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
@@ -1508,7 +1562,7 @@ class _MyTeamTab extends StatelessWidget {
             size: 18,
             color: scheme.onSurfaceVariant,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Text(
             'Bank frei',
             style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
@@ -1569,7 +1623,7 @@ class _MyTeamTab extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
               color: Colors.black38,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               p == null ? pos.short : _short(p.name).toUpperCase(),
@@ -2052,7 +2106,7 @@ class DraftBoard extends StatelessWidget {
               child: Container(width: 3, color: strich),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,

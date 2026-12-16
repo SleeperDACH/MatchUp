@@ -95,7 +95,7 @@ class MeinePicks extends ConsumerWidget {
         for (final (i, p) in meine.indexed) ...[
           if (i > 0) Divider(height: 1, color: Theme.of(context).dividerColor),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
                 if (p.gehandelt) ...[
@@ -104,7 +104,7 @@ class MeinePicks extends ConsumerWidget {
                     size: 16,
                     color: scheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                 ],
                 Expanded(
                   child: Text(
@@ -145,7 +145,7 @@ class _PickMarke extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: scheme.onSurface.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(8),
@@ -226,7 +226,7 @@ class PickKachel extends StatelessWidget {
             ? scheme.onSurface.withValues(alpha: 0.14)
             : Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
           side: BorderSide(
             color: hervor
                 ? scheme.onSurface.withValues(alpha: 0.55)
@@ -240,7 +240,7 @@ class PickKachel extends StatelessWidget {
             height: hoehe,
             width: breite,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 children: [
                   Container(

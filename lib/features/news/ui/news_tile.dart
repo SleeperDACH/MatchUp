@@ -40,7 +40,7 @@ class NewsTile extends StatelessWidget {
         onTap: () => openNews(context, item.url),
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -53,7 +53,7 @@ class NewsTile extends StatelessWidget {
                 // zwar auch am Bild. Bei den Done Deals bleibt es beim Haken:
                 // Dort ist die Zeile eine Bestätigung, kein Bericht.
                 NewsBild(url: item.imageUrl, breite: 84, hoehe: 54),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
               ],
               Expanded(
                 child: Column(

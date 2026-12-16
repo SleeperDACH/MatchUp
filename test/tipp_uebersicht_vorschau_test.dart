@@ -123,9 +123,15 @@ void main() {
     expect(find.text('3 Tipps offen'), findsOneWidget);
     expect(find.textContaining('2 von 5'), findsOneWidget);
     expect(find.text('Jetzt tippen'), findsOneWidget);
-    expect(find.text('PLATZ'), findsOneWidget, reason: 'Anzeigetafel');
-    expect(find.text('Ganze Tabelle'), findsOneWidget, reason: 'Podest');
-    expect(find.text('Liga-Chat'), findsOneWidget, reason: 'Kachel');
+    // Richtung C (16.12.2026): Wege als Leiste, „Diese Woche", leise „Saison"
+    // mit einer Zeile zur Tabelle — Tafel und Podest sind raus.
+    expect(find.text('DIESE WOCHE'), findsOneWidget);
+    // Tabelle offen in eigenen Runden (16.12.2026), keine Zeile zum Reiter.
+    expect(find.text('TABELLE'), findsOneWidget);
+    expect(find.text('SAISON'), findsNothing);
+    expect(find.text('PLATZ'), findsNothing);
+    expect(find.text('Ganze Tabelle'), findsNothing);
+    expect(find.text('LIGA-CHAT'), findsOneWidget, reason: 'Aktionsleiste');
     expect(
       find.text('Spieler einladen'),
       findsNothing,

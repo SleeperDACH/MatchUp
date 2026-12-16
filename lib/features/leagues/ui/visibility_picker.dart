@@ -49,7 +49,7 @@ class VisibilityPicker extends StatelessWidget {
           onTap: () => onChanged('public', joinPolicy),
         ),
         if (isPublic) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           OptionTile(
             icon: Icons.door_front_door_outlined,
             titel: 'Freier Eintritt',

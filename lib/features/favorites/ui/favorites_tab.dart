@@ -192,7 +192,7 @@ class _LeerHinweis extends StatelessWidget {
           children: [
             // Seit 05.12.2026 ohne grauen Erklärsatz: Symbol, Titel, Weg.
             Icon(icon, size: 52),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Text(
               titel.toUpperCase(),
               textAlign: TextAlign.center,
@@ -208,7 +208,7 @@ class _LeerHinweis extends StatelessWidget {
                 onPressed: onRetry,
                 child: const Text('Erneut laden'),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               zurAuswahl,
             ] else if (betont)
               FilledButton(
@@ -323,9 +323,9 @@ class _WappenReihe extends StatelessWidget {
           Expanded(
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+              padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
               itemCount: groups.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
                 final g = groups[i];
                 final sel = i == selected;
@@ -452,7 +452,7 @@ class _VereinsKopf extends ConsumerWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -493,7 +493,7 @@ class _VereinsKopf extends ConsumerWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Text(
                     'PLATZ',
                     style: TextStyle(
@@ -507,7 +507,7 @@ class _VereinsKopf extends ConsumerWidget {
                 ],
                 if (platz != null && liga != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Container(
                       width: 1.5,
                       height: 12,
@@ -532,7 +532,7 @@ class _VereinsKopf extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
           ],
         ],
       ),

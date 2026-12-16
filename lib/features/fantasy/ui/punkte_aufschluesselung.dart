@@ -72,7 +72,7 @@ class PunkteAufschluesselung extends StatelessWidget {
                   children: [
                     for (final l in score.breakdown)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
                           children: [
                             Expanded(child: Text(l.label)),

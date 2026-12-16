@@ -141,7 +141,7 @@ class _VereinsWahlScreenState extends ConsumerState<VereinsWahlScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const MatchUpChevron(size: 28),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   const Text(
                     'WÄHLE DEINE VEREINE',
                     style: TextStyle(
@@ -152,7 +152,7 @@ class _VereinsWahlScreenState extends ConsumerState<VereinsWahlScreen> {
                       height: 1.15,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     'Wir zeigen dir ihre Spiele, Live-Stände und News.',
                     style: TextStyle(
@@ -161,7 +161,7 @@ class _VereinsWahlScreenState extends ConsumerState<VereinsWahlScreen> {
                       height: 1.35,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   PillSelector<LeagueInfo>(
                     options: {for (final l in _ligen) l: _kurz(l)},
                     value: _liga,
@@ -184,7 +184,7 @@ class _VereinsWahlScreenState extends ConsumerState<VereinsWahlScreen> {
                   ),
                 ),
                 data: (liste) => GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 116,
                     mainAxisExtent: 104,
@@ -253,7 +253,7 @@ class _VereinKachel extends StatelessWidget {
               children: [
                 Center(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -341,7 +341,7 @@ class _Fuss extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               FilledButton(
                 onPressed: onWeiter,
                 style: FilledButton.styleFrom(

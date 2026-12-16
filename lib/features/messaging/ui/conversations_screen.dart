@@ -130,12 +130,12 @@ class ConversationsScreen extends ConsumerWidget {
                       // Nachrichten-Symbol des Startbildschirms.
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 8,
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
                           color: context.farben.rot,
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         constraints: const BoxConstraints(minWidth: 18),
                         child: Text(

@@ -254,7 +254,7 @@ class _TipBackfillScreenState extends ConsumerState<TipBackfillScreen> {
           ? null
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                 child: FilledButton(
                   onPressed: _speichert
                       ? null
@@ -290,7 +290,7 @@ class _BackfillRow extends StatelessWidget {
         : (f.hasStarted ? 'läuft / beendet' : _kickoff(f.kickoff));
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
           Row(

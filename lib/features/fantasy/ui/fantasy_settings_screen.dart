@@ -211,7 +211,7 @@ class FantasyLeagueSettingsScreen extends ConsumerWidget {
                 onTap: () => open(FantasyAdminScreen(league: l)),
               ),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           _InviteBanner(code: l.inviteCode),
 
           // --- Mein Team --------------------------------------------------
@@ -476,7 +476,7 @@ class FantasyLeagueSettingsScreen extends ConsumerWidget {
             SimpleDialogOption(
               onPressed: () => Navigator.of(ctx).pop(m),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
                     AppAvatar(
@@ -947,7 +947,7 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
               if (editable && untergrenze > _minTeams) ...[
                 const Divider(height: 1),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: _Note(
                     mitglieder == 1
                         ? 'Ein Team ist schon in der Liga — darunter geht es nicht.'
@@ -1055,7 +1055,7 @@ class _PlayoffSettingsPageState extends ConsumerState<PlayoffSettingsPage> {
         children: [
           if (!editable) _LockNote(league: widget.league, ref: ref),
           _PlayoffSummary(plan: plan),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           _CardColumn([
             _SettingRow(
               icon: Icons.emoji_events_outlined,
@@ -1134,7 +1134,7 @@ class _PlayoffSummary extends StatelessWidget {
       child: Row(
         children: [
           Icon(icon, size: 18, color: context.farben.gold),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
@@ -1394,7 +1394,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 26, 0, 8),
+      padding: const EdgeInsets.fromLTRB(0, 24, 0, 8),
       child: Row(
         children: [
           if (farbe != null) ...[
@@ -1406,7 +1406,7 @@ class _Section extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 8),
           ],
           Text(
             text.toUpperCase(),
@@ -1417,7 +1417,7 @@ class _Section extends StatelessWidget {
               letterSpacing: 1.2,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Container(
               height: 0.8,
@@ -1861,11 +1861,11 @@ class _InviteBanner extends StatelessWidget {
     return Material(
       color: Theme.of(context).cardColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: Theme.of(context).dividerColor),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: code));
           if (context.mounted) {
@@ -1875,7 +1875,7 @@ class _InviteBanner extends StatelessWidget {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Row(
             children: [
               Icon(Icons.vpn_key_outlined),

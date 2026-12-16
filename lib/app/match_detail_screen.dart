@@ -135,7 +135,7 @@ class _Header extends StatelessWidget {
         children: [
           Expanded(child: _TeamColumn(team: d.home)),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -166,7 +166,7 @@ class _Header extends StatelessWidget {
                       ),
                     ],
                   ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 if (detail.halfTime != null)
                   Text(
                     '(${detail.halfTime!.$1}:${detail.halfTime!.$2})',
@@ -263,10 +263,10 @@ class _OverviewTab extends StatelessWidget {
         children: [
           _ResultLines(detail: d),
           if (d.stadium != null || d.city != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _Location(stadium: d.stadium, city: d.city),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Text('Spielverlauf', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           _Timeline(detail: d),
@@ -298,10 +298,10 @@ class _ResultLines extends StatelessWidget {
       children: [
         for (final (label, (h, a)) in lines)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               '$label  $h:$a',
@@ -503,7 +503,7 @@ class _EventRow extends StatelessWidget {
             ),
           ];
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(children: children),
     );
   }
@@ -728,7 +728,7 @@ class PitchLineup extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 0.68,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: DecoratedBox(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -822,7 +822,7 @@ class _SideLabel extends StatelessWidget {
                   border: Border.all(color: colors.secondary, width: 1.5),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Text(
                 vereinsName(team.name),
                 style: const TextStyle(
@@ -833,7 +833,7 @@ class _SideLabel extends StatelessWidget {
                 ),
               ),
               if (formation != null && formation!.isNotEmpty) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Text(
                   formation!,
                   style: TextStyle(
@@ -960,7 +960,7 @@ class _PitchPainter extends CustomPainter {
     final m = w * 0.04;
     final rect = Rect.fromLTRB(m, m, w - m, h - m);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(6)),
+      RRect.fromRectAndRadius(rect, const Radius.circular(8)),
       line,
     );
     // Mittellinie + Mittelkreis.
@@ -1094,7 +1094,7 @@ class _TeamColumnHeader extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final inhalt = [
       TeamBadge(team: team, size: 18),
-      const SizedBox(width: 6),
+      const SizedBox(width: 8),
       Flexible(
         child: Text(
           vereinsName(team.name),
@@ -1182,10 +1182,10 @@ class _PlayerList extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 4),
               child: _SubBadge(incoming: true, size: 13),
             )
-          : const SizedBox(width: 21);
+          : const SizedBox(width: 20);
       final inhalt = <Widget>[
         nummer(p.number),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(child: name),
         marke,
       ];
@@ -1262,7 +1262,7 @@ class _StatRow extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 4),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: Row(
@@ -1349,7 +1349,7 @@ class _TableHeader extends StatelessWidget {
       fontWeight: FontWeight.bold,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       child: Row(
         children: [
           SizedBox(width: 30, child: Text('#', style: style)),
@@ -1404,7 +1404,7 @@ class _TableRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             )
           : null,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
           ZonenRang(rang: row.rank, zone: zone, fett: highlight),

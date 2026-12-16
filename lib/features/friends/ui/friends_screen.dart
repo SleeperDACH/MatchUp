@@ -115,7 +115,7 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Text(
         text,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -288,19 +288,19 @@ class _Empty extends StatelessWidget {
               size: 56,
               color: scheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             const Text(
               'Noch keine Freunde',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               'Füge Freunde per Benutzername hinzu — dann kannst du sie in '
               'Ligen einladen und ihnen schreiben.',
               textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             FilledButton(
               onPressed: onAdd,
               child: const Text('Freund hinzufügen'),

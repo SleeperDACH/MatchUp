@@ -129,7 +129,7 @@ class TabellenZeile extends StatelessWidget {
       color: eigene
           ? context.farben.gruen.withValues(alpha: 0.12)
           : Colors.transparent,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
           ZonenRang(rang: row.rank, zone: zone),

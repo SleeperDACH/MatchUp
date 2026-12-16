@@ -190,7 +190,7 @@ class _VorherigeSpieleKnopf extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Center(
         child: Material(
           color: Colors.transparent,
@@ -201,12 +201,12 @@ class _VorherigeSpieleKnopf extends StatelessWidget {
             child: SizedBox(
               height: 40,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.keyboard_arrow_up, size: 18),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     const Text(
                       'Vorherige Spiele',
                       style: TextStyle(
@@ -243,12 +243,12 @@ class _Marke extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final ton = farbe ?? scheme.onSurface;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: farbe == null
             ? scheme.surfaceContainerHighest
             : ton.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         text,
@@ -386,7 +386,7 @@ class FixtureDateHeader extends StatelessWidget {
             if (f.leagueName.toLowerCase().contains('pokal')) ?matchdayLabel(f),
           ].join(' · ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 2),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 2),
       child: Row(
         children: [
           Text(
@@ -462,7 +462,7 @@ class FixtureSectionLabel extends StatelessWidget {
               letterSpacing: 1.2,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Container(
               height: 0.8,
@@ -531,11 +531,11 @@ class TeamFixtureCard extends StatelessWidget {
           MaterialPageRoute(builder: (_) => MatchDetailScreen(fixtureId: f.id)),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           child: Row(
             children: [
               TeamBadge(team: f.home, size: 22),
-              const SizedBox(width: 9),
+              const SizedBox(width: 8),
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -573,12 +573,12 @@ class TeamFixtureCard extends StatelessWidget {
                       // „VS" statt des grauen Strichs (05.12.2026).
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
+                          horizontal: 8,
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'VS',
@@ -620,7 +620,7 @@ class TeamFixtureCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 8),
               TeamBadge(team: f.away, size: 22),
               SizedBox(
                 width: 13,

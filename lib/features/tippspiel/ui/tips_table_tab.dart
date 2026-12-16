@@ -376,7 +376,7 @@ class _TableBodyState extends ConsumerState<_TableBody> {
             onTap: () => showTipMemberProfile(context, round: round, member: m),
             child: Container(
               height: _zeilenHoehe,
-              padding: const EdgeInsets.only(left: 10, right: 10),
+              padding: const EdgeInsets.only(left: 8, right: 8),
               decoration: zeile(m.userId),
               child: _NameCell(
                 rank: currentRanks[m.userId] ?? 0,
@@ -569,7 +569,7 @@ class _NameCell extends StatelessWidget {
           fallbackText: username,
           size: 22,
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(
           // **Namen schrumpfen, sie brechen nicht ab** — man soll Leute
           // wiedererkennen; lieber eine Spur kleiner als „Spitzenr…".
@@ -586,7 +586,7 @@ class _NameCell extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Text(
           '$punkte',
           style: const TextStyle(
@@ -746,10 +746,10 @@ class _TipCell extends StatelessWidget {
           text,
           const SizedBox(height: 2),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
             decoration: BoxDecoration(
               color: points == 0 ? null : farbe.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               bonus > 0 ? '+$points ★' : '+$points',

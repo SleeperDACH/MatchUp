@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/ui/app_avatar.dart';
 import '../farben.dart';
+import '../theme.dart';
 import '../typografie.dart';
 import 'karte.dart';
 
@@ -34,37 +35,50 @@ class TafelWert {
 /// drei große Zahlen nebeneinander; darunter optional eine Zeile mit dem
 /// einen Auftrag (offene Tipps, das laufende Duell).
 class AnzeigeTafel extends StatelessWidget {
-  const AnzeigeTafel({super.key, required this.werte, this.unten});
+  const AnzeigeTafel({
+    super.key,
+    required this.werte,
+    this.unten,
+    this.kasten = true,
+  });
 
   final List<TafelWert> werte;
   final Widget? unten;
 
+  /// `false`: die Zahlen stehen ohne Fläche auf dem Grund, nur die
+  /// Haarlinien trennen sie (Fantasy-Übersicht seit 11.12.2026).
+  final bool kasten;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final linie = scheme.outlineVariant;
+    final linie = kasten
+        ? scheme.outlineVariant
+        : scheme.onSurface.withValues(alpha: 0.12);
     return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: kartenDeko(context, radius: 20),
+      clipBehavior: kasten ? Clip.antiAlias : Clip.none,
+      decoration: kasten ? kartenDeko(context, radius: 20) : null,
       child: Column(
         children: [
           if (werte.isNotEmpty)
             DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                    Colors.transparent,
-                  ],
-                ),
+                gradient: !kasten
+                    ? null
+                    : LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                          Colors.transparent,
+                        ],
+                      ),
               ),
               child: IntrinsicHeight(
                 child: Row(
                   children: [
                     for (final (i, w) in werte.indexed) ...[
-                      if (i > 0)
+                      if (i > 0 && kasten)
                         VerticalDivider(width: 1, thickness: 1, color: linie),
                       Expanded(child: TafelZahl(wert: w)),
                     ],
@@ -90,7 +104,7 @@ class TafelZahl extends StatelessWidget {
   Widget build(BuildContext context) {
     final grau = Theme.of(context).colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 12),
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 12),
       child: Column(
         children: [
           Text(
@@ -198,7 +212,7 @@ class SpieltagBalken extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(7),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: FractionallySizedBox(
                       widthFactor: hoechst <= 0
@@ -211,7 +225,7 @@ class SpieltagBalken extends StatelessWidget {
                               : (e.fuehrend
                                     ? farben.gold
                                     : scheme.onSurface.withValues(alpha: 0.28)),
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                     ),
@@ -309,7 +323,7 @@ class Podest extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(top: 8),
                 height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: kartenDeko(context, radius: 12),
                 child: Row(
                   children: [
@@ -413,7 +427,7 @@ class _Stufe extends StatelessWidget {
             size: bild,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           platz.ich ? 'Du' : platz.name,
           maxLines: 1,
@@ -423,7 +437,7 @@ class _Stufe extends StatelessWidget {
             fontWeight: platz.ich ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Container(
           height: hoehe,
           width: double.infinity,
@@ -558,12 +572,12 @@ class WegKacheln extends StatelessWidget {
                                                 alignment: Alignment.center,
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                      horizontal: 6,
+                                                      horizontal: 8,
                                                     ),
                                                 decoration: BoxDecoration(
                                                   color: context.farben.rot,
                                                   borderRadius:
-                                                      BorderRadius.circular(10),
+                                                      BorderRadius.circular(8),
                                                 ),
                                                 child: Text(
                                                   '${k.zahl}',
@@ -640,9 +654,12 @@ class Aktion {
 /// getrennt durch Haarlinien — je ein getönter Symbolkreis und ein Wort
 /// darunter. Ersetzt die einzelnen quadratischen Kacheln.
 class AktionsLeiste extends StatelessWidget {
-  const AktionsLeiste({super.key, required this.aktionen});
+  const AktionsLeiste({super.key, required this.aktionen, this.kasten = true});
 
   final List<Aktion> aktionen;
+
+  /// `false`: ohne Fläche, nur die Haarlinien zwischen den Feldern.
+  final bool kasten;
 
   @override
   Widget build(BuildContext context) {
@@ -650,14 +667,18 @@ class AktionsLeiste extends StatelessWidget {
     // Bis vier in einer Reihe; darüber gleichmäßig auf zwei Reihen verteilt
     // (5 → 3 + 2, 6 → 3 + 3, 7 → 4 + 3).
     final n = aktionen.length;
-    final erste = n <= 4 ? n : (n + 1) ~/ 2;
+    // Ohne Kasten (Richtung C): alles in einer Reihe, ohne Linien.
+    final erste = !kasten || n <= 4 ? n : (n + 1) ~/ 2;
     final reihen = [
       aktionen.take(erste).toList(),
       if (n > erste) aktionen.skip(erste).toList(),
     ];
+    final linie = kasten
+        ? scheme.outlineVariant
+        : scheme.onSurface.withValues(alpha: 0.12);
     return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: kartenDeko(context, radius: 20),
+      clipBehavior: kasten ? Clip.antiAlias : Clip.none,
+      decoration: kasten ? kartenDeko(context, radius: 20) : null,
       child: Column(
         children: [
           for (final (ri, reihe) in reihen.indexed) ...[
@@ -667,21 +688,23 @@ class AktionsLeiste extends StatelessWidget {
                 thickness: 1,
                 indent: 14,
                 endIndent: 14,
-                color: scheme.outlineVariant,
+                color: linie,
               ),
             IntrinsicHeight(
               child: Row(
                 children: [
                   for (final (i, a) in reihe.indexed) ...[
-                    if (i > 0)
+                    if (i > 0 && kasten)
                       VerticalDivider(
                         width: 1,
                         thickness: 1,
                         indent: 14,
                         endIndent: 14,
-                        color: scheme.outlineVariant,
+                        color: linie,
                       ),
-                    Expanded(child: _AktionsFeld(aktion: a)),
+                    Expanded(
+                      child: _AktionsFeld(aktion: a, klein: !kasten),
+                    ),
                   ],
                 ],
               ),
@@ -694,9 +717,12 @@ class AktionsLeiste extends StatelessWidget {
 }
 
 class _AktionsFeld extends StatelessWidget {
-  const _AktionsFeld({required this.aktion});
+  const _AktionsFeld({required this.aktion, this.klein = false});
 
   final Aktion aktion;
+
+  /// Eine Reihe ohne Kasten: Symbol 24 statt 30, weniger Luft.
+  final bool klein;
 
   @override
   Widget build(BuildContext context) {
@@ -707,7 +733,9 @@ class _AktionsFeld extends StatelessWidget {
       child: InkWell(
         onTap: aktion.onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 14, 4, 12),
+          padding: klein
+              ? const EdgeInsets.fromLTRB(2, 8, 2, 8)
+              : const EdgeInsets.fromLTRB(4, 16, 4, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -718,8 +746,8 @@ class _AktionsFeld extends StatelessWidget {
                   // Symbol allein, kräftig in Vordergrundfarbe.
                   SizedBox(
                     width: 40,
-                    height: 34,
-                    child: Icon(aktion.icon, size: 30, color: ton),
+                    height: klein ? 28 : 34,
+                    child: Icon(aktion.icon, size: klein ? 24 : 30, color: ton),
                   ),
                   if (aktion.zahl > 0)
                     Positioned(
@@ -729,10 +757,10 @@ class _AktionsFeld extends StatelessWidget {
                         constraints: const BoxConstraints(minWidth: 18),
                         height: 18,
                         alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         decoration: BoxDecoration(
                           color: farben.rot,
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: Theme.of(context).cardColor,
                             width: 2,
@@ -787,4 +815,121 @@ class _AktionsFeld extends StatelessWidget {
       ),
     );
   }
+}
+
+// Bausteine der Übersichten „Richtung C" (Fantasy und Tippspiel).
+
+/// Große Überschrift eines Bereichs der Übersicht (Richtung C).
+class BereichsTitel extends StatelessWidget {
+  const BereichsTitel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 32, 16, 12),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text.toUpperCase(),
+        style: const TextStyle(
+          fontSize: Schrift.gross,
+          fontWeight: Schrift.ueberschriftGewicht,
+          fontStyle: Schrift.ueberschriftStil,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Zeile zwischen Haarlinien: Titel, Zusatz, Pfeil — führt in die Tabelle
+/// oder klappt den Spieltag auf.
+class WegZeile extends StatelessWidget {
+  const WegZeile({
+    super.key,
+    required this.titel,
+    required this.zusatz,
+    required this.onTap,
+    this.offen,
+  });
+
+  final String titel;
+  final String zusatz;
+  final VoidCallback onTap;
+
+  /// `null`: führt woandershin (Pfeil nach rechts); sonst klappt auf.
+  final bool? offen;
+
+  @override
+  Widget build(BuildContext context) {
+    final linie = Theme.of(
+      context,
+    ).colorScheme.onSurface.withValues(alpha: 0.12);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: linie)),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              children: [
+                Text(
+                  titel,
+                  style: const TextStyle(
+                    fontSize: Schrift.text,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    zusatz,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: Schrift.text,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                AnimatedRotation(
+                  turns: offen == true ? 0.25 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: const Icon(Icons.chevron_right, size: 20),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kleine, gedämpfte Versal-Marke ohne Linie (Richtung C).
+class LeiseMarke extends StatelessWidget {
+  const LeiseMarke(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+    child: Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontSize: Schrift.label,
+        fontWeight: Schrift.ueberschriftGewicht,
+        fontStyle: Schrift.ueberschriftStil,
+        letterSpacing: 1,
+        color: MatchUpColors.gedaempft(!context.istHell),
+      ),
+    ),
+  );
 }

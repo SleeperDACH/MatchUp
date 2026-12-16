@@ -11,7 +11,11 @@ import 'package:matchup/features/fantasy/models/fantasy_models.dart';
 import 'package:matchup/features/fantasy/models/roster_move.dart';
 import 'package:matchup/features/fantasy/providers.dart';
 import 'package:matchup/features/fantasy/ui/fantasy_chat_screen.dart';
+import 'package:matchup/features/fantasy/logic/draft_rechte.dart';
+import 'package:matchup/features/fantasy/models/trade.dart';
 import 'package:matchup/features/fantasy/ui/kader_meldung.dart';
+import 'package:matchup/features/fantasy/ui/trade_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
 import 'support/schrift.dart';
@@ -77,17 +81,29 @@ final _pool = [
   _p('p6', 'Nadiem Amiri', PlayerPosition.mid, '1. FSV Mainz 05'),
 ];
 
+final _trade = TradeOffer(
+  id: 't1',
+  leagueId: 'l1',
+  fromManager: 'b',
+  toManager: 'c',
+  status: TradeStatus.accepted,
+  createdAt: _t3.subtract(const Duration(hours: 1)),
+  resolvedAt: _t3,
+  executeAfter: _jetzt.add(const Duration(days: 2)),
+);
+
 void main() {
   setUpAll(() async {
     await ladeSchrift();
     await initializeDateFormatting('de_DE');
+    // Der Chat setzt beim Öffnen die Lesemarke (SharedPreferences).
+    SharedPreferences.setMockInitialValues({});
   });
 
-  test('ohne Draft, ein Trade ist eine Meldung', () {
+  test('ohne Draft und ohne Trade — der kommt als Trade-Karte (0176)', () {
     final m = kaderMeldungen(_moves);
-    expect(m, hasLength(3), reason: 'FA, Waiver, Trade — kein Draft');
-    final trade = m.values.where((x) => x.ereignis.istTrade).toList();
-    expect(trade, hasLength(1), reason: 'zwei Seiten, eine Meldung');
+    expect(m, hasLength(2), reason: 'FA und Waiver');
+    expect(m.values.any((x) => x.ereignis.istTrade), isFalse);
     expect(m.values.every((x) => x.nachricht.isSystem), isTrue);
   });
 
@@ -146,6 +162,7 @@ void main() {
             (ref, id) => Stream.value(const [
               FantasyManager(userId: 'a', username: 'MatchUp!'),
               FantasyManager(userId: 'b', username: 'Leonardo'),
+              FantasyManager(userId: 'c', username: 'Tamara'),
             ]),
           ),
           playerPoolProvider.overrideWith((ref) async => _pool),
@@ -153,6 +170,25 @@ void main() {
           leagueRosterProvider.overrideWith(
             (ref, id) => Stream.value(const []),
           ),
+          // Ein Trade zwischen zwei anderen (b und c) — Ligasicht seit 0176,
+          // mit einem Pick auf der einen Seite.
+          leagueTradesProvider.overrideWith(
+            (ref, id) => Stream.value([_trade]),
+          ),
+          tradeDetailProvider.overrideWith(
+            (ref, id) async => (
+              trade: _trade,
+              items: const [
+                TradeItem(tradeId: 't1', giver: 'b', playerId: 'p6'),
+                TradeItem(tradeId: 't1', giver: 'c', playerId: 'p5'),
+              ],
+              picks: const [
+                TradePick(tradeId: 't1', giver: 'b', runde: 2, ursprung: 'b'),
+              ],
+            ),
+          ),
+          draftLeagueProvider.overrideWith((ref, id) => Stream.value(liga)),
+          resetPicksProvider.overrideWith((ref, id) => null),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),
@@ -164,16 +200,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.byType(KaderMeldung), findsNWidgets(3));
-    expect(find.text('@MatchUp! hat den Kader geändert.'), findsOneWidget);
-    expect(
-      find.text('@Leonardo hat einen Waiver-Antrag gewonnen.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('@MatchUp! und @Leonardo haben getauscht.'),
-      findsOneWidget,
-    );
+    expect(find.byType(KaderMeldung), findsNWidgets(2));
+    expect(find.byType(TradeCard), findsOneWidget);
+    expect(find.text('Leonardo & Tamara'), findsOneWidget);
+    expect(find.text('TAMARA BEKOMMT'), findsOneWidget);
+    expect(find.text('LEONARDO BEKOMMT'), findsOneWidget);
+    // Kopf wie bei einer Nachricht: wer, schräg in Versalien, und was.
+    expect(find.textContaining('Kader geändert'), findsOneWidget);
+    expect(find.textContaining('Waiver gewonnen'), findsOneWidget);
     expect(find.text('F. UDUOKHAI'), findsOneWidget);
     expect(find.text('ABW · FCU'), findsOneWidget);
 

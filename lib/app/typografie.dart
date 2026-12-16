@@ -74,12 +74,32 @@ abstract final class Schrift {
 /// 18 …). Ein Raster macht aus zufälligen Abständen ein System; die halbe
 /// Stufe (4) bleibt, weil zwischen einem Symbol und seiner Beschriftung acht
 /// Punkte zu viel sind.
+///
+/// **Seit dem 11.12.2026 steht der ganze Bestand auf Vielfachen von 4**
+/// (487 Werte umgestellt; Gleichstand zum 8er: 6→8, 10→8, 14→16, 18→16).
+/// 12 und 20 bleiben erlaubt — der Seitenrand ist 12. Werte unter 4 sind
+/// Feinabstände (Symbol an Text) und bleiben. `test/raster_test.dart`.
 abstract final class Abstand {
   static const halb = 4.0;
   static const s = 8.0;
   static const m = 16.0;
   static const l = 24.0;
   static const xl = 32.0;
+}
+
+/// **Die Eckenleiter** (11.12.2026, auf Ansage: „Abstände und Ecken
+/// einheitlich"). Vorher standen 15 verschiedene Radien im Code (2 bis 28).
+/// Jetzt drei Stufen, dazu Pille/Kreis (ab 20) und Striche (bis 4).
+/// Gehalten von `test/raster_test.dart`.
+abstract final class Ecke {
+  /// Chips, Marken, kleine Kacheln.
+  static const klein = 8.0;
+
+  /// Flächen in einer Karte, Eingabefelder.
+  static const mittel = 12.0;
+
+  /// Karten.
+  static const gross = 16.0;
 }
 
 /// Die Textstile der App, aus der Skala gebaut.

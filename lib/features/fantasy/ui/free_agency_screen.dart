@@ -329,7 +329,7 @@ class _FreeAgencyScreenState extends ConsumerState<FreeAgencyScreen> {
                 subtitle: Row(
                   children: [
                     PositionPill(pos: p.position),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         [
@@ -528,7 +528,7 @@ class _WaiverBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: context.farben.gold.withValues(alpha: 0.10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
           Icon(Icons.schedule_outlined, size: 18, color: context.farben.gold),

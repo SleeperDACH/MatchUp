@@ -1,9 +1,9 @@
+import '../../../app/widgets/schraege_kante.dart';
 import '../../../app/farben.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/typografie.dart';
-import '../../../app/widgets/positions_strich.dart';
 import '../logic/fantasy_scoring_engine.dart';
 import '../models/fantasy_models.dart';
 import '../providers.dart';
@@ -117,16 +117,22 @@ class SpielerKachel extends ConsumerWidget {
       duration: const Duration(milliseconds: 150),
       height: hoehe,
       width: breite,
-      padding: EdgeInsets.symmetric(horizontal: rand),
-      decoration: BoxDecoration(
+      // Die Schräge nimmt an jeder Seite gut 4 Punkte — so viel mehr Rand.
+      padding: EdgeInsets.symmetric(horizontal: rand + 4),
+      // **Schräg wie die Chatblasen** (12.12.2026, auf Ansage: „sowas auch
+      // für die ganzen Spielerkarten"). Die Position steht als Strich entlang
+      // der schrägen linken Kante.
+      decoration: ShapeDecoration(
         color: flaeche,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          // Die Kante sagt „gewählt", sonst ist es die Haarlinie aller Karten.
-          color: hervor && mitHaken
-              ? context.farben.vorne.withValues(alpha: 0.85)
-              : Theme.of(context).dividerColor,
-          width: hervor && mitHaken ? 1.5 : 1,
+        shape: SchraegeKante(
+          strich: farbe,
+          side: BorderSide(
+            // Die Kante sagt „gewählt", sonst ist es die Haarlinie aller Karten.
+            color: hervor && mitHaken
+                ? context.farben.vorne.withValues(alpha: 0.85)
+                : Theme.of(context).dividerColor,
+            width: hervor && mitHaken ? 1.5 : 1,
+          ),
         ),
       ),
       child: Row(
@@ -188,7 +194,7 @@ class SpielerKachel extends ConsumerWidget {
                     // für die Sperre, Gold für die Verletzung — dieselbe
                     // Bedeutung wie überall sonst in der App.
                     if (ausfall != null) ...[
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 4),
                       Icon(
                         ausfall.gesperrt
                             ? Icons.block_outlined
@@ -261,12 +267,9 @@ class SpielerKachel extends ConsumerWidget {
     // etwas zu tun, verspricht etwas, das es nicht gibt.
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      shape: const SchraegeKante(),
       clipBehavior: Clip.antiAlias,
-      child: PositionsStrich(
-        farbe: farbe,
-        child: onTap == null ? karte : InkWell(onTap: onTap, child: karte),
-      ),
+      child: onTap == null ? karte : InkWell(onTap: onTap, child: karte),
     );
   }
 }

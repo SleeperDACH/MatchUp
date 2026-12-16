@@ -38,7 +38,7 @@ class UserProfileScreen extends ConsumerWidget {
                   fallbackText: name,
                   size: 96,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Text(
                   name,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(

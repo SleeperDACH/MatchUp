@@ -12,6 +12,8 @@
 //
 // Aufruf (Cron oder manuell):
 //   POST /functions/v1/sync-absences
+//   POST … mit Body {"historie":"saison"}: liest zusätzlich alle Spiele der
+//   letzten 180 Tage für die Ausfall-Historie nach (einmalig, ~5 Requests).
 //
 // Ohne JWT erreichbar (--no-verify-jwt), verlangt Header `x-sync-secret`.
 
@@ -52,6 +54,44 @@ Deno.serve(async (req) => {
   );
 
   let requests = 0;
+  const body = await req.json().catch(() => ({}));
+  const voll = body?.historie === "saison";
+
+  // **Ausfall-Historie** (0173, 12.12.2026): Jeder Eintrag, den dieser Lauf
+  // sieht — auch abgeschlossene —, landet in `player_absence_history`, die nur
+  // ergänzt und nie geleert wird. `player_absences` bleibt die Liste des
+  // Jetzt; die Historie beantwortet im Profil „was hatte er, und warum gilt er
+  // wieder als fit?".
+  type Historie = {
+    id: number;
+    player_id: string;
+    kategorie: string;
+    type_id: number | null;
+    seit: string | null;
+    bis: string | null;
+    spiele_verpasst: number | null;
+    abgeschlossen: boolean;
+    zuletzt_gesehen: string;
+  };
+  const historie = new Map<number, Historie>();
+  const typIds = new Set<number>();
+  // deno-lint-ignore no-explicit-any
+  const merke = (e: any, pid: number) => {
+    if (e?.id == null || pid == null) return;
+    const alt = historie.get(e.id);
+    historie.set(e.id, {
+      id: e.id,
+      player_id: `sportmonks:${pid}`,
+      kategorie: e.category === "suspended" ? "suspended" : "injury",
+      type_id: e.type_id ?? alt?.type_id ?? null,
+      seit: e.start_date ?? alt?.seit ?? null,
+      bis: e.end_date ?? alt?.bis ?? null,
+      spiele_verpasst: e.games_missed ?? alt?.spiele_verpasst ?? null,
+      abgeschlossen: Boolean(e.completed) || (alt?.abgeschlossen ?? false),
+      zuletzt_gesehen: new Date().toISOString(),
+    });
+    if (e.type_id != null) typIds.add(e.type_id);
+  };
 
   // 1) Laufende Saison der Liga.
   const liga = await smGet(
@@ -83,11 +123,11 @@ Deno.serve(async (req) => {
   };
 
   const zeilen: Zeile[] = [];
-  const typIds = new Set<number>();
   const jetzt = new Date().toISOString();
 
   for (const t of teams?.data ?? []) {
     for (const e of t.sidelined ?? []) {
+      merke(e, e.player_id);
       // **Abgeschlossene Ausfaelle sind keine.** `completed` heisst, der
       // Spieler ist wieder da; solche Zeilen gehoeren nicht in eine Liste,
       // die „faellt aus" bedeutet.
@@ -117,7 +157,12 @@ Deno.serve(async (req) => {
   //     Ausfall — auch wenn die Vereinsliste ihn schon gesund meldet. Ein
   //     Request je 25 Spiele (meist einer).
   const schonGefunden = new Set(zeilen.map((z) => z.id));
-  const vonZeit = new Date(Date.now() - 3 * 3600_000).toISOString();
+  // Für die Ausfallliste zählen nur Spiele ab vor drei Stunden; die Historie
+  // liest zusätzlich die letzten zehn Tage mit (bzw. 180 bei `historie`).
+  const abJetzt = Date.now() - 3 * 3600_000;
+  const vonZeit = new Date(
+    Date.now() - (voll ? 180 : 10) * 86400_000,
+  ).toISOString();
   const bisZeit = new Date(Date.now() + 4 * 86400_000).toISOString();
   const { data: spiele } = await supabase
     .from("fixtures")
@@ -128,6 +173,11 @@ Deno.serve(async (req) => {
     .lte("kickoff", bisZeit);
   const spielIds = (spiele ?? []).map((f: { id: string }) =>
     f.id.replace("sportmonks:", "")
+  );
+  const aktuelleSpiele = new Set(
+    (spiele ?? [])
+      .filter((f: { kickoff: string }) => Date.parse(f.kickoff) >= abJetzt)
+      .map((f: { id: string }) => f.id.replace("sportmonks:", "")),
   );
   let ausSpielen = 0;
   for (let i = 0; i < spielIds.length; i += 25) {
@@ -142,6 +192,8 @@ Deno.serve(async (req) => {
         for (const s of f.sidelined ?? []) {
           const sl = s.sideline ?? {};
           const pid = s.player_id ?? sl.player_id;
+          merke(sl, pid);
+          if (!aktuelleSpiele.has(String(f.id))) continue;
           if (pid == null || sl.id == null || schonGefunden.has(sl.id)) {
             continue;
           }
@@ -175,6 +227,19 @@ Deno.serve(async (req) => {
   const { data: pool } = await supabase.from("players").select("id");
   const bekannt = new Set((pool ?? []).map((p: { id: string }) => p.id));
   const gefiltert = zeilen.filter((z) => bekannt.has(z.player_id));
+
+  // 3b) Historie schreiben — nur ergänzen, deshalb auch bei einer
+  //     verdächtigen Antwort unbedenklich.
+  const historieZeilen = [...historie.values()].filter((h) =>
+    bekannt.has(h.player_id)
+  );
+  let historieFehler: string | null = null;
+  for (let i = 0; i < historieZeilen.length; i += 500) {
+    const { error } = await supabase
+      .from("player_absence_history")
+      .upsert(historieZeilen.slice(i, i + 500), { onConflict: "id" });
+    if (error) historieFehler = error.message;
+  }
 
   // 4) Klartext zu neuen Typ-IDs holen. Es gibt keinen Sammelabruf, nur
   //    `/core/types/<id>` — deshalb die Tabelle, die das Ergebnis behaelt.
@@ -267,6 +332,8 @@ Deno.serve(async (req) => {
     verletzt: gefiltert.filter((z) => z.kategorie === "injury").length,
     gesperrt: gefiltert.filter((z) => z.kategorie === "suspended").length,
     ausSpielen,
+    historie: historieZeilen.length,
+    historieFehler,
     neueTypen: neueTypen.length,
     ohneDeutsch: (ohneDe ?? []).map((t: { id: number; name: string }) =>
       `${t.id} ${t.name}`

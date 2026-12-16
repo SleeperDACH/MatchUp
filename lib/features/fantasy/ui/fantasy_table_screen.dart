@@ -205,7 +205,7 @@ class _FantasyTableBodyState extends ConsumerState<FantasyTableBody> {
         ),
         if (nonePlayed)
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
               'Noch keine gewerteten Spieltage — die Bilanz startet bei 0.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -271,7 +271,7 @@ class _Marke extends StatelessWidget {
   // (Design-Ideen Punkt 3, 15.10.2026).
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 14),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
     child: Kapitelmarke(wort, obenLuft: 14, info: info),
   );
 }
@@ -316,7 +316,7 @@ class _TabellenKopf extends StatelessWidget {
       child: Text(t, style: stil, textAlign: TextAlign.end),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Row(
         children: [
           SizedBox(
@@ -396,16 +396,16 @@ class _BracketButton extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
       child: Material(
         color: context.farben.gold.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => PlayoffBracketScreen(league: league),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
                 Icon(Icons.account_tree_outlined, color: context.farben.gold),
@@ -513,14 +513,14 @@ class _TabellenZeile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: me
             ? BoxDecoration(
                 color: scheme.onSurface.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
               )
             : null,
         child: Row(
@@ -561,7 +561,7 @@ class _TabellenZeile extends StatelessWidget {
               fallbackText: m?.display,
               size: _TabellenKopf.bildBreite,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

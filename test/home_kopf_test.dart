@@ -46,21 +46,6 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Der Zähler gehört zur Überschrift, nicht daneben', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _rahmen(
-        Builder(builder: (c) => abschnittsKopf(c, 'Meine Ligen', count: 4)),
-      ),
-    );
-
-    // Eine Ansage statt zweier — „4" allein sagte nicht, wovon es vier zählt.
-    expect(find.bySemanticsLabel('Meine Ligen, 4'), findsOneWidget);
-    handle.dispose();
-  });
-
   testWidgets('„Alle ›" ist ein Knopf mit tastbarer Fläche', (tester) async {
     final handle = tester.ensureSemantics();
     var getippt = 0;

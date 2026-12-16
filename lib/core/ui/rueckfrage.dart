@@ -90,7 +90,7 @@ class RueckfrageBlatt extends StatelessWidget {
               ),
             ),
             if (text != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 text!,
                 style: TextStyle(
@@ -173,7 +173,7 @@ Future<T?> rueckfrageWahl<T>(
                 ),
               ),
               if (text != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   text,
                   style: TextStyle(
@@ -185,7 +185,7 @@ Future<T?> rueckfrageWahl<T>(
               ],
               const SizedBox(height: 24),
               for (final (i, k) in knoepfe.indexed) ...[
-                if (i > 0) const SizedBox(height: 10),
+                if (i > 0) const SizedBox(height: 8),
                 if (i == 0)
                   FilledButton(
                     onPressed: () => Navigator.of(ctx).pop(k.wert),

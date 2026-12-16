@@ -123,7 +123,7 @@ class _PriorityHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: scheme.primary.withValues(alpha: 0.10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Column(
         children: [
           Text(
@@ -194,7 +194,7 @@ class _ClaimTile extends StatelessWidget {
         children: [
           if (addPos != null) ...[
             PositionPill(pos: addPos!),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
           ],
           Expanded(
             child: Text.rich(

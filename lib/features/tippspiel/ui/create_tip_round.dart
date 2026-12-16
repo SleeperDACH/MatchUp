@@ -163,7 +163,7 @@ class _CreateTipRoundScreenState extends ConsumerState<CreateTipRoundScreen> {
                     // **Ein Feld, das man als Feld erkennt** (30.10.2026, auf
                     // Ansage): eigener Rahmen und Beschriftung statt eines
                     // grauen Beispieltexts auf der Fläche.
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: TextField(
                       controller: _name,
                       textCapitalization: TextCapitalization.words,

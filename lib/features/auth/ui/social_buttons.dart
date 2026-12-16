@@ -26,7 +26,7 @@ class SocialDivider extends StatelessWidget {
       child: Divider(color: farbe.withValues(alpha: 0.35)),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         children: [
           linie,

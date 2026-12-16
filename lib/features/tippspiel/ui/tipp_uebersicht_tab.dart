@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/farben.dart';
+import '../../../app/theme.dart';
 import '../../../app/home_tip_status.dart' show kurzeFrist;
 import '../../../app/typografie.dart';
-import '../../../app/widgets/kapitelmarke.dart';
 import '../../../app/widgets/skelett.dart';
 import '../../../app/widgets/uebersicht_bausteine.dart';
 import '../../../core/models/models.dart';
@@ -128,6 +128,7 @@ class TippUebersichtTab extends ConsumerWidget {
           ? null
           : {for (final z in ausschnitt.zeilen) z.userId: z.platz},
       mitgliederGesamt: ausschnitt?.mitglieder,
+      oben: round.istGlobal ? 3 : members.length,
       spieltagServer: spieltagServer?.zeilen,
       spieltagMitglieder: spieltagServer?.members ?? const [],
     );
@@ -149,147 +150,165 @@ class TippUebersichtTab extends ConsumerWidget {
           ref.invalidate(leagueSeasonFixturesProvider(id));
         }
       },
+      // **Aufbau wie die Fantasy-Übersicht, Richtung C** (16.12.2026, auf
+      // Ansage: „die Übersicht im Tippspiel übersichtlicher"): „Diese Woche"
+      // (offene Tipps, Spieltag), dann die Tabelle offen (global: eine Zeile
+      // in den Reiter), unten die Wege als Symbolreihe.
       child: ListView(
-        padding: const EdgeInsets.only(top: 14, bottom: 24),
+        padding: const EdgeInsets.only(top: 8, bottom: 24),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          if (daten.rang != null || daten.anstehend > 0)
+          if (daten.anstehend > 0 || daten.spieltag.isNotEmpty)
+            const BereichsTitel('Diese Woche'),
+          if (daten.anstehend > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: _Anzeigetafel(
-                daten: daten,
-                onTippen: () => reiter(TippReiter.tippen),
-              ),
-            ),
-          if (daten.spieltag.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Kapitelmarke(
-                spieltagTitel(daten.spieltagWoche!),
-                info: const (
-                  'Spieltag',
-                  'Die Punkte aller Teilnehmer aus den Spielen dieser '
-                      'Woche, laufende Spiele eingerechnet. 24 Stunden vor '
-                      'dem ersten Spiel des nächsten Spieltags beginnt die '
-                      'Anzeige wieder bei null.',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Ecke.mittel),
+                child: _TippZeile(
+                  daten: daten,
+                  onTippen: () => reiter(TippReiter.tippen),
                 ),
               ),
             ),
+          if (daten.spieltag.isNotEmpty) ...[
+            LeiseMarke(spieltagTitel(daten.spieltagWoche!)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SpieltagBalken(
                 eintraege: [
-                  for (final p in daten.spieltag)
-                    BalkenEintrag(
-                      // Im Globalen Tippspiel ist es ein Ausschnitt (erste
-                      // fünf und ich) — der Platz steht davor.
-                      name:
-                          '${round.istGlobal ? '${p.rang}. ' : ''}'
-                          '${p.ich ? 'Du' : p.mitglied.display}',
-                      wert: p.punkte.toDouble(),
-                      text: '${p.punkte}',
-                      ich: p.ich,
-                      fuehrend: p.rang == 1 && p.punkte > 0,
-                    ),
+                  for (final (i, p) in daten.spieltag.indexed)
+                    // Wie bei Fantasy: die ersten vier und ich. Im Globalen
+                    // Tippspiel ist es schon ein Ausschnitt vom Server.
+                    if (round.istGlobal || i < 4 || p.ich)
+                      BalkenEintrag(
+                        name:
+                            '${round.istGlobal ? '${p.rang}. ' : ''}'
+                            '${p.ich ? 'Du' : p.mitglied.display}',
+                        wert: p.punkte.toDouble(),
+                        text: '${p.punkte}',
+                        ich: p.ich,
+                        fuehrend: p.rang == 1 && p.punkte > 0,
+                      ),
                 ],
               ),
             ),
           ],
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            child: Kapitelmarke('Tabelle'),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Podest(
-              oben: [for (final p in daten.kurztabelle.take(3)) _podest(p)],
-              ich: daten.kurztabelle.length > 3
-                  ? _podest(daten.kurztabelle[3])
-                  : null,
+          // **Tabelle direkt** (16.12.2026, auf Ansage): in eigenen Runden
+          // steht sie offen da; im Globalen Tippspiel (Tausende) bleibt es
+          // bei der Zeile in den Tabellen-Reiter.
+          if (round.istGlobal) ...[
+            const LeiseMarke('Saison'),
+            WegZeile(
+              titel: 'Tabelle',
+              zusatz: daten.rang != null
+                  ? 'Platz ${daten.rang}/${daten.mitglieder} · '
+                        '${daten.punkte} Pkt.'
+                  : [
+                      for (final p in daten.kurztabelle.take(3))
+                        '${p.rang}. ${p.ich ? 'Du' : p.mitglied.display}',
+                    ].join(' · '),
               onTap: () => reiter(TippReiter.tabelle),
             ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            child: Kapitelmarke('Liga'),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: WegKacheln(
-              kacheln: [
-                if (round.scoring.bonusTips.isNotEmpty) ...[
-                  WegKachel(
-                    label: 'Bonustipps',
-                    icon: Icons.emoji_events_outlined,
-                    farbe: context.farben.gold,
-                    onTap: () => go(BonusTipsScreen(round: round)),
-                  ),
-                  WegKachel(
-                    label: 'Prognosen',
-                    icon: Icons.leaderboard_outlined,
-                    onTap: () => go(BonusTipsTableScreen(round: round)),
-                  ),
-                ],
-                WegKachel(
-                  label: 'Regeln',
-                  icon: Icons.rule_outlined,
-                  onTap: () => showTipRoundRules(
-                    context,
-                    round.scoring,
-                    ref.read(selectedLeagueProvider),
-                  ),
-                ),
-                if (!linked)
-                  WegKachel(
-                    label: 'Liga-Chat',
-                    icon: Icons.forum_outlined,
-                    neu: chatNeu,
-                    onTap: () => go(TipRundenChat(round: round)),
-                  ),
-              ],
+          ] else if (daten.kurztabelle.isNotEmpty) ...[
+            const LeiseMarke('Tabelle'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _Tabelle(plaetze: daten.kurztabelle),
             ),
-          ),
+          ],
+          // Die Wege stehen seit 16.12.2026 unten (auf Ansage: „Diese Woche"
+          // ist die oberste Zeile).
+          if (round.scoring.bonusTips.isNotEmpty || !linked)
+            const SizedBox(height: 16),
+          if (round.scoring.bonusTips.isNotEmpty || !linked)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+              child: AktionsLeiste(
+                kasten: false,
+                aktionen: [
+                  if (round.scoring.bonusTips.isNotEmpty) ...[
+                    Aktion(
+                      label: 'Bonustipps',
+                      icon: Icons.emoji_events_outlined,
+                      onTap: () => go(BonusTipsScreen(round: round)),
+                    ),
+                    Aktion(
+                      label: 'Prognosen',
+                      icon: Icons.leaderboard_outlined,
+                      onTap: () => go(BonusTipsTableScreen(round: round)),
+                    ),
+                  ],
+                  if (!linked)
+                    Aktion(
+                      label: 'Liga-Chat',
+                      icon: Icons.forum_outlined,
+                      neu: chatNeu,
+                      onTap: () => go(TipRundenChat(round: round)),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-/// **Die Anzeigetafel** (27.11.2026, Redesign „A + B" auf Ansage: „alles
-/// eine Farbe, so grau … wenig Abwechslung"). Oben der eigene Stand wie auf
-/// einer Stadiontafel — Platz in Gold, Spieltagspunkte in Grün —, darunter
-/// der eine Auftrag: offene Tipps mit Fortschrittsring und goldenem Knopf.
-/// Löst die „Als nächstes"-Karte und die drei Zahlen ohne Kasten ab.
-class _Anzeigetafel extends StatelessWidget {
-  const _Anzeigetafel({required this.daten, required this.onTippen});
+/// Die ganze Tabelle einer eigenen Runde: Platz, Name, Punkte — ich grün.
+class _Tabelle extends StatelessWidget {
+  const _Tabelle({required this.plaetze});
 
-  final TippUebersicht daten;
-  final VoidCallback onTippen;
+  final List<UebersichtPlatz> plaetze;
 
   @override
   Widget build(BuildContext context) {
-    final farben = context.farben;
-    final woche = daten.wochePunkte;
-    return AnzeigeTafel(
-      werte: [
-        if (daten.rang != null) ...[
-          TafelWert(
-            titel: 'PLATZ',
-            wert: '${daten.rang}',
-            zusatz: '/${daten.mitglieder}',
-            farbe: farben.gold,
+    final f = context.farben;
+    final leise = MatchUpColors.gedaempft(!context.istHell);
+    return Column(
+      children: [
+        for (final p in plaetze)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 28,
+                  child: Text(
+                    '${p.rang}.',
+                    style: TextStyle(
+                      fontSize: Schrift.text,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: p.rang == 1 ? f.gold : leise,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    p.ich ? 'Du' : p.mitglied.display,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: Schrift.text,
+                      fontWeight: p.ich ? FontWeight.w800 : FontWeight.w600,
+                      color: p.ich ? f.gruen : null,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${p.punkte}',
+                  style: TextStyle(
+                    fontSize: Schrift.text,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: p.ich ? f.gruen : null,
+                  ),
+                ),
+              ],
+            ),
           ),
-          TafelWert(titel: 'PUNKTE', wert: '${daten.punkte}'),
-          TafelWert(
-            titel: 'SPIELTAG',
-            wert: woche > 0 ? '+$woche' : '$woche',
-            farbe: woche > 0 ? farben.gruen : null,
-          ),
-        ],
       ],
-      unten: daten.anstehend > 0
-          ? _TippZeile(daten: daten, onTippen: onTippen)
-          : null,
     );
   }
 }
@@ -325,7 +344,7 @@ class _TippZeile extends StatelessWidget {
       child: InkWell(
         onTap: onTippen,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
           child: Row(
             children: [
               SizedBox(
@@ -366,7 +385,7 @@ class _TippZeile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               SizedBox(
                 height: 38,
                 child: fertig
@@ -380,7 +399,7 @@ class _TippZeile extends StatelessWidget {
                           foregroundColor: context.istHell
                               ? Colors.white
                               : Colors.black,
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           textStyle: const TextStyle(
                             fontFamily: Schrift.familie,
                             fontSize: Schrift.text,
@@ -398,17 +417,6 @@ class _TippZeile extends StatelessWidget {
     );
   }
 }
-
-PodestPlatz _podest(UebersichtPlatz p) => PodestPlatz(
-  rang: p.rang,
-  name: p.mitglied.display,
-  wertText: '${p.punkte} Pkt.',
-  seed: p.mitglied.userId,
-  ich: p.ich,
-  avatarUrl: p.mitglied.avatarUrl,
-  avatarEmoji: p.mitglied.avatarEmoji,
-  avatarColor: p.mitglied.avatarColor,
-);
 
 /// Kapitelmarke des Spieltags mit seinen Tagen, z. B. „Spieltag · 27.–30.11."
 /// — damit man sieht, welches Wochenende gerade zählt.

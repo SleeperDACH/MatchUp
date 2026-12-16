@@ -54,6 +54,28 @@ void main() {
   setUpAll(ladeSchrift);
 
   group('Liga', () {
+    test('Rückrunde in Vorbereitung: nur Hinrunde mit Reset (0175)', () {
+      expect(rueckrundeInVorbereitung(_liga()), isTrue);
+      expect(rueckrundeInVorbereitung(_liga(reset: false)), isFalse);
+      expect(
+        rueckrundeInVorbereitung(_liga(status: DraftStatus.drafting)),
+        isFalse,
+        reason: 'erster Draft läuft noch',
+      );
+      expect(
+        rueckrundeInVorbereitung(
+          _liga(status: DraftStatus.reset, phase: 'reset'),
+        ),
+        isFalse,
+        reason: 'nach dem Reset ist es der echte Raum',
+      );
+      expect(
+        rueckrundeInVorbereitung(_liga(phase: 'reset')),
+        isFalse,
+        reason: 'Reset-Draft fertig',
+      );
+    });
+
     test('Termin, Änderbarkeit, Zustände', () {
       expect(FantasyLeague.resetTermin(2026), DateTime(2026, 12, 24));
       final l = _liga();

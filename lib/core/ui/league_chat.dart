@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../app/widgets/skelett.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../app/typografie.dart';
+import '../../app/theme.dart';
+import '../../app/widgets/schraege_kante.dart';
 import '../models/chat_message.dart';
 import 'app_avatar.dart';
 
@@ -29,7 +31,12 @@ class LeagueChat extends StatefulWidget {
     this.systemBuilder,
     this.enableReply = true,
     this.neuAb,
+    this.onAutor,
   });
+
+  /// Tipp auf Bild oder Namen eines Mitglieds — etwa sein Ligaprofil mit
+  /// Team öffnen (12.12.2026, auf Ansage). `null` = nicht antippbar.
+  final void Function(String userId)? onAutor;
 
   /// user_id → Avatar-Info (Bild oder Emoji+Farbe); fehlt ein Eintrag, greift
   /// die Initiale des Namens.
@@ -208,6 +215,7 @@ class _LeagueChatState extends State<LeagueChat> {
                       myId: widget.myId,
                       extraBuilder: widget.extraBuilder,
                       systemBuilder: widget.systemBuilder,
+                      onAutor: widget.onAutor,
                       onReply: widget.enableReply
                           ? (m) => setState(() => _replyTo = m)
                           : null,
@@ -245,7 +253,10 @@ class _MessageList extends StatefulWidget {
     this.systemBuilder,
     this.neuAb,
     this.unterwegs = const {},
+    this.onAutor,
   });
+
+  final void Function(String userId)? onAutor;
 
   final Widget? Function(BuildContext, ChatMessage)? systemBuilder;
 
@@ -307,7 +318,15 @@ class _MessageListState extends State<_MessageList> {
     final rows = <Widget>[];
     DateTime? lastDay;
     var neuMarkeGesetzt = false;
-    for (final msg in widget.messages) {
+    final ms = widget.messages;
+    bool gleicherBlock(ChatMessage a, ChatMessage b) =>
+        !a.isSystem &&
+        !b.isSystem &&
+        a.userId == b.userId &&
+        DateUtils.isSameDay(a.createdAt.toLocal(), b.createdAt.toLocal()) &&
+        b.createdAt.difference(a.createdAt).inMinutes.abs() < 5;
+    for (var k = 0; k < ms.length; k++) {
+      final msg = ms[k];
       final day = DateUtils.dateOnly(msg.createdAt.toLocal());
       if (lastDay == null || day != lastDay) {
         rows.add(_DateSeparator(day: day));
@@ -348,7 +367,12 @@ class _MessageListState extends State<_MessageList> {
         message: msg,
         author: widget.names[msg.userId] ?? '?',
         avatar: widget.avatars[msg.userId],
+        onAutor: widget.onAutor == null || msg.userId == null
+            ? null
+            : () => widget.onAutor!(msg.userId!),
         isMine: isMine,
+        ersteImBlock: k == 0 || !gleicherBlock(ms[k - 1], msg),
+        letzteImBlock: k == ms.length - 1 || !gleicherBlock(msg, ms[k + 1]),
         hasReply: msg.replyTo != null,
         quotedAuthor: quoted == null
             ? null
@@ -402,7 +426,7 @@ class _NeuTrenner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
           Expanded(
@@ -450,20 +474,18 @@ class _DateSeparator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
-        ),
+    // Versal-Marke schräg wie die Kapitelmarke, ohne Kasten.
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 4),
+      child: Center(
         child: Text(
-          _label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: scheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
+          _label.toUpperCase(),
+          style: TextStyle(
+            fontSize: Schrift.label,
+            fontWeight: Schrift.ueberschriftGewicht,
+            fontStyle: Schrift.ueberschriftStil,
+            letterSpacing: 0.6,
+            color: MatchUpColors.gedaempft(!context.istHell),
           ),
         ),
       ),
@@ -486,12 +508,12 @@ class _SystemLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const ChatLigaZeichen(),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -538,6 +560,9 @@ class _MessageBubble extends StatelessWidget {
     required this.isMine,
     required this.onReply,
     this.avatar,
+    this.onAutor,
+    this.ersteImBlock = true,
+    this.letzteImBlock = true,
     this.hasReply = false,
     this.quotedAuthor,
     this.quotedBody,
@@ -547,6 +572,12 @@ class _MessageBubble extends StatelessWidget {
   final String author;
   final AvatarInfo? avatar;
   final bool isMine;
+  final VoidCallback? onAutor;
+
+  /// Blöcke: Nachrichten derselben Person kurz hintereinander. Name und Zeit
+  /// stehen über der ersten, das Bild neben der letzten.
+  final bool ersteImBlock;
+  final bool letzteImBlock;
 
   /// `null` = Antworten deaktiviert (Direktnachrichten). Das Long-Press-Menü
   /// öffnet sich trotzdem — es bleibt dann beim Kopieren.
@@ -601,73 +632,151 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final f = context.farben;
     final time = TimeOfDay.fromDateTime(message.createdAt.toLocal());
     final timeText =
         '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
+    // **Schräge Blasen** (12.12.2026, auf Ansage: „die Chatboxen so kursiv
+    // designen"): dieselbe Neigung wie Überschriften und Wortmarke. Eigene
+    // Nachrichten tragen das Grün für „ich" als Hauch, fremde die Kartenfläche.
+    final flaeche = isMine
+        ? f.gruen.withValues(alpha: 0.2)
+        : Theme.of(context).colorScheme.surfaceContainerHigh;
     final bubble = GestureDetector(
       onLongPress: () => _showActions(context),
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: EdgeInsets.only(top: ersteImBlock ? 4 : 2),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.72,
         ),
-        decoration: BoxDecoration(
-          color: isMine
-              ? scheme.primaryContainer
-              : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(14),
+        decoration: ShapeDecoration(
+          color: flaeche,
+          shape: const SchraegeKante(),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            if (!isMine)
-              Text(
-                author,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             if (hasReply) _QuotedReply(author: quotedAuthor, body: quotedBody),
-            Text(message.body),
-            const SizedBox(height: 2),
             Text(
-              timeText,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontSize: 11,
-              ),
+              message.body,
+              style: TextStyle(fontSize: Schrift.text, color: f.vorne),
             ),
           ],
         ),
       ),
     );
 
-    // Eigene Nachrichten rechts ohne Avatar; fremde links mit kleinem Avatar.
+    // Name und Zeit stehen **über** dem Block, einmal — nicht in jeder Blase.
+    final kopf = Padding(
+      padding: EdgeInsets.fromLTRB(isMine ? 0 : 4, 8, isMine ? 4 : 0, 0),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!isMine)
+            GestureDetector(
+              onTap: onAutor,
+              child: Text(
+                author.toUpperCase(),
+                style: TextStyle(
+                  fontSize: Schrift.label,
+                  fontWeight: Schrift.ueberschriftGewicht,
+                  fontStyle: Schrift.ueberschriftStil,
+                  color: f.vorne,
+                ),
+              ),
+            ),
+          if (!isMine) const SizedBox(width: 8),
+          Text(
+            timeText,
+            style: TextStyle(
+              fontSize: Schrift.label,
+              fontWeight: FontWeight.w600,
+              color: MatchUpColors.gedaempft(!context.istHell),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final spalte = Column(
+      crossAxisAlignment: isMine
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [if (ersteImBlock) kopf, bubble],
+    );
+
     if (isMine) {
-      return Align(alignment: Alignment.centerRight, child: bubble);
+      return Padding(
+        padding: const EdgeInsets.only(left: 48),
+        child: Align(alignment: Alignment.centerRight, child: spalte),
+      );
     }
+    // Fremde: Bild nur an der letzten Blase eines Blocks, sonst Platzhalter
+    // in derselben Breite, damit die Blasen bündig stehen.
     return Padding(
-      padding: const EdgeInsets.only(right: 24),
+      padding: const EdgeInsets.only(right: 48),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 5),
-            child: AppAvatar(
-              imageUrl: avatar?.url,
-              emoji: avatar?.emoji,
-              colorHex: avatar?.color,
-              fallbackText: author,
-              size: 30,
-            ),
+          SizedBox(
+            width: 32,
+            child: letzteImBlock
+                ? Semantics(
+                    button: onAutor != null,
+                    label: onAutor == null ? null : 'Profil von $author',
+                    child: GestureDetector(
+                      onTap: onAutor,
+                      behavior: HitTestBehavior.opaque,
+                      child: AppAvatar(
+                        imageUrl: avatar?.url,
+                        emoji: avatar?.emoji,
+                        colorHex: avatar?.color,
+                        fallbackText: author,
+                        size: 32,
+                      ),
+                    ),
+                  )
+                : null,
           ),
-          const SizedBox(width: 6),
-          Flexible(child: bubble),
+          const SizedBox(width: 8),
+          Flexible(child: spalte),
         ],
+      ),
+    );
+  }
+}
+
+/// **Eine einzelne Textblase** im Stil des Chats — für Text, der zu einer
+/// Karte gehört, aber als eigene Nachricht dastehen soll (die Nachricht zu
+/// einem Trade-Angebot, 12.12.2026 auf Ansage).
+class ChatTextBlase extends StatelessWidget {
+  const ChatTextBlase({super.key, required this.text, required this.mine});
+
+  final String text;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = context.farben;
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width * 0.72,
+      ),
+      decoration: ShapeDecoration(
+        color: mine
+            ? f.gruen.withValues(alpha: 0.2)
+            : Theme.of(context).colorScheme.surfaceContainerHigh,
+        shape: const SchraegeKante(),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: Schrift.text, color: f.vorne),
       ),
     );
   }
@@ -685,7 +794,7 @@ class _QuotedReply extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
       decoration: BoxDecoration(
         color: scheme.surface.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(8),
@@ -731,7 +840,7 @@ class _ReplyPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
       color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
       child: Row(
         children: [
@@ -801,7 +910,7 @@ class _Composer extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -815,14 +924,15 @@ class _Composer extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: hintText,
                   filled: true,
+                  fillColor: scheme.surfaceContainerHigh,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 20,
-                    vertical: 16,
+                    vertical: 12,
                   ),
-                  // Dezenter Rahmen; beim Fokus etwas kräftiger.
+                  // Fläche statt Rahmen, wie die Blasen.
                   enabledBorder: OutlineInputBorder(
                     borderRadius: radius,
-                    borderSide: BorderSide(color: scheme.outlineVariant),
+                    borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: radius,
@@ -838,8 +948,8 @@ class _Composer extends StatelessWidget {
               // aus dem sich etwas ableiten ließe.
               tooltip: sending ? 'Wird gesendet' : 'Senden',
               onPressed: sending ? null : onSend,
-              iconSize: 26,
-              padding: const EdgeInsets.all(14),
+              iconSize: 20,
+              padding: const EdgeInsets.all(12),
               icon: sending
                   ? const SizedBox(
                       width: 20,

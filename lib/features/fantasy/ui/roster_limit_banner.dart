@@ -22,7 +22,7 @@ class RosterLimitBanner extends StatelessWidget {
     final over = count - limit;
     return Container(
       margin: margin,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: context.farben.rot.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(12),
@@ -31,7 +31,7 @@ class RosterLimitBanner extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.warning_amber, color: context.farben.rot, size: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

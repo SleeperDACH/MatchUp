@@ -26,6 +26,7 @@
 //   POST /functions/v1/sync-predicted-lineups          → Fenster (Standard 3 Tage)
 //   POST /functions/v1/sync-predicted-lineups?days=7   → Fenster aendern
 //   POST /functions/v1/sync-predicted-lineups?fixture=sportmonks:19735196
+//   POST /functions/v1/sync-predicted-lineups?anpfiff=1  → nur 75 Min. vor Anstoß
 //
 // Ohne JWT erreichbar (--no-verify-jwt), verlangt Header `x-sync-secret`.
 
@@ -94,6 +95,10 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const tage = Number(url.searchParams.get("days") ?? VORLAUF_TAGE);
   const nurFixture = url.searchParams.get("fixture");
+  // **Fenster vor Anpfiff** (Migration 0174, alle 5 Minuten): nur Spiele mit
+  // Anstoß von 10 Minuten zurück bis 75 Minuten voraus — dort kommt die
+  // gemeldete Aufstellung an. Ohne Spiel im Fenster kein Sportmonks-Request.
+  const anpfiff = url.searchParams.get("anpfiff") === "1";
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -113,6 +118,12 @@ Deno.serve(async (req) => {
       new Date(Date.now() - NACHLAUF_STUNDEN * 3600_000).toISOString(),
     )
     .lte("kickoff", new Date(Date.now() + tage * 86400_000).toISOString());
+  if (anpfiff) q = supabase
+    .from("fixtures")
+    .select("id,kickoff,status")
+    .in("league_id", LEAGUES)
+    .gte("kickoff", new Date(Date.now() - 10 * 60_000).toISOString())
+    .lte("kickoff", new Date(Date.now() + 75 * 60_000).toISOString());
   if (nurFixture) q = supabase
     .from("fixtures").select("id,kickoff,status").eq("id", nurFixture);
 

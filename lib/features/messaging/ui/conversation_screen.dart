@@ -11,7 +11,10 @@ import '../../friends/ui/user_profile_screen.dart';
 import '../../tippspiel/providers.dart';
 import '../models/direct_message.dart';
 import '../providers.dart';
-import '../../../app/widgets/karte.dart';
+import '../../../app/farben.dart';
+import '../../../app/theme.dart';
+import '../../../app/typografie.dart';
+import '../../../app/widgets/schraege_kante.dart';
 
 /// 1:1-Direktnachrichten mit einem Nutzer. Nutzt das geteilte
 /// [LeagueChat]-Widget; die eigenen Nachrichten werden aus dem globalen
@@ -119,7 +122,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 fallbackText: partnerName,
                 size: 30,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(partnerName, overflow: TextOverflow.ellipsis),
               ),
@@ -201,13 +204,31 @@ class _LeagueInviteCardState extends ConsumerState<_LeagueInviteCard> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final leise = MatchUpColors.gedaempft(!context.istHell);
+    const knopfStil = TextStyle(
+      fontSize: Schrift.text,
+      fontWeight: Schrift.ueberschriftGewicht,
+      fontStyle: Schrift.ueberschriftStil,
+      letterSpacing: 0.4,
+    );
     final Widget action;
-    if (widget.mine) {
-      action = const Chip(label: Text('Gesendet'));
-    } else if (_joined) {
-      action = const Chip(label: Text('Beigetreten'));
+    if (widget.mine || _joined) {
+      action = Text(
+        widget.mine ? 'GESENDET' : 'BEIGETRETEN',
+        style: TextStyle(
+          fontSize: Schrift.label,
+          fontWeight: Schrift.ueberschriftGewicht,
+          fontStyle: Schrift.ueberschriftStil,
+          color: _joined ? context.farben.gruen : leise,
+        ),
+      );
     } else {
       action = FilledButton(
+        style: FilledButton.styleFrom(
+          shape: const SchraegeKante(),
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+        ),
         onPressed: _joining ? null : _join,
         child: _joining
             ? const SizedBox(
@@ -215,27 +236,41 @@ class _LeagueInviteCardState extends ConsumerState<_LeagueInviteCard> {
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Text('Beitreten'),
+            : const Text('BEITRETEN', style: knopfStil),
       );
     }
+    // **Schräg wie die Chatblasen** (12.12.2026, auf Ansage: „Liga-Einladung
+    // auch kursiv"), Titel in schrägen Versalien.
     return Container(
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.all(10),
-      // Die Einladung ist eine Karte im Chat, also Haarlinie plus Hauch aus
-      // der Ecke — getönte Fläche *und* farbige Kante waren dasselbe Signal
-      // zweimal („Eine Kante für alle Karten").
-      decoration: kartenDeko(context, hauch: scheme.primary, radius: 12),
+      margin: const EdgeInsets.only(top: 8, left: 4, right: 4),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width * 0.82,
+      ),
+      decoration: ShapeDecoration(
+        color: Theme.of(context).cardColor,
+        shape: SchraegeKante(
+          neigung: 12,
+          radius: 6,
+          side: BorderSide(color: Theme.of(context).dividerColor),
+        ),
+      ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.sports_esports_outlined, color: scheme.primary),
-          const SizedBox(width: 10),
-          const Expanded(
+          const SizedBox(width: 8),
+          const Flexible(
             child: Text(
-              'Liga-Einladung',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              'LIGA-EINLADUNG',
+              style: TextStyle(
+                fontSize: Schrift.titel,
+                fontWeight: Schrift.ueberschriftGewicht,
+                fontStyle: Schrift.ueberschriftStil,
+              ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 16),
           action,
         ],
       ),

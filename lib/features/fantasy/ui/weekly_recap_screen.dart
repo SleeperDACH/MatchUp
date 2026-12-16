@@ -408,7 +408,7 @@ class _TeamDerWoche extends StatelessWidget {
     final grau = Theme.of(context).colorScheme.onSurfaceVariant;
     return Karte(
       hauch: context.farben.gold,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -508,7 +508,7 @@ class _AwardZeile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Row(
           children: [
             Icon(icon, size: 22, color: grau),
@@ -692,7 +692,7 @@ class WeeklyRecapCard extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             if (top != null)
               _MiniLine(
                 label: 'Team der Woche',

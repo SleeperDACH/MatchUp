@@ -187,7 +187,7 @@ class _GroupTables extends ConsumerWidget {
                 _GroupHeader(label: g.label),
                 const _TableHeader(),
                 for (final r in g.rows) _TableRowTile(row: r),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
               ],
             ],
           ),
@@ -353,7 +353,7 @@ class _TableHeader extends StatelessWidget {
       fontWeight: FontWeight.bold,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       child: Row(
         children: [
           SizedBox(width: 30, child: Text('#', style: style)),
@@ -401,7 +401,7 @@ class _TableRowTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final diff = row.goalDiff;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
           ZonenRang(rang: row.rank, zone: zone),
@@ -656,7 +656,7 @@ class _DateHeader extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final label = DateFormat('EEEE, dd.MM.', 'de_DE').format(date);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
       child: Text(
         label[0].toUpperCase() + label.substring(1),
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -680,16 +680,16 @@ class _SlotWindow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final live = slot.games.any((f) => f.status == FixtureStatus.live);
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Icon(Icons.schedule, size: 14, color: scheme.onSurface),
-                const SizedBox(width: 5),
+                const SizedBox(width: 4),
                 Text(
                   DateFormat('HH:mm').format(slot.time),
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -871,8 +871,8 @@ class _SeasonFallbackBanner extends StatelessWidget {
         ? 'Torjäger der Saison $seasonName'
         : 'Torjäger der letzten Saison';
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 10, 10, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
@@ -912,7 +912,7 @@ class _ScorerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
           SizedBox(
@@ -937,7 +937,7 @@ class _ScorerTile extends StatelessWidget {
             ),
             size: 32,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

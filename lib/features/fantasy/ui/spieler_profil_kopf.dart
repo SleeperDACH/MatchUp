@@ -24,7 +24,9 @@ import '../logic/fantasy_scoring_engine.dart';
 import '../logic/naechstes_spiel.dart';
 import '../logic/saison_punkte.dart';
 import '../logic/spieler_schnitt.dart';
+import '../models/ausfall_historie.dart';
 import '../models/fantasy_models.dart';
+import '../../../app/theme.dart';
 import '../providers.dart';
 import '../../tippspiel/ui/team_badge.dart';
 import 'club_badge.dart';
@@ -81,7 +83,7 @@ class SpielerProfilKopf extends StatelessWidget {
                 colors: [ton.withValues(alpha: 0.32), Colors.transparent],
               ),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -90,7 +92,7 @@ class SpielerProfilKopf extends StatelessWidget {
             child: Column(
               children: [
                 ClubBadge(club: player.club, iconUrl: clubIcon, size: 80),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -115,7 +117,7 @@ class SpielerProfilKopf extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 4),
                     Text(
                       '${player.position.short} · ${vereinsKuerzel(player.club)}',
                       style: TextStyle(
@@ -129,7 +131,7 @@ class SpielerProfilKopf extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +188,7 @@ class SpielerProfilKopf extends StatelessWidget {
                   ],
                 ),
                 if (aktionen.isNotEmpty) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   Row(children: aktionen),
                 ],
               ],
@@ -381,7 +383,7 @@ class SpielerUebersicht extends ConsumerWidget {
               runde: letzte,
               stats: leistung,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
           ],
           if (_spielDesVereins(spiele, letzte, player.club) case final f?)
             _SpielKarte(
@@ -402,7 +404,7 @@ class SpielerUebersicht extends ConsumerWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: kommende.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (_, i) => _GegnerKarte(
                 runde: kommende[i],
                 spiel: _spielDesVereins(spiele, kommende[i], player.club),
@@ -411,9 +413,176 @@ class SpielerUebersicht extends ConsumerWidget {
             ),
           ),
         ],
+        // **Ausfälle der Saison** (12.12.2026, auf Ansage): was er hatte und
+        // warum er wieder als fit gilt.
+        AusfallHistorieAbschnitt(playerId: player.id, jetzt: jetzt),
       ],
     );
   }
+}
+
+/// **Ausfälle im Profil**: jeder Eintrag mit Zeitraum und dem Beleg, warum
+/// er vorbei ist; dazu Spiele, in deren Kader er ohne Meldung fehlte.
+class AusfallHistorieAbschnitt extends ConsumerWidget {
+  const AusfallHistorieAbschnitt({
+    super.key,
+    required this.playerId,
+    this.jetzt,
+  });
+
+  final String playerId;
+  final DateTime? jetzt;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final h = ref.watch(ausfallHistorieProvider(playerId)).valueOrNull;
+    if (h == null) return const SizedBox.shrink();
+    final nun = jetzt ?? DateTime.now();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Kapitelmarke('Ausfälle'),
+        if (h.leer)
+          Text(
+            'Keine Ausfälle erfasst.',
+            style: TextStyle(
+              fontSize: Schrift.label,
+              color: MatchUpColors.gedaempft(!context.istHell),
+            ),
+          ),
+        for (final e in h.eintraege) _AusfallZeile(e: e, jetzt: nun),
+        for (final f in _gruppiert(h.fehlspiele))
+          _HistorieZeile(
+            symbol: Icons.help_outline,
+            farbe: MatchUpColors.gedaempft(!context.istHell),
+            titel: 'Nicht im Kader',
+            zeile: f,
+            beleg: 'Keine Verletzung oder Sperre gemeldet',
+            belegFarbe: MatchUpColors.gedaempft(!context.istHell),
+          ),
+      ],
+    );
+  }
+
+  /// Aufeinanderfolgende Spieltage zusammenfassen: „11.–12. Spieltag".
+  static List<String> _gruppiert(List<Fehlspiel> f) {
+    final out = <String>[];
+    var i = 0;
+    while (i < f.length) {
+      var j = i;
+      while (j + 1 < f.length && f[j + 1].runde == f[j].runde + 1) {
+        j++;
+      }
+      out.add(
+        i == j
+            ? '${f[i].runde}. Spieltag'
+            : '${f[i].runde}.–${f[j].runde}. Spieltag',
+      );
+      i = j + 1;
+    }
+    return out;
+  }
+}
+
+class _AusfallZeile extends StatelessWidget {
+  const _AusfallZeile({required this.e, required this.jetzt});
+
+  final AusfallEintrag e;
+  final DateTime jetzt;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = context.farben;
+    final signal = e.gesperrt ? f.rot : f.gold;
+    String tag(DateTime d) =>
+        '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.';
+    final zeitraum = e.ausgewechselt
+        ? [
+            if (e.runde != null) '${e.runde}. Spieltag',
+            if (e.minute != null) '${e.minute}. Min.',
+          ].join(', ')
+        : [
+            if (e.seit != null)
+              e.bis != null
+                  ? '${tag(e.seit!)}–${tag(e.bis!)}'
+                  : 'seit ${tag(e.seit!)}',
+            if ((e.spieleVerpasst ?? 0) > 0)
+              e.spieleVerpasst == 1
+                  ? '1 Spiel verpasst'
+                  : '${e.spieleVerpasst} Spiele verpasst',
+          ].join(' · ');
+    final grund = fitGrund(e, jetzt: jetzt);
+    return _HistorieZeile(
+      symbol: e.gesperrt
+          ? Icons.block_outlined
+          : Icons.medical_services_outlined,
+      farbe: e.aktiv ? signal : MatchUpColors.gedaempft(!context.istHell),
+      titel: e.grund,
+      zeile: zeitraum,
+      beleg: grund == null ? 'Aktuell' : 'Wieder fit · $grund',
+      belegFarbe: grund == null ? signal : f.gruen,
+    );
+  }
+}
+
+class _HistorieZeile extends StatelessWidget {
+  const _HistorieZeile({
+    required this.symbol,
+    required this.farbe,
+    required this.titel,
+    required this.zeile,
+    required this.beleg,
+    required this.belegFarbe,
+  });
+
+  final IconData symbol;
+  final Color farbe;
+  final String titel;
+  final String zeile;
+  final String beleg;
+  final Color belegFarbe;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(symbol, size: 16, color: farbe),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titel,
+                style: const TextStyle(
+                  fontSize: Schrift.text,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (zeile.isNotEmpty)
+                Text(zeile, style: const TextStyle(fontSize: Schrift.label)),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  beleg,
+                  style: TextStyle(
+                    fontSize: Schrift.label,
+                    fontWeight: FontWeight.w700,
+                    color: belegFarbe,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Das Spiel seines Vereins an einem Spieltag — über die kanonische Form,
@@ -563,7 +732,7 @@ class _LeistungKarte extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Marke('Spieltag $runde'),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             children: [
               ClubBadge(club: player.club, iconUrl: clubIcon, size: 34),
@@ -651,7 +820,7 @@ class _SpielKarte extends StatelessWidget {
       child: Row(
         children: [
           TeamBadge(team: team, size: 26),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               vereinsName(team.name),
@@ -698,7 +867,7 @@ class _SpielKarte extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           zeile(spiel.home, spiel.homeScore),
           zeile(spiel.away, spiel.awayScore),
         ],
@@ -729,20 +898,20 @@ class _GegnerKarte extends StatelessWidget {
     return SizedBox(
       width: 112,
       child: Karte(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _Marke('ST $runde'),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             if (gegner == null)
               Text('spielfrei', style: TextStyle(color: grau))
             else ...[
               Row(
                 children: [
                   TeamBadge(team: gegner, size: 22),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,

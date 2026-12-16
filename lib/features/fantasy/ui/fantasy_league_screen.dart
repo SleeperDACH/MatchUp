@@ -1,4 +1,5 @@
 import '../../../app/erklaerungen.dart';
+import '../logic/reset_draft.dart';
 import '../../../app/widgets/info_knopf.dart';
 import '../../../app/farben.dart';
 import 'package:flutter/material.dart';
@@ -27,11 +28,11 @@ import 'lineup_screen.dart';
 import 'matchups_screen.dart';
 import 'trade_screen.dart';
 import 'transfers_screen.dart';
-import 'weekly_recap_screen.dart';
 import '../../../app/widgets/karte.dart';
 import 'draft_board_screen.dart';
 import '../../../app/typografie.dart';
 import '../../../app/widgets/kapitelmarke.dart';
+import 'liga_duelle_band.dart';
 import '../../../app/widgets/uebersicht_bausteine.dart';
 import '../../../core/logic/round_robin.dart';
 import '../logic/h2h_grundlage.dart';
@@ -192,26 +193,25 @@ class _OverviewTab extends ConsumerWidget {
     void go(Widget screen) =>
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
+    // Spieltagspunkte bleiben bis 24 h vor dem nächsten Spieltag beim
+    // vorigen stehen (16.12.2026, auf Ansage).
+    final balkenRunde =
+        ref.watch(fantasySpieltagspunkteRundeProvider).valueOrNull ??
+        currentRound;
     final stand = seasonRunning
-        ? _fantasyStand(context, ref, league, currentRound)
+        ? _fantasyStand(context, ref, league, balkenRunde)
         : null;
     final tippKachel = _tippKachel(context, ref, league, isAdmin);
 
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
-        // --- Kopf ----------------------------------------------------------
-        if (stand?.tafel case final tafel?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-            child: AnzeigeTafel(werte: tafel),
-          ),
         // **Ohne Duell-Kasten** (05.12.2026, auf Ansage): Das Duell steht
         // im MatchUp-Reiter direkt daneben. Hier nur noch der nächste
         // Schritt, solange keine Saison läuft (Setup, Draft, Reset).
         if (!(seasonRunning && !league.imReset && currentRound != null))
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: _NaechsterSchritt(
               league: league,
               isAdmin: isAdmin,
@@ -227,6 +227,7 @@ class _OverviewTab extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
           child: AktionsLeiste(
+            kasten: false,
             aktionen: [
               if (drafted) ...[
                 Aktion(
@@ -254,7 +255,16 @@ class _OverviewTab extends ConsumerWidget {
                   neu: league.draftStatus == DraftStatus.drafting,
                   onTap: () => go(DraftRoomScreen(league: league)),
                 ),
-              if (league.resetAktiv &&
+              // **Hinrunde: in den Raum des Reset-Drafts** (16.12.2026, auf
+              // Ansage): Board nach aktueller Tabelle und die Warteschlange
+              // schon bearbeiten. Das Board allein gibt es danach wieder.
+              if (rueckrundeInVorbereitung(league))
+                Aktion(
+                  label: 'Draft-Raum',
+                  icon: Icons.meeting_room_outlined,
+                  onTap: () => go(DraftRoomScreen(league: league)),
+                )
+              else if (league.resetAktiv &&
                   league.saisonGestartet &&
                   !(league.draftPhase == 'reset' &&
                       league.draftStatus == DraftStatus.done))
@@ -281,40 +291,49 @@ class _OverviewTab extends ConsumerWidget {
           ),
         ),
 
-        // Wochen-Recap (versteckt sich, bis es gewertete Punkte gibt).
-        if (seasonRunning)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-            child: WeeklyRecapCard(league: league),
-          ),
-
-        // --- Spieltag als Balken, Tabelle als Podest -----------------------
-        // **Dieselben Formen wie die Tippspiel-Übersicht** (05.12.2026, auf
-        // Ansage: „alles so gleich aussehend und nicht wirklich
-        // übersichtlich"). Jeder Bereich hat seine eigene Form.
+        // **Richtung C** (11.12.2026, auf Ansage gewählt aus drei Entwürfen,
+        // Artefakt „Fantasy-Übersicht – drei Entwürfe"): zwei Bereiche mit
+        // großer Überschrift statt einer Folge gleich lauter Blöcke.
+        // „Diese Woche" = Duell + Spieltagspunkte, „Saison" = Platz, Bilanz,
+        // Punkte und zwei Zeilen in Tabelle und Spieltag.
         if (seasonRunning && stand != null) ...[
+          const BereichsTitel('Diese Woche'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: KompaktDuell(league: league),
+          ),
           if (currentRound != null && stand.spieltag.isNotEmpty) ...[
-            const _Abschnittsmarke('Spieltagspunkte'),
+            LeiseMarke(
+              balkenRunde != null && balkenRunde != currentRound
+                  ? 'Spieltagspunkte · $balkenRunde. Spieltag'
+                  : 'Spieltagspunkte',
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SpieltagBalken(eintraege: stand.spieltag),
+              child: SpieltagBalken(
+                eintraege: [
+                  for (final (i, e) in stand.spieltag.indexed)
+                    if (i < 4 || e.ich) e,
+                ],
+              ),
             ),
           ],
-          const _Abschnittsmarke('Tabelle'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Podest(
-              oben: stand.oben,
-              ich: stand.ich,
-              onTap: () => DefaultTabController.of(
-                context,
-              ).animateTo(LigaReiter.tabelle),
-            ),
+          // Spielplan der Woche offen unter „Diese Woche" (16.12.2026, auf
+          // Ansage) statt als aufklappbare Zeile unter „Saison".
+          _MatchdayFixtures(league: league, leise: true),
+          // **Saison leise** (16.12.2026, auf Ansage: „der Tab mit der
+          // Saison ist viel zu präsent"). Statt großer Überschrift und drei
+          // Anzeigezahlen eine leise Marke und zwei Zeilen; Platz, Bilanz
+          // und Punkte stehen in der Tabellen-Zeile.
+          const LeiseMarke('Saison'),
+          WegZeile(
+            titel: 'Tabelle',
+            zusatz: stand.saisonKurz ?? stand.tabelleKurz,
+            onTap: () =>
+                DefaultTabController.of(context).animateTo(LigaReiter.tabelle),
           ),
-        ],
-
-        // --- Spieltag ------------------------------------------------------
-        _MatchdayFixtures(league: league),
+        ] else
+          _MatchdayFixtures(league: league),
 
         // Tippspiel aktivieren: klein ganz unten, nur für Admins.
         if (isAdmin &&
@@ -460,7 +479,7 @@ class _NaechsterSchritt extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Karte(
         hauch: context.farben.gold,
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -527,7 +546,7 @@ class _NaechsterSchritt extends ConsumerWidget {
               ),
             ],
             if (mitBalken) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               ClipRRect(
                 borderRadius: BorderRadius.circular(3),
                 child: LinearProgressIndicator(
@@ -537,7 +556,7 @@ class _NaechsterSchritt extends ConsumerWidget {
                   backgroundColor: scheme.onSurface.withValues(alpha: 0.08),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 '$belegt von $gesamt Teams',
                 style: TextStyle(
@@ -547,7 +566,7 @@ class _NaechsterSchritt extends ConsumerWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             FilledButton(
               onPressed: tun,
               style: FilledButton.styleFrom(
@@ -564,7 +583,7 @@ class _NaechsterSchritt extends ConsumerWidget {
             if (isAdmin &&
                 league.draftStatus == DraftStatus.setup &&
                 !voll) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   minimumSize: hoch,
@@ -595,7 +614,7 @@ class _Abschnittsmarke extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 14),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
     child: Kapitelmarke(text),
   );
 }
@@ -635,7 +654,6 @@ class _TippspielHinweis extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
       child: Material(
@@ -653,10 +671,6 @@ class _TippspielHinweis extends ConsumerWidget {
           child: Container(
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: scheme.outlineVariant),
-            ),
             child: Row(
               children: [
                 Icon(
@@ -664,7 +678,7 @@ class _TippspielHinweis extends ConsumerWidget {
                   size: 18,
                   color: context.farben.gold,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
                     'Ligainternes Tippspiel aktivieren',
@@ -689,15 +703,21 @@ class _TippspielHinweis extends ConsumerWidget {
 /// (`h2hGrundlage`, `h2hStandings`, `effectiveTotalsForRound`).
 class _FantasyStand {
   const _FantasyStand({
-    required this.tafel,
     required this.spieltag,
     required this.oben,
     required this.ich,
+    required this.tabelleKurz,
+    this.saisonKurz,
   });
 
-  final List<TafelWert>? tafel;
+  /// „Platz 1/12 · 9-3 · 812,4 Pkt." — der eigene Stand in einer Zeile.
+  final String? saisonKurz;
+
   final List<BalkenEintrag> spieltag;
   final List<PodestPlatz> oben;
+
+  /// „1. Du · 2. lennart · 3. Noah" für die Tabellen-Zeile.
+  final String tabelleKurz;
   final PodestPlatz? ich;
 }
 
@@ -768,8 +788,6 @@ _FantasyStand? _fantasyStand(
   }
 
   final meinIndex = standings.indexWhere((r) => r.managerId == myId);
-  final farben = context.farben;
-  final meinSpieltag = myId == null ? null : live[myId];
 
   // Spieltag: beste zuerst; der Führende gold, sobald er Punkte hat.
   final reihe = [for (final id in g.ids) (id, live[id] ?? 0.0)]
@@ -786,25 +804,18 @@ _FantasyStand? _fantasyStand(
   ];
 
   return _FantasyStand(
-    tafel: meinIndex < 0
-        ? null
-        : [
-            TafelWert(
-              titel: 'PLATZ',
-              wert: '${meinIndex + 1}',
-              zusatz: '/${standings.length}',
-              farbe: farben.gold,
-            ),
-            TafelWert(titel: 'BILANZ', wert: standings[meinIndex].nflBilanz),
-            TafelWert(
-              titel: 'SPIELTAG',
-              wert: meinSpieltag == null ? '–' : formatPoints(meinSpieltag),
-              farbe: (meinSpieltag ?? 0) > 0 ? farben.gruen : null,
-            ),
-          ],
     spieltag: spieltag,
     oben: [for (final (i, r) in standings.take(3).indexed) platz(i, r)],
     ich: meinIndex >= 3 ? platz(meinIndex, standings[meinIndex]) : null,
+    saisonKurz: meinIndex < 0
+        ? null
+        : 'Platz ${meinIndex + 1}/${standings.length} · '
+              '${standings[meinIndex].nflBilanz} · '
+              '${formatPoints(standings[meinIndex].pointsFor)} Pkt.',
+    tabelleKurz: [
+      for (final (i, r) in standings.take(3).indexed)
+        '${i + 1}. ${r.managerId == myId ? 'Du' : (byId[r.managerId]?.display ?? '?')}',
+    ].join(' · '),
   );
 }
 
@@ -876,7 +887,7 @@ class _RostersTab extends ConsumerWidget {
         // ändert.
         if (vorgemerkt.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: _VorgemerkteTradesZeile(
               anzahl: vorgemerkt.length,
               onTap: () => open(VorgemerkteTradesScreen(league: league)),
@@ -910,12 +921,12 @@ class _VorgemerkteTradesZeile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: kartenDeko(context, hauch: scheme.primary, radius: 12),
           child: Row(
             children: [
               Icon(Icons.schedule_outlined, size: 18, color: scheme.primary),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -961,13 +972,21 @@ class _VorgemerkteTradesZeile extends StatelessWidget {
 /// Der Spielplan kommt hier als [Fixture] und wird dafür auf [TeamFixture]
 /// gedreht — dieselben Felder, nur ein anderer Einstiegspunkt in dieselben
 /// Daten. Drei Darstellungen derselben Liste waren zwei zu viel.
-class _MatchdayFixtures extends ConsumerWidget {
-  const _MatchdayFixtures({required this.league});
+class _MatchdayFixtures extends ConsumerStatefulWidget {
+  const _MatchdayFixtures({required this.league, this.leise = false});
 
   final FantasyLeague league;
 
+  /// Richtung C: unter „Diese Woche" mit leiser Marke statt Kapitelmarke.
+  final bool leise;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MatchdayFixtures> createState() => _MatchdayFixturesState();
+}
+
+class _MatchdayFixturesState extends ConsumerState<_MatchdayFixtures> {
+  @override
+  Widget build(BuildContext context) {
     final round = ref.watch(fantasyCurrentRoundProvider).valueOrNull;
     final all = ref.watch(fantasySeasonFixturesProvider).valueOrNull;
     if (round == null || all == null) return const SizedBox.shrink();
@@ -993,30 +1012,22 @@ class _MatchdayFixtures extends ConsumerWidget {
         ),
     ];
 
+    final liste = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: fixturesWithDateHeaders(umgewandelt, mitWettbewerb: false),
+      ),
+    );
+    if (widget.leise) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [LeiseMarke('$round. Spieltag'), liste],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Abschnittsmarke('$round. Spieltag'),
-        // Ohne Wettbewerb: Die Marke direkt darüber sagt den Spieltag, und
-        // diese Liste zeigt nur die eine Liga der Fantasy-Runde.
-        //
-        // **Auf eigener Fläche**, wie die beiden Gruppen darüber und die
-        // Wettbewerbe im Live-Tab. Lose auf dem Grund war der Spieltag das
-        // Einzige auf dem Schirm ohne Kante und sah aus wie angehängt.
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Karte(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: fixturesWithDateHeaders(
-                umgewandelt,
-                mitWettbewerb: false,
-              ),
-            ),
-          ),
-        ),
-      ],
+      children: [_Abschnittsmarke('$round. Spieltag'), liste],
     );
   }
 }

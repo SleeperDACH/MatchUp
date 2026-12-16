@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app/league_screen.dart';
 import '../../app/match_detail_screen.dart';
 import '../fantasy/providers.dart';
+import '../fantasy/ui/fantasy_chat_screen.dart';
 import '../fantasy/ui/fantasy_league_screen.dart';
 import '../messaging/ui/conversation_screen.dart';
 import '../tippspiel/providers.dart';
@@ -35,6 +36,7 @@ Future<void> pushZielOeffnen(
             .read(fantasyLeagueRepositoryProvider)
             .fetchLeague(ziel.id);
         if (!context.mounted) return;
+        final chat = ziel.kategorie == 'liga_chat';
         navigator.push(
           MaterialPageRoute(
             builder: (_) => FantasyLeagueScreen(
@@ -47,6 +49,13 @@ Future<void> pushZielOeffnen(
             ),
           ),
         );
+        // Abgeschlossener Trade (0176): direkt in den Liga-Chat, die Liga
+        // liegt darunter — „Zurück" führt in die Liga.
+        if (chat) {
+          navigator.push(
+            MaterialPageRoute(builder: (_) => FantasyChatScreen(league: liga)),
+          );
+        }
 
       case 'tipprunde':
         final runde = await ref

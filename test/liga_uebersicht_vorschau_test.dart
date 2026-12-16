@@ -264,7 +264,10 @@ void main() {
       reason: 'heißt jetzt „Spieler"',
     );
     expect(find.text('LIGA-CHAT'), findsOneWidget);
+    // Spielplan der Woche offen unter „Diese Woche" (16.12.2026).
     expect(find.text('3. SPIELTAG'), findsOneWidget);
+    expect(find.text('DIESE WOCHE'), findsOneWidget);
+    expect(find.text('SAISON'), findsOneWidget);
 
     // **Und zwar genau einmal.** Jeder Zeitblock trug den Wettbewerb samt
     // Spieltag hinter dem Datum — bei sieben Anstoßzeiten siebenmal dieselbe

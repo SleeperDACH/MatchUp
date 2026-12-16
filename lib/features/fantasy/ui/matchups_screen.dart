@@ -439,7 +439,7 @@ class _MatchupsBodyState extends ConsumerState<MatchupsBody> {
                     jetzt: jetzt,
                   );
                   return Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                     child: MatchupBanner(
                       round: round,
                       remisGrenze: league.remisGrenze ?? 0,

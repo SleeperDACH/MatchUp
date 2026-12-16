@@ -157,7 +157,7 @@ class _EingabeBlattState extends State<EingabeBlatt> {
                 ),
               ),
               if (widget.text != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   widget.text!,
                   style: TextStyle(

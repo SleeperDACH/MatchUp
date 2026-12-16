@@ -312,7 +312,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                   // Kartengrund (`kartenDeko`). Kein farbiger Rand, kein
                   // getöntes Band — beides ist hier schon einmal gescheitert.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                     child: Container(
                       decoration: kartenDeko(context, radius: 16),
                       clipBehavior: Clip.antiAlias,
@@ -400,7 +400,7 @@ class _Kopf extends StatelessWidget {
           if (live > 0) ...[
             const SizedBox(width: 8),
             const PulsingDot(size: 8),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Text(
               live == 1 ? '1 live' : '$live live',
               style: TextStyle(
@@ -462,7 +462,7 @@ class _LigaKopf extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final farbe = leagueColor(league.id);
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, erster ? 8 : 22, 12, 6),
+      padding: EdgeInsets.fromLTRB(12, erster ? 8 : 24, 12, 8),
       child: Row(
         children: [
           LeagueLogo(
@@ -473,11 +473,11 @@ class _LigaKopf extends StatelessWidget {
               height: 20,
               decoration: BoxDecoration(
                 color: farbe,
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 8),
           // `flex: 0` ist hier der Punkt: Ein `Flexible` hat sonst flex 1 und
           // teilt sich den freien Platz **hälftig** mit dem `Expanded` der
           // Linie — der Name reserviert dann die Hälfte der Zeile, obwohl er
@@ -558,7 +558,7 @@ class _SpielZeile extends StatelessWidget {
           // die soll nicht zulasten dessen gehen, was auf den Schirm passt:
           // An einem vollen Samstag standen 3. Liga und Frauen-Bundesliga
           // sonst komplett unterhalb des Bildes.
-          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
           child: Row(
             children: [
               ClubLink(
@@ -708,14 +708,14 @@ class _WettbewerbsKacheln extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
       child: Row(
         children: [
           for (final l in Leagues.all) ...[
             Expanded(
               child: _WettbewerbsKachel(league: l, onOpen: onOpen),
             ),
-            if (l != Leagues.all.last) const SizedBox(width: 7),
+            if (l != Leagues.all.last) const SizedBox(width: 8),
           ],
         ],
       ),
@@ -742,7 +742,7 @@ class _WettbewerbsKachel extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => onOpen(league.id),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           child: Ink(
             // **Neutral wie jede Karte** (21.10.2026, auf Ansage: „an das neue
             // Design anpassen"). Vorher trug jede Kachel einen Verlauf und
@@ -751,7 +751,7 @@ class _WettbewerbsKachel extends StatelessWidget {
             // Wettbewerbs, kein Zustand; die Farbe trägt das Logo.
             decoration: kartenDeko(context, radius: 14),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -763,11 +763,11 @@ class _WettbewerbsKachel extends StatelessWidget {
                       height: 24,
                       decoration: BoxDecoration(
                         color: farbe,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     _kurzerName(league.id),
                     maxLines: 1,
@@ -904,7 +904,7 @@ class _DateStripState extends State<_DateStrip> {
                               : scheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       // Ausgewählt ist hell, nicht grün: Auf einer Tafel, deren
                       // einzige Farbe „hier läuft etwas" heißt, wäre ein grüner
                       // Kreis ein Signal ohne Anlass.
@@ -933,7 +933,7 @@ class _DateStripState extends State<_DateStrip> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 4),
                       Container(
                         width: 5,
                         height: 5,

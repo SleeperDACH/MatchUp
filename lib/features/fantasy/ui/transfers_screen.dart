@@ -11,7 +11,10 @@ import '../models/fantasy_models.dart';
 import '../models/roster_move.dart';
 import '../providers.dart';
 import 'player_profile_sheet.dart';
+import 'kader_meldung.dart';
 import 'spieler_kachel.dart';
+import '../../../app/theme.dart';
+import '../../../app/typografie.dart';
 import 'trade_screen.dart';
 
 /// **Transfers**: was bei mir ansteht, und was in der Liga passiert.
@@ -168,9 +171,9 @@ class _AntragKarte extends ConsumerWidget {
         : nachId[claim.dropPlayerId!];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
@@ -185,7 +188,7 @@ class _AntragKarte extends ConsumerWidget {
                   size: 16,
                   color: context.farben.gold,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Antrag ${claim.rank}',
@@ -208,7 +211,7 @@ class _AntragKarte extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -254,7 +257,7 @@ class _AntragKarte extends ConsumerWidget {
                 ],
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
@@ -379,7 +382,6 @@ class _VorgangsKarte extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final pool =
         ref.watch(playerPoolProvider).valueOrNull ?? const <FantasyPlayer>[];
     final nachId = {for (final p in pool) p.id: p};
@@ -388,146 +390,123 @@ class _VorgangsKarte extends ConsumerWidget {
     final manager =
         ref.watch(fantasyManagersProvider(league.id)).valueOrNull ?? const [];
     final namen = {for (final m in manager) m.userId: m.display};
+    final leise = MatchUpColors.gedaempft(!context.istHell);
 
-    Widget kachel(RosterMove m) {
-      final p = nachId[m.playerId];
-      if (p == null) return _Unbekannt(m.playerId);
-      return SpielerKachel(
-        spieler: p,
-        iconUrl: icons[p.club],
-        // Schmaler als im Trade-Angebot: Dort steht eine Kachel je Zeile,
-        // hier stehen zwei nebeneinander plus Pfeil.
-        hoehe: 42,
-        breite: 124,
-        mitHaken: false,
-        onTap: () => showPlayerProfile(
-          context,
-          league: league,
-          player: p,
-          clubIcon: icons[p.club],
-          isMine: false,
-        ),
-      );
-    }
+    void profil(FantasyPlayer p) => showPlayerProfile(
+      context,
+      league: league,
+      player: p,
+      clubIcon: icons[p.club],
+      isMine: false,
+    );
 
+    Widget spieler(RosterMove m, bool rein) => KaderSpieler(
+      spieler: nachId[m.playerId],
+      id: m.playerId,
+      rein: rein,
+      iconUrl: icons[nachId[m.playerId]?.club],
+      onTap: profil,
+    );
+
+    // **Ohne Kasten, ein Block je Vorgang** (12.12.2026, auf Ansage: „den
+    // Transfers-Feed finde ich sehr unübersichtlich"). Vorher kleine
+    // Spielerpillen mit Tauschpfeil dazwischen — wer kam und wer ging, war
+    // nur an der Pfeilrichtung zu erraten. Jetzt dieselbe Sprache wie die
+    // Kadermeldung im Chat: Wappen mit grünem Plus (Zugang) oder rotem Minus
+    // (Abgang), Name schräg, Position und Verein darunter.
     final erste = ereignis.seiten.first;
+    // Beim Trade steht „TRADE" vorn, die beiden Seiten darunter.
+    final wer = ereignis.istTrade || !mitManager
+        ? null
+        : namen[erste.managerId];
+    final was = ereignis.istTrade ? 'TRADE' : erste.bezeichnung;
 
-    // **Ein Trade steht als ein Tausch da, nicht als zwei Meldungen.** Er
-    // erzeugt je Manager einen Vorgang; nebeneinander gestellt wären das
-    // dieselbe Auskunft zweimal, spiegelverkehrt.
-    // **Kein „↔" im Text.** Rajdhani hat das Zeichen nicht; in der
-    // Vorschau stand dort ein leeres Kästchen, und auf dem Gerät hinge es an
-    // einer Schrift-Ersatzkette. Der Tauschpfeil ist ein Symbol (links im
-    // Kopf), kein Buchstabe — dieselbe Regel wie im Trade-Schirm.
-    final kopf = ereignis.istTrade
-        ? 'Trade · ${ereignis.seiten.map((v) => namen[v.managerId] ?? '?').join(' und ')}'
-        : [
-            erste.bezeichnung,
-            if (mitManager && namen[erste.managerId] != null)
-              namen[erste.managerId]!,
-          ].join(' · ');
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(16),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  ereignis.istTrade
-                      ? Icons.swap_horiz
-                      : (erste.nurAbgang ? Icons.north_east : Icons.south_west),
-                  size: 15,
-                  color: ereignis.istTrade
-                      ? scheme.onSurfaceVariant
-                      : (erste.nurAbgang
-                            ? context.farben.rot
-                            : context.farben.gruen),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    kopf,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(
-                  DateFormat('HH:mm', 'de_DE').format(ereignis.passiertAm),
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: scheme.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (ereignis.istTrade)
-              // Je Seite eine Zeile: wer bekommt was. Der Abgang der einen ist
-              // der Zugang der anderen — ihn zweimal hinzuschreiben wäre
-              // dasselbe Doppelte in klein.
-              for (final v in ereignis.seiten)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 92,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    if (wer != null) ...[
+                      Flexible(
                         child: Text(
-                          namen[v.managerId] ?? '?',
+                          wer.toUpperCase(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: scheme.onSurfaceVariant,
+                          style: const TextStyle(
+                            fontSize: Schrift.text,
+                            fontWeight: Schrift.ueberschriftGewicht,
+                            fontStyle: Schrift.ueberschriftStil,
                           ),
                         ),
                       ),
-                      Icon(
-                        Icons.south_west,
-                        size: 13,
-                        color: context.farben.gruen,
-                      ),
-                      const SizedBox(width: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [for (final m in v.rein) kachel(m)],
-                      ),
+                      const SizedBox(width: 8),
                     ],
-                  ),
-                )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (final m in erste.rein) kachel(m),
-                  if (erste.rein.isNotEmpty && erste.raus.isNotEmpty)
-                    Icon(
-                      Icons.swap_horiz,
-                      size: 18,
-                      color: scheme.onSurfaceVariant,
+                    Text(
+                      was,
+                      style: TextStyle(
+                        fontSize: wer == null ? Schrift.text : Schrift.label,
+                        fontWeight: wer == null
+                            ? Schrift.ueberschriftGewicht
+                            : FontWeight.w700,
+                        fontStyle: wer == null
+                            ? Schrift.ueberschriftStil
+                            : null,
+                        color: wer == null ? null : leise,
+                      ),
                     ),
-                  for (final m in erste.raus) kachel(m),
-                ],
+                  ],
+                ),
               ),
-          ],
-        ),
+              Text(
+                DateFormat('HH:mm', 'de_DE').format(ereignis.passiertAm),
+                style: TextStyle(
+                  fontSize: Schrift.label,
+                  fontWeight: FontWeight.w600,
+                  color: leise,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (ereignis.istTrade)
+            for (final (i, v) in ereignis.seiten.indexed) ...[
+              if (i > 0) const SizedBox(height: 12),
+              Text(
+                '${(namen[v.managerId] ?? '?').toUpperCase()} BEKOMMT',
+                style: TextStyle(
+                  fontSize: Schrift.label,
+                  fontWeight: FontWeight.w800,
+                  color: leise,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                children: [for (final m in v.rein) spieler(m, true)],
+              ),
+            ]
+          else
+            Wrap(
+              spacing: 16,
+              runSpacing: 12,
+              children: [
+                for (final m in erste.rein) spieler(m, true),
+                for (final m in erste.raus) spieler(m, false),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -549,7 +528,7 @@ class _Marke extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final f = farbe ?? scheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Row(
         children: [
           Container(width: 3, height: 13, color: f),
@@ -557,16 +536,17 @@ class _Marke extends StatelessWidget {
           Text(
             text.toUpperCase(),
             style: TextStyle(
-              fontSize: 11,
-              letterSpacing: 0.8,
-              fontWeight: FontWeight.w700,
+              fontSize: Schrift.label,
+              letterSpacing: 0.6,
+              fontWeight: Schrift.ueberschriftGewicht,
+              fontStyle: Schrift.ueberschriftStil,
               color: farbe ?? scheme.onSurfaceVariant,
             ),
           ),
           if (zahl != null) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
               decoration: BoxDecoration(
                 color: f,
                 borderRadius: BorderRadius.circular(8),
@@ -581,7 +561,7 @@ class _Marke extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Container(height: 1, color: Theme.of(context).dividerColor),
           ),
@@ -612,7 +592,7 @@ class _Leer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(32),
       child: Text(
         text,
         textAlign: TextAlign.center,

@@ -162,14 +162,14 @@ class _Kopf extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               for (var i = 0; i < schritte.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
+                if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: Semantics(
                     button: i <= weiteste && i != seite,
@@ -257,14 +257,14 @@ class _Fuss extends StatelessWidget {
         border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
       ),
       child: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (fehler != null) ...[
               FormError(text: fehler!),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
             ],
             SizedBox(
               height: 50,
@@ -280,7 +280,7 @@ class _Fuss extends StatelessWidget {
                         child: const Text('Zurück'),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                   ],
                   Expanded(
                     flex: 2,

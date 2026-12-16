@@ -66,10 +66,10 @@ class PillChip extends StatelessWidget {
       color: selected ? context.farben.auswahlFlaeche : Colors.transparent,
       // Entweder `shape` **oder** `borderRadius` — `Material` verbietet
       // beides zusammen per Assertion.
-      borderRadius: outlined ? null : BorderRadius.circular(11),
+      borderRadius: outlined ? null : BorderRadius.circular(12),
       shape: outlined
           ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(12),
               side: BorderSide(
                 color: selected
                     ? context.farben.auswahlKante
@@ -79,19 +79,19 @@ class PillChip extends StatelessWidget {
           : null,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            leading == null ? 14 : 9,
+            leading == null ? 16 : 8,
             8,
-            trailing == null ? 14 : 9,
+            trailing == null ? 16 : 8,
             8,
           ),
           child: Row(
             mainAxisSize: centered ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 6)],
+              if (leading != null) ...[leading!, const SizedBox(width: 8)],
               // Flexibel: Bei langen Beschriftungen oder großer Systemschrift
               // soll die Pille kürzen statt überzulaufen.
               Flexible(
@@ -108,7 +108,7 @@ class PillChip extends StatelessWidget {
                   ),
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
             ],
           ),
         ),
@@ -140,7 +140,7 @@ class PillSelector<T> extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [

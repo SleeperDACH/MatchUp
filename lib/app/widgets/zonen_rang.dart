@@ -52,7 +52,7 @@ class ZonenRang extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             '$rang',
@@ -80,7 +80,7 @@ class ZonenLegende extends StatelessWidget {
     if (zonen.isEmpty) return const SizedBox.shrink();
     final grau = Theme.of(context).colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
       child: Wrap(
         spacing: 14,
         runSpacing: 8,
@@ -97,7 +97,7 @@ class ZonenLegende extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Text(
                   z.name,
                   style: TextStyle(fontSize: Schrift.label, color: grau),

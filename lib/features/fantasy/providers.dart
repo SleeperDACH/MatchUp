@@ -1,3 +1,4 @@
+import 'logic/gemeldeter_kader.dart';
 import 'dart:async';
 import 'logic/wertungs_kader.dart';
 import 'logic/h2h_grundlage.dart';
@@ -30,6 +31,7 @@ import 'logic/fantasy_scoring_engine.dart';
 import 'logic/fortschreibung.dart';
 import 'logic/siegchance.dart';
 import 'models/fantasy_models.dart';
+import 'models/ausfall_historie.dart';
 import 'models/player_absence.dart';
 import 'models/roster_move.dart';
 import 'models/trade.dart';
@@ -342,6 +344,22 @@ final absencesProvider = StreamProvider<Map<String, PlayerAbsence>>((ref) {
   return ref.watch(fantasyLeagueRepositoryProvider).absencesStream();
 });
 
+/// **Ausfall-Historie eines Spielers** fürs Profil. Lädt neu, wenn sich die
+/// aktuellen Ausfälle ändern — dieselbe Klingel wie die Ausfallzeile.
+final ausfallHistorieProvider = FutureProvider.autoDispose
+    .family<AusfallHistorie?, String>((ref, playerId) async {
+      if (!AppConfig.isSupabaseConfigured) return null;
+      ref.watch(absencesProvider);
+      try {
+        return await ref
+            .read(fantasyLeagueRepositoryProvider)
+            .ausfallHistorie(playerId);
+      } catch (_) {
+        // Älterer Server ohne 0173: der Abschnitt bleibt einfach weg.
+        return null;
+      }
+    });
+
 /// **Kaderbewegungen der Liga**, jüngste zuerst (Echtzeit).
 final rosterMovesProvider = StreamProvider.family<List<RosterMove>, String>((
   ref,
@@ -527,6 +545,33 @@ final prognoseElfProvider =
       );
     });
 
+/// **Die gemeldeten Aufstellungen eines Spieltags** — für S11/Bank/X im
+/// MatchUp (`logic/gemeldeter_kader.dart`). Fragt rund um die Anstöße alle
+/// zwei Minuten nach, sonst nicht.
+final gemeldeteKaderProvider = FutureProvider.autoDispose
+    .family<GemeldeteKader, int>((ref, runde) async {
+      if (!AppConfig.isSupabaseConfigured) return GemeldeteKader.leer;
+      final season = ref.watch(fantasySeasonProvider);
+      final spiele =
+          ref.watch(fantasySeasonFixturesProvider).valueOrNull ??
+          const <Fixture>[];
+      final warte = naechsteKaderPruefung([
+        for (final f in spiele)
+          if (f.round == runde) f.kickoff,
+      ], DateTime.now());
+      if (warte != null) {
+        final t = Timer(warte, ref.invalidateSelf);
+        ref.onDispose(t.cancel);
+      }
+      final rows = await Supabase.instance.client
+          .from('predicted_lineups_v')
+          .select('club,player_id,bank,bestaetigt')
+          .eq('season', season)
+          .eq('round', runde)
+          .eq('bestaetigt', true);
+      return GemeldeteKader.ausZeilen(List<Map<String, dynamic>>.from(rows));
+    });
+
 /// **Die fortgeschriebene Elf** eines Vereins — die Rückfallebene für die
 /// Tage, an denen es noch keine Prognose gibt.
 ///
@@ -678,6 +723,37 @@ int currentFantasyRound(List<Fixture> fixtures, DateTime now) {
   }
   return runden.last; // Saison vorbei → letzter Spieltag.
 }
+
+/// **Der Spieltag der Spieltagspunkte in der Übersicht** (16.12.2026, auf
+/// Ansage: „erst 24 Stunden vor Anpfiff des nächsten Spieltags zurück auf
+/// 0"). [currentFantasyRound] springt schon an der Waiver-Frist (Montag
+/// 15:00) weiter — die Balken stünden dann bis zum Wochenende auf null.
+/// Hier bleibt der vorige Spieltag stehen, bis der nächste in 24 Stunden
+/// anfängt.
+int spieltagspunkteRunde(List<Fixture> fixtures, DateTime now) {
+  final aktuell = currentFantasyRound(fixtures, now);
+  final dieser = [
+    for (final f in fixtures)
+      if (f.round == aktuell) f.kickoff,
+  ];
+  if (dieser.isEmpty) return aktuell;
+  final erster = dieser.reduce((a, b) => a.isBefore(b) ? a : b);
+  if (!now.isBefore(erster.subtract(const Duration(hours: 24)))) {
+    return aktuell;
+  }
+  final frueher = [
+    for (final f in fixtures)
+      if (f.round < aktuell) f.round,
+  ];
+  if (frueher.isEmpty) return aktuell;
+  return frueher.reduce((a, b) => a > b ? a : b);
+}
+
+/// Provider zu [spieltagspunkteRunde].
+final fantasySpieltagspunkteRundeProvider = FutureProvider<int>((ref) async {
+  final fixtures = await ref.watch(fantasySeasonFixturesProvider.future);
+  return spieltagspunkteRunde(fixtures, DateTime.now());
+});
 
 /// **Ist der Rückblick auf [runde] veröffentlicht?** (19.10.2026, auf
 /// Ansage: „erst mit dem Umstellen auf den nächsten Spieltag").

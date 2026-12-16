@@ -2,7 +2,8 @@ import '../../../app/farben.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/typografie.dart';
-import '../../../app/widgets/karte.dart';
+import '../../../app/theme.dart';
+import '../../../app/widgets/schraege_kante.dart';
 import '../../../core/logic/vereins_kuerzel.dart';
 import '../../../core/models/chat_message.dart';
 import '../../../core/ui/league_chat.dart' show ChatLigaZeichen;
@@ -35,6 +36,9 @@ kaderMeldungen(List<RosterMove> moves) {
   final out = <String, ({ChatMessage nachricht, TransferEreignis ereignis})>{};
   for (final e in ereignisseAus(moves)) {
     if (e.weg == 'draft') continue;
+    // Trades stehen seit 0176 als Trade-Karte im Chat (mit Picks und schon
+    // beim Annehmen) — nicht noch einmal als Kaderbewegung beim Vollzug.
+    if (e.istTrade || e.seiten.any((s) => s.weg == 'trade')) continue;
     final id =
         '$kaderMeldungPraefix${e.passiertAm.microsecondsSinceEpoch}'
         ':${e.seiten.map((s) => s.managerId).join('+')}';
@@ -89,10 +93,33 @@ class KaderMeldung extends StatelessWidget {
     };
   }
 
+  /// Wer, kurz — beim Trade beide Seiten.
+  String _wer() {
+    String n(String id) => namen[id] ?? '?';
+    if (ereignis.istTrade) {
+      return '${n(ereignis.seiten[0].managerId)} & '
+          '${n(ereignis.seiten[1].managerId)}';
+    }
+    return n(ereignis.seiten.single.managerId);
+  }
+
+  /// Was, als ein Wort — leise neben dem Namen.
+  String _was() {
+    if (ereignis.istTrade) return 'Trade';
+    final s = ereignis.seiten.single;
+    return switch (s.weg) {
+      'waiver' => 'Waiver gewonnen',
+      'trade' => 'Trade',
+      'abgewandert' => 'Bundesliga verlassen',
+      _ => s.nurAbgang ? 'Abgegeben' : 'Kader geändert',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // Je Seite die Kacheln: bei einem Trade erhält jede Seite, was die andere
+    final f = context.farben;
+    final leise = MatchUpColors.gedaempft(!context.istHell);
+    // Je Seite die Spieler: bei einem Trade erhält jede Seite, was die andere
     // abgibt — die Zugänge beider Seiten sagen also alles.
     final List<({String? kopf, List<(RosterMove, bool)> kacheln})> gruppen =
         ereignis.istTrade
@@ -113,78 +140,112 @@ class KaderMeldung extends StatelessWidget {
             ),
           ];
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const ChatLigaZeichen(),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 8),
-                Text(
-                  _satz(),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  decoration: kartenDeko(context, radius: 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final (i, g) in gruppen.indexed) ...[
-                        if (i > 0) const SizedBox(height: 10),
-                        if (g.kopf != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: Text(
-                              '${g.kopf} bekommt',
-                              style: TextStyle(
-                                fontSize: Schrift.label,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurfaceVariant,
-                              ),
+    // **Wie eine Nachricht der Liga** (12.12.2026, auf Ansage: „im Ligachat
+    // sieht das trotzdem noch doof aus, wenn jemand seinen Kader geändert
+    // hat"). Vorher Satz mit @-Namen plus eigene Karte — eine dritte Form
+    // neben den schrägen Blasen. Jetzt derselbe Aufbau wie jede Nachricht:
+    // Kopf über der Blase (Manager schräg in Versalien, Art leise, Zeit),
+    // die Spieler in einer schrägen Blase, das Liga-Zeichen als Bild daneben.
+    final zeit = TimeOfDay.fromDateTime(ereignis.passiertAm.toLocal());
+    final zeitText =
+        '${zeit.hour.toString().padLeft(2, '0')}:${zeit.minute.toString().padLeft(2, '0')}';
+    // Der ganze Satz bleibt für die Vorlesehilfe.
+    return Semantics(
+      label: _satz(),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 48, top: 8, bottom: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            const SizedBox(width: 32, child: ChatLigaZeichen()),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 4),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: _wer().toUpperCase(),
+                            style: TextStyle(
+                              fontWeight: Schrift.ueberschriftGewicht,
+                              fontStyle: Schrift.ueberschriftStil,
+                              color: f.vorne,
                             ),
                           ),
-                        Wrap(
-                          spacing: 14,
-                          runSpacing: 10,
-                          children: [
-                            for (final (m, rein) in g.kacheln)
-                              _Spieler(
-                                spieler: spieler[m.playerId],
-                                id: m.playerId,
-                                rein: rein,
-                                iconUrl: clubIcons[spieler[m.playerId]?.club],
-                                onTap: onSpieler,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
+                          TextSpan(
+                            text: '  ${_was()}  $zeitText',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: leise,
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: const TextStyle(fontSize: Schrift.label),
+                    ),
                   ),
-                ),
-              ],
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    decoration: ShapeDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      shape: const SchraegeKante(),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final (i, g) in gruppen.indexed) ...[
+                          if (i > 0) const SizedBox(height: 12),
+                          if (g.kopf != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                '${g.kopf!.toUpperCase()} BEKOMMT',
+                                style: TextStyle(
+                                  fontSize: Schrift.label,
+                                  fontWeight: FontWeight.w800,
+                                  color: leise,
+                                ),
+                              ),
+                            ),
+                          Wrap(
+                            spacing: 16,
+                            runSpacing: 12,
+                            children: [
+                              for (final (m, rein) in g.kacheln)
+                                KaderSpieler(
+                                  spieler: spieler[m.playerId],
+                                  id: m.playerId,
+                                  rein: rein,
+                                  iconUrl: clubIcons[spieler[m.playerId]?.club],
+                                  onTap: onSpieler,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Ein Spieler in der Meldung: Wappen mit Plus oder Minus, Name, Position und
+/// Ein Spieler in der Meldung (auch im Transfers-Feed): Wappen mit Plus oder Minus, Name, Position und
 /// Verein.
-class _Spieler extends StatelessWidget {
-  const _Spieler({
+class KaderSpieler extends StatelessWidget {
+  const KaderSpieler({
+    super.key,
     required this.spieler,
     required this.id,
     required this.rein,
@@ -237,7 +298,7 @@ class _Spieler extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

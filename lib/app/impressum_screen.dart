@@ -13,7 +13,7 @@ class ImpressumScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 6),
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
       child: Text(
         title,
         style: textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant),

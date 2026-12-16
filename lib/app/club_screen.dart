@@ -80,7 +80,7 @@ class ClubScreen extends ConsumerWidget {
             title: Row(
               children: [
                 TeamBadge(team: team, size: 26),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     vereinsName(team.name),
@@ -202,7 +202,7 @@ class _GruppenKopf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+    padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
     child: Row(
       children: [
         Text(
@@ -258,7 +258,7 @@ class _KaderZeile extends StatelessWidget {
             ),
           ),
           if (member.captain) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Text(
               'C',
               style: TextStyle(

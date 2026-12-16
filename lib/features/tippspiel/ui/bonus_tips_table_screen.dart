@@ -75,7 +75,7 @@ class BonusTipsTableScreen extends ConsumerWidget {
                         color: Theme.of(
                           context,
                         ).colorScheme.primary.withValues(alpha: 0.10),
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(8),
                         child: Text(
                           'Die Tipps der anderen werden erst zum ersten Spieltag '
                           'sichtbar. Punkte: ${round.scoring.bonusPoints} je '
@@ -159,7 +159,7 @@ class BonusTipsTableScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TeamBadge(team: t, size: 18),
-                const SizedBox(width: 5),
+                const SizedBox(width: 4),
                 Text(t.shortName),
               ],
             ),

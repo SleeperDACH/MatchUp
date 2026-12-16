@@ -15,10 +15,11 @@ import '../core/ui/app_avatar.dart';
 import '../features/auth/providers.dart';
 import '../features/friends/providers.dart' show incomingRequestsProvider;
 import '../features/fantasy/models/fantasy_models.dart';
+import '../features/fantasy/ui/league_colors.dart';
+import '../features/fantasy/ui/liga_duelle_band.dart' show MeinDuellZeile;
 import '../features/fantasy/providers.dart';
 import '../features/fantasy/ui/create_fantasy_league.dart';
 import '../features/fantasy/ui/fantasy_league_screen.dart';
-import '../features/fantasy/ui/league_colors.dart';
 import '../features/leagues/providers.dart';
 import '../features/leagues/ui/join_by_code.dart';
 import '../features/leagues/ui/league_search_screen.dart';
@@ -37,7 +38,6 @@ import '../features/tippspiel/ui/team_badge.dart';
 import 'home_favorit_wahl.dart';
 import 'home_favorites.dart';
 import 'profile_screen.dart';
-import 'widgets/ganze_woerter.dart';
 import 'league_screen.dart';
 import 'match_detail_screen.dart';
 import 'theme.dart';
@@ -122,12 +122,12 @@ class HomeScreen extends ConsumerWidget {
               // Auswahl — sie verschwindet mit dem ersten gewählten Verein.
               const _Appear(delayMs: 40, child: FavoritWahl()),
               const _Appear(delayMs: 40, child: _NaechstesSpiel()),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               // Noch gar keine Liga (Fantasy + Tippspiel beide leer geladen):
               // statt zweier leerer Abschnitte ein großer Einstieg.
               if (_beideLeer(ref)) ...[
                 const _Appear(delayMs: 80, child: _NoLeaguesHero()),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
               ] else ...[
                 // Der Abschnitt mit Inhalt steht oben. Wer nur ein Tippspiel
                 // hat, sah sonst zuerst eine leere Ligareihe, in der nur die
@@ -149,7 +149,7 @@ class HomeScreen extends ConsumerWidget {
                       children: abschnitt,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                 ],
               ],
               // Die Abschnitte bringen ihren Abstand schon mit.
@@ -197,7 +197,6 @@ class HomeScreen extends ConsumerWidget {
       abschnittsKopf(
         context,
         'Meine Ligen',
-        count: list?.length,
         erklaerung: erklaerungFantasy,
         aktionen: [
           (
@@ -230,7 +229,7 @@ class HomeScreen extends ConsumerWidget {
         )
       else if (list == null)
         SizedBox(
-          height: kartenHoehe(context, _kKartenHoehe),
+          height: kartenHoehe(context, _kStreifenHoehe),
           child: const Skelett(),
         )
       else if (list.isEmpty)
@@ -249,17 +248,11 @@ class HomeScreen extends ConsumerWidget {
         // rechten Rand — genau die Stelle, an der man eine weitere Liga
         // vermutet. Angelegt wird über das „+" oben rechts; wer noch gar keine
         // Liga hat, sieht statt der Reihe die `_CreateRow`.
-        _Bleed(
-          hoehe: kartenHoehe(context, _kKartenHoehe),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: _kLeagueRowPad),
-            physics: const BouncingScrollPhysics(),
-            itemCount: list.length,
-            separatorBuilder: (_, _) => const SizedBox(width: _kLeagueCardGap),
-            itemBuilder: (_, i) => _FantasyLeagueCard(league: list[i]),
-          ),
-        ),
+        // **Streifen wie das Tippspiel** (11.12.2026, auf Ansage: „alles im
+        // Design von dem Tippspiel, die Farben bleiben"). Ligen, Tipprunden
+        // und das Tippspiel für alle haben jetzt dieselbe Form; was sie
+        // unterscheidet, ist allein die Farbe (Grün · Gold · Rot).
+        Column(children: [for (final l in list) _FantasyLeagueCard(league: l)]),
     ];
   }
 
@@ -274,12 +267,7 @@ class HomeScreen extends ConsumerWidget {
     final rounds = ref.watch(myRoundsProvider);
     final standalone = _standaloneRounds(ref);
     return [
-      abschnittsKopf(
-        context,
-        'Tippspiel',
-        count: standalone?.length,
-        erklaerung: erklaerungTippspiel,
-      ),
+      abschnittsKopf(context, 'Tippspiel', erklaerung: erklaerungTippspiel),
       // Dieselbe Regel wie bei den Ligen darüber: erst wenn nichts da ist.
       if (rounds.hasError && standalone == null)
         _InfoCard(
@@ -291,7 +279,7 @@ class HomeScreen extends ConsumerWidget {
         )
       else if (standalone == null)
         SizedBox(
-          height: kartenHoehe(context, _kKartenHoehe),
+          height: kartenHoehe(context, _kStreifenHoehe),
           child: const Skelett(),
         )
       else if (standalone.isEmpty)
@@ -325,12 +313,7 @@ class HomeScreen extends ConsumerWidget {
         // Was die beiden Bereiche trennt, sind Form und Farbe: Karten in
         // Grün, Streifen in Gold.
         Column(
-          children: [
-            for (final (i, r) in standalone.indexed) ...[
-              if (i > 0) const SizedBox(height: Abstand.s),
-              _TipRoundStreifen(round: r),
-            ],
-          ],
+          children: [for (final r in standalone) _TipRoundStreifen(round: r)],
         ),
     ];
   }
@@ -360,7 +343,6 @@ double minTastflaeche(BuildContext context) =>
 Widget abschnittsKopf(
   BuildContext context,
   String titel, {
-  int? count,
   String? zusatz,
   String? moreLabel,
   VoidCallback? onMore,
@@ -388,42 +370,32 @@ Widget abschnittsKopf(
       constraints: BoxConstraints(minHeight: minTastflaeche(context)),
       child: Row(
         children: [
+          // **Kein Zähler und kein „?" mehr** (11.12.2026, auf Ansage:
+          // ruhigere Köpfe). Die Erklärung öffnet ein Tipp auf den Titel; die
+          // Zahl sieht man an den Zeilen darunter.
           Flexible(
             flex: gross ? 3 : 0,
             fit: FlexFit.loose,
             child: Semantics(
               header: true,
-              label: count != null && count > 0 ? '$titel, $count' : titel,
+              button: erklaerung != null,
+              label: titel,
+              hint: erklaerung != null ? 'Erklärung anzeigen' : null,
               excludeSemantics: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(child: Text(titel.toUpperCase(), style: versalien)),
-                  if (count != null && count > 0) ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      '$count',
-                      style: versalien.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        letterSpacing: 0,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: erklaerung == null
+                    ? null
+                    : () => zeigeErklaerung(
+                        context,
+                        titel: erklaerung.titel,
+                        text: erklaerung.text,
                       ),
-                    ),
-                  ],
-                ],
+                child: Text(titel.toUpperCase(), style: versalien),
               ),
             ),
           ),
-          // Das Fragezeichen direkt hinter dem Titel: Es erklärt den Begriff,
-          // der dort steht (Punkt 3 der Nutzer-Analyse).
-          if (erklaerung != null)
-            InfoKnopf(
-              titel: erklaerung.titel,
-              text: erklaerung.text,
-              frage: true,
-              groesse: 16,
-            )
-          else
-            const SizedBox(width: 10),
+          const SizedBox(width: 8),
           if (gross)
             const Spacer()
           else
@@ -434,7 +406,7 @@ Widget abschnittsKopf(
               ),
             ),
           if (zusatz != null) ...[
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Flexible(
               flex: gross ? 2 : 0,
               fit: FlexFit.loose,
@@ -497,20 +469,23 @@ class _MehrLink extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         child: Container(
           constraints: BoxConstraints(
             minWidth: minTastflaeche(context),
             minHeight: minTastflaeche(context),
           ),
           alignment: Alignment.centerRight,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          // Dieselbe Versal-Marke wie der Kopf selbst, nur ohne Schräge —
+          // „Suchen", „Neu", „Transfers" und „Alle" sehen gleich aus.
           child: Text(
-            pfeil ? '$label ›' : label,
+            (pfeil ? '$label ›' : label).toUpperCase(),
             style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
+              fontSize: Schrift.label,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
             ),
           ),
         ),
@@ -668,7 +643,7 @@ class _NaechstesSpiel extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                         child: Row(
                           children: [
                             // Das Wettbewerbslogo ist keine Zierde: am selben Tag
@@ -678,7 +653,7 @@ class _NaechstesSpiel extends ConsumerWidget {
                               name: fixture.leagueName,
                               size: 15,
                             ),
-                            const SizedBox(width: 7),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 fixture.leagueName.toUpperCase(),
@@ -714,7 +689,7 @@ class _NaechstesSpiel extends ConsumerWidget {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                         child: Row(
                           children: [
                             Expanded(child: _HeroVerein(team: fixture.home)),
@@ -873,7 +848,7 @@ class _Marke extends StatelessWidget {
     children: [
       if (pulsiert) ...[
         PulsingDot(size: 7, color: farbe),
-        const SizedBox(width: 5),
+        const SizedBox(width: 4),
       ],
       Text(
         text,
@@ -959,7 +934,7 @@ class _FavoritenSpiele extends ConsumerWidget {
         '${DateFormat('d.', 'de_DE').format(ab)} – '
         '${DateFormat('d. MMM', 'de_DE').format(woche.englisch ? spiele.last.kickoff.toLocal() : woche.bis)}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -968,32 +943,58 @@ class _FavoritenSpiele extends ConsumerWidget {
             woche.englisch ? 'Englische Woche' : 'Mein Wochenende',
             zusatz: spanne,
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.7),
+          // **Nach Tagen gegliedert, ohne Kasten** (11.12.2026, auf Ansage:
+          // „in Freitag, Samstag und Sonntag unterteilen … dieses Box-Design
+          // loswerden"). Je Tag eine kleine Marke, darunter die Partien
+          // direkt auf dem Grund; der Tag steht damit nicht mehr in jeder
+          // Zeile.
+          for (final (i, tag) in _nachTagen(spiele).indexed) ...[
+            Padding(
+              padding: EdgeInsets.fromLTRB(4, i == 0 ? 4 : 16, 4, 4),
+              child: Text(
+                _tagesTitel(tag.first.kickoff.toLocal()),
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: Schrift.label,
+                  fontWeight: Schrift.ueberschriftGewicht,
+                  letterSpacing: 1,
+                ),
               ),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < spiele.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      color: scheme.outlineVariant.withValues(alpha: 0.6),
-                    ),
-                  _FavoritSpielZeile(fixture: spiele[i]),
-                ],
-              ],
-            ),
-          ),
+            for (final f in tag) _FavoritSpielZeile(fixture: f),
+          ],
         ],
       ),
     );
   }
+}
+
+/// Die Partien nach Kalendertag (Ortszeit), in Anstoßreihenfolge.
+List<List<TeamFixture>> _nachTagen(List<TeamFixture> spiele) {
+  final tage = <List<TeamFixture>>[];
+  DateTime? letzter;
+  for (final f in spiele) {
+    final k = f.kickoff.toLocal();
+    final tag = DateTime(k.year, k.month, k.day);
+    if (tag != letzter) {
+      tage.add([]);
+      letzter = tag;
+    }
+    tage.last.add(f);
+  }
+  return tage;
+}
+
+/// „FREITAG · 11.12.", heute mit „HEUTE" davor.
+String _tagesTitel(DateTime tag) {
+  final jetzt = DateTime.now();
+  final heute =
+      tag.year == jetzt.year &&
+      tag.month == jetzt.month &&
+      tag.day == jetzt.day;
+  final wochentag = DateFormat('EEEE', 'de_DE').format(tag).toUpperCase();
+  final datum = DateFormat('d.M.', 'de_DE').format(tag);
+  return heute ? 'HEUTE · $wochentag · $datum' : '$wochentag · $datum';
 }
 
 /// Eine Partie: Wettbewerbslogo, beide Wappen, beide Kurznamen, rechts die
@@ -1047,7 +1048,7 @@ class _FavoritSpielZeile extends StatelessWidget {
             // Apples 44 und hätten Androids 48 wieder verfehlt.
             constraints: BoxConstraints(minHeight: minTastflaeche(context)),
             alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             child: Row(
               children: [
                 SizedBox(
@@ -1060,7 +1061,7 @@ class _FavoritSpielZeile extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 TeamBadge(team: fixture.home, size: 20),
-                const SizedBox(width: 7),
+                const SizedBox(width: 8),
                 // Ausgeschriebene Namen: die Kurzformen („ENE", „HAN") sagen
                 // ohne Tabellenkontext wenig. Zwei Zeilen erlaubt, damit
                 // „Borussia Mönchengladbach" nicht zu „Borussia M…" wird.
@@ -1085,15 +1086,7 @@ class _FavoritSpielZeile extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        tag,
-                        style: TextStyle(
-                          color: scheme.onSurfaceVariant,
-                          fontSize: Schrift.label,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                        ),
-                      ),
+                      // Der Tag steht seit dem 11.12.2026 über der Gruppe.
                       Text(
                         fixture.hasScore
                             ? '${fixture.homeScore}:${fixture.awayScore}'
@@ -1125,7 +1118,7 @@ class _FavoritSpielZeile extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 7),
+                const SizedBox(width: 8),
                 TeamBadge(team: fixture.away, size: 20),
               ],
             ),
@@ -1195,7 +1188,7 @@ class _NewsSection extends ConsumerWidget {
                 children: [
                   for (final n in shown) ...[
                     _NewsCard(item: n),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                   ],
                   _MehrNews(onTap: () => _openList(context)),
                 ],
@@ -1270,7 +1263,7 @@ class _NewsCard extends StatelessWidget {
                         fontSize: Schrift.titel,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         Icon(
@@ -1278,7 +1271,7 @@ class _NewsCard extends StatelessWidget {
                           size: 12,
                           color: scheme.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             meta,
@@ -1318,7 +1311,7 @@ class _MehrNews extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1423,11 +1416,11 @@ class _CreateRow extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => showCreateOrJoin(context, ref),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               color: farbe.withValues(alpha: 0.06),
               border: Border.all(color: farbe.withValues(alpha: 0.30)),
             ),
@@ -1439,11 +1432,11 @@ class _CreateRow extends ConsumerWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: farbe.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(Icons.add, size: 20, color: farbe),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1497,118 +1490,10 @@ TextScaler kartenSkala(BuildContext context) =>
 double kartenHoehe(BuildContext context, double basis) =>
     basis * (kartenSkala(context).scale(14) / 14);
 
-/// Höhe der Karten im Querlauf — für Ligen **und** Tipprunden, denn seit
-/// beide ihren Sockel verloren haben, tragen sie dasselbe: Marke, Name,
-/// Untertitel. Auch der Ladeplatz rechnet damit, damit die Reihe beim
-/// Nachladen nicht springt. Grundmaß bei Standardschrift; auf dem Gerät durch
-/// [kartenHoehe] geschickt.
-///
-/// Wer hier kürzt, prüft es mit einem Namen mit Unterlängen — zu wenig Höhe
-/// meldet sich **nicht** als Überlauf, sondern staucht still den `Flexible`
-/// um den Namen und schneidet ihn ab. Aus „Tipptest" wurde auf dem Gerät
-/// lesbar „Tinntest". Gehalten wird das von der Messung in
-/// `test/home_vorschau_test.dart`.
-///
-/// **116 statt 108 seit dem Wechsel auf Rajdhani** (02.09.2026): Die Schrift
-/// baute höher als Barlow Condensed; bei 108 meldete die Karte einen Überlauf
-/// von 3,8 Punkten. Mit Inter (seit 14.10.2026) passt es weiterhin.
-///
-/// **92 seit dem 20.10.2026** (auf Ansage: „die Boxen ein bisschen
-/// flacher"). Ohne Sockel und Logo-Kästchen tragen sie nur noch den Namen
-/// auf zwei Zeilen (2 × 17 × 1,2 ≈ 41) plus Polster und die 26er-Marke
-/// einer Liga mit eigenem Logo.
-const double _kKartenHoehe = 92;
-
 /// Marken-Gold des Tippspiels (Fallback, wenn die Runde kein Logo hat).
 /// Tippspiel-Gold als **Fläche** (Marke der Tipprunde, Bildkarte). Als Schrift
 /// und Zeichen gilt `context.farben.gold` — auf Weiß wäre dieses hier unlesbar.
 const Color _kTipGold = Color(0xFFFFC83D);
-
-/// Abstand zwischen zwei Karten der Reihe.
-const double _kLeagueCardGap = 8;
-
-/// Seitlicher Innenabstand der Reihe (passend zum Seitenrand).
-const double _kLeagueRowPad = 12;
-
-/// Fläche einer Kachel: grauer Grund mit einem **Hauch** der eigenen Farbe in
-/// der Ecke, in der die Marke sitzt. Der Rahmen färbt sich nur, wenn etwas
-/// ansteht.
-///
-/// Zwei Extreme lagen davor, und beide waren falsch. Zuerst trug jede Karte
-/// einen kräftigen Verlauf in ihrer Farbe: vier Farbflächen nebeneinander,
-/// die gleich laut riefen und ausgerechnet den Modus ansagten — wonach auf dem
-/// Startbildschirm niemand sucht. Dann gar keine: flaches Grau, Farbe nur noch
-/// im Sockel. Das nahm der Reihe aber jede Identität, und weil ringsum ohnehin
-/// alles dunkelgrau ist, war der halbe Schirm einfarbig und leblos. Wer nichts
-/// Dringendes offen hatte, sah vier gleiche Rechtecke.
-///
-/// Der Hauch ist die Mitte: Er sitzt oben links, wo die Marke ohnehin in
-/// derselben Farbe steht, und ist bei drei Vierteln der Diagonale verklungen.
-/// Die Karte behält damit ihr Gesicht, ohne dass die Fläche mit dem Sockel um
-/// die Aufmerksamkeit streitet — der bleibt das einzige **volle** Farbfeld.
-///
-/// Gemischt wird gegen den **Seitengrund**, nicht gegen die graue
-/// Kartenfläche: 28 % Markengrün über einem blaustichigen Grau ergaben ein
-/// stumpfes Salbeigrün — die Farbe sah blass aus, obwohl es dieselbe war.
-BoxDecoration _kartenFlaeche(BuildContext context, Color farbe) {
-  final scheme = Theme.of(context).colorScheme;
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  final grund = Color.alphaBlend(
-    scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-    scheme.surface,
-  );
-  // **Im hellen Modus ohne Grau darunter** (29.10.2026, auf Ansage: „die
-  // verschwommenen Farben sehen bei Hell nicht gut aus"). Das Markengrün über
-  // einer grauen Fläche ergab ein trübes Pastell, das wie verwischt aussah.
-  // Hell mischt die Farbe deshalb in reines Weiß und läuft nicht ins Graue
-  // aus, sondern in einen leichten Rest derselben Farbe — die Karte bleibt
-  // farbig, aber klar.
-  if (!dark) {
-    return BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color.alphaBlend(farbe.withValues(alpha: 0.20), Colors.white),
-          Color.alphaBlend(farbe.withValues(alpha: 0.06), Colors.white),
-        ],
-      ),
-    );
-  }
-  return BoxDecoration(
-    borderRadius: BorderRadius.circular(16),
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      stops: const [0.0, 0.75],
-      colors: [
-        Color.alphaBlend(farbe.withValues(alpha: dark ? 0.26 : 0.14), grund),
-        grund,
-      ],
-    ),
-    // **Die Kante trägt keine Farbe mehr.** Der Hauch aus der Ecke sagt, zu
-    // welchem Bereich die Karte gehört; eine zusätzlich getönte Linie war
-    // dieselbe Auskunft ein zweites Mal, leiser und trotzdem uneinheitlich.
-  );
-}
-
-/// Kartenbreite so, dass die vierte Karte am rechten Rand **angeschnitten**
-/// wird.
-///
-/// Vorher passten genau vier hinein. Das war als Ordnung gedacht und las sich
-/// als starres Raster: nichts an der Reihe sagte, dass es seitlich
-/// weitergeht, und wer eine fünfte Liga hatte, fand sie nicht. Ein Viertel
-/// Karte über der Kante sagt es ohne ein Wort. Gerechnet statt fest
-/// verdrahtet — auf einem kleinen iPhone wären vier feste 186er nur
-/// zweieinhalb.
-double leagueCardWidth(BuildContext context) {
-  final frei =
-      MediaQuery.sizeOf(context).width -
-      2 * _kLeagueRowPad -
-      3 * _kLeagueCardGap;
-  return frei / 3.75;
-}
 
 /// Eine Fantasy-Liga als schmale Karte: Markenfarbe, eigener Zustand.
 ///
@@ -1625,7 +1510,6 @@ class _FantasyLeagueCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final myId = ref.watch(currentUserProvider)?.id;
-    final farbe = parseColor(league.logoColor) ?? leagueColor(league.mode);
 
     final showBadge =
         league.isPublic && league.isInviteOnly && myId == league.createdBy;
@@ -1637,139 +1521,26 @@ class _FantasyLeagueCard extends ConsumerWidget {
               0)
         : 0;
 
-    return _PressScale(
-      child: SizedBox(
-        width: leagueCardWidth(context),
-        height: kartenHoehe(context, _kKartenHoehe),
-        child: Material(
-          color: Colors.transparent,
-          // Schneidet das Wasserzeichen an der Kartenkante ab.
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => FantasyLeagueScreen(league: league),
-              ),
-            ),
-            child: Ink(
-              decoration: _kartenFlaeche(context, farbe),
-              child: Stack(
-                children: [
-                  // **Kein Logo-Kästchen** (19.10.2026, auf Ansage): Das
-                  // MatchUp-Zeichen läuft leise in der Ligafarbe aus der
-                  // Ecke, angeschnitten vom Rand — Identität ohne Kasten.
-                  // Eine Liga mit eigenem Logo zeigt es oben links als Kreis.
-                  if (!_LeagueMark.hatEigenes(league))
-                    Positioned(
-                      right: -12,
-                      top: -10,
-                      // Auf Hell kräftiger: 16 % Grün auf Weiß war ein
-                      // blasser Fleck ohne Kontur.
-                      child: MatchUpChevron(
-                        size: 64,
-                        color: farbe.withValues(
-                          alpha: context.istHell ? 0.38 : 0.16,
-                        ),
-                      ),
-                    ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(11, 10, 8, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  if (_LeagueMark.hatEigenes(league))
-                                    _LeagueMark(
-                                      league: league,
-                                      farbe: farbe,
-                                      size: 26,
-                                    ),
-                                  const Spacer(),
-                                  if (pending > 0) _CountBadge(count: pending),
-                                ],
-                              ),
-                              // **Unten links, fest** — ohne Kästchen darüber
-                              // rutschte der Name sonst nach oben.
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.bottomLeft,
-                                  // **Nie mitten im Wort** — ein Wort, das
-                                  // nicht passt, schrumpft (`GanzeWoerter`).
-                                  child: GanzeWoerter(
-                                    league.name,
-                                    style: const TextStyle(
-                                      fontSize: Schrift.titel,
-                                      fontWeight: Schrift.ueberschriftGewicht,
-                                      fontStyle: Schrift.ueberschriftStil,
-                                      letterSpacing: -0.2,
-                                      // 1.05 schnitt die Unterlängen ab
-                                      // („Tinntest").
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 9),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+    // Nur ein Zustand, der etwas sagt — Teamzahl und Wettbewerb sind auf
+    // Ansage raus (11.12.2026).
+    final unterzeile = switch (league.draftStatus) {
+      DraftStatus.drafting => 'Draft läuft',
+      DraftStatus.setup || DraftStatus.reset => 'Draft ausstehend',
+      DraftStatus.done => null,
+    };
+
+    return _RundenZeile(
+      name: league.name,
+      farbe: parseColor(league.logoColor) ?? leagueColor(league.mode),
+      unterzeile: unterzeile,
+      pending: pending,
+      // Das eigene Duell des Spieltags darunter — wie bei Sleeper.
+      darunter: league.draftStatus == DraftStatus.done
+          ? MeinDuellZeile(league: league)
+          : null,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => FantasyLeagueScreen(league: league)),
       ),
-    );
-  }
-}
-
-/// Liga-Zeichen: eigenes Logo, sonst die MatchUp-Marke in der Liga-Farbe.
-class _LeagueMark extends StatelessWidget {
-  const _LeagueMark({
-    required this.league,
-    required this.farbe,
-    required this.size,
-  });
-
-  final FantasyLeague league;
-  final Color farbe;
-  final double size;
-
-  /// Eigenes Logo oder Emoji gesetzt?
-  static bool hatEigenes(FantasyLeague l) =>
-      (l.logoUrl != null && l.logoUrl!.isNotEmpty) ||
-      (l.logoEmoji != null && l.logoEmoji!.isNotEmpty);
-
-  @override
-  Widget build(BuildContext context) {
-    if (hatEigenes(league)) {
-      // Rund statt eckig — kein Kästchen auf der Karte.
-      return AppAvatar(
-        imageUrl: league.logoUrl,
-        emoji: league.logoEmoji,
-        colorHex: league.logoColor,
-        fallbackIcon: Icons.shield_outlined,
-        size: size,
-      );
-    }
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: farbe,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      alignment: Alignment.center,
-      child: MatchUpChevron(size: size * 0.5, color: MatchUpColors.base),
     );
   }
 }
@@ -1803,8 +1574,6 @@ class _TipRoundStreifen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final farbe = parseColor(round.logoColor) ?? _kTipGold;
-
     final myId = ref.watch(currentUserProvider)?.id;
     final showBadge =
         round.isPublic && round.isInviteOnly && myId == round.createdBy;
@@ -1813,85 +1582,151 @@ class _TipRoundStreifen extends ConsumerWidget {
               0)
         : 0;
 
-    final eigenesLogo =
-        (round.logoUrl != null && round.logoUrl!.isNotEmpty) ||
-        (round.logoEmoji != null && round.logoEmoji!.isNotEmpty);
+    return _RundenZeile(
+      name: round.name,
+      farbe: parseColor(round.logoColor) ?? _kTipGold,
+      pending: pending,
+      onTap: () {
+        activateRound(ref, round);
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => LeagueScreen(round: round)));
+      },
+    );
+  }
+}
 
-    return _PressScale(
-      child: SizedBox(
-        height: kartenHoehe(context, _kStreifenHoehe),
-        child: Material(
-          color: Colors.transparent,
-          // Schneidet das Wasserzeichen an der Kante ab.
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            onTap: () {
-              activateRound(ref, round);
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => LeagueScreen(round: round)),
-              );
-            },
-            child: Ink(
-              decoration: _kartenFlaeche(context, farbe),
-              child: Stack(
-                children: [
-                  // Das MatchUp-Zeichen in Gold läuft rechts aus der Kante —
-                  // wie bei den Ligakarten, nur liegend statt in der Ecke.
-                  if (!eigenesLogo)
-                    Positioned(
-                      right: -10,
-                      top: -12,
-                      child: MatchUpChevron(
-                        size: 72,
-                        color: farbe.withValues(
-                          alpha: context.istHell ? 0.42 : 0.16,
-                        ),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(
-                      // Ohne Wettbewerb darüber steht der Name mittig —
-                      // unten links ließ er eine leere Zeile über sich.
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        if (eigenesLogo) ...[
-                          _RoundMark(round: round, farbe: farbe, size: 34),
-                          const SizedBox(width: 11),
-                        ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                round.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: Schrift.gross,
-                                  fontWeight: Schrift.ueberschriftGewicht,
-                                  fontStyle: Schrift.ueberschriftStil,
-                                  letterSpacing: -0.3,
-                                  // 1.05 schnitt die Unterlängen ab — siehe
-                                  // „Tinntest". Rundennamen kommen aus freier
-                                  // Eingabe, da steht irgendwann ein „g".
-                                  height: 1.2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (pending > 0) ...[
-                          const SizedBox(width: 8),
-                          _CountBadge(count: pending),
-                        ],
-                      ],
+/// **Eine Zeile je Runde, ohne Kasten** — nach dem Vorbild Sleeper
+/// (11.12.2026, auf Ansage, Screenshot „Fantasy Leagues"): links das Zeichen
+/// als Quadrat in der Farbe des Bereichs (Grün Fantasy, Gold Tippspiel, Rot
+/// für alle), daneben Name und Unterzeile, bei Fantasy darunter das eigene
+/// Duell.
+class _RundenZeile extends StatelessWidget {
+  const _RundenZeile({
+    required this.name,
+    required this.farbe,
+    this.unterzeile,
+    required this.onTap,
+    this.pending = 0,
+    this.darunter,
+    this.ende,
+  });
+
+  final String name;
+
+  /// Die Farbe des Bereichs — als sehr leiser Hauch auf der Fläche.
+  final Color farbe;
+  final String? unterzeile;
+  final VoidCallback? onTap;
+  final int pending;
+  final Widget? darunter;
+  final Widget? ende;
+
+  @override
+  Widget build(BuildContext context) {
+    final dunkel = !context.istHell;
+    // **Sehr leiser Hauch statt Kasten** (11.12.2026, auf Ansage: „wieder
+    // langweilig … Hintergrund in der vorher genutzten Farbe sehr dezent").
+    // Die Farbe läuft von links nach rechts aus, rechts steht das
+    // MatchUp-Zeichen ausgegraut als Wasserzeichen.
+    final flaeche = BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      gradient: LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [
+          farbe.withValues(alpha: dunkel ? 0.13 : 0.10),
+          farbe.withValues(alpha: dunkel ? 0.03 : 0.02),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Abstand.s),
+      child: Material(
+        color: Colors.transparent,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          child: Ink(
+            decoration: flaeche,
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -10,
+                  top: -12,
+                  child: MatchUpChevron(
+                    size: 80,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(
+                      alpha: dunkel ? 0.05 : 0.06,
                     ),
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: Schrift.titel,
+                                          fontWeight:
+                                              Schrift.ueberschriftGewicht,
+                                          fontStyle: Schrift.ueberschriftStil,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      if (unterzeile != null)
+                                        Text(
+                                          unterzeile!,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: Schrift.text,
+                                            fontWeight: FontWeight.w500,
+                                            color: MatchUpColors.gedaempft(
+                                              !context.istHell,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                if (pending > 0) ...[
+                                  const SizedBox(width: Abstand.s),
+                                  _CountBadge(count: pending),
+                                ],
+                                if (ende != null) ...[
+                                  const SizedBox(width: Abstand.s),
+                                  ende!,
+                                ],
+                              ],
+                            ),
+                            if (darunter != null) ...[
+                              const SizedBox(height: Abstand.s),
+                              darunter!,
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1915,9 +1750,6 @@ const double _kStreifenHoehe = 58;
 /// und die Runde öffnet — Beitritt per Knopf statt automatisch, damit in der
 /// Tabelle nur steht, wer tippt. Dabei: die Zeile öffnet die Runde. Gibt es
 /// keine Tippliga (lokaler Modus, Fehler), fehlt der ganze Abschnitt.
-/// Die Farbe der Tippliga: das Marken-Rot (auf Ansage „eher rötlich statt
-/// gelb") — Gelb gehört den eigenen Tipprunden, Grün den Ligen.
-const Color _kTippligaRot = MatchUpColors.red;
 
 class _FuerAlle extends ConsumerStatefulWidget {
   const _FuerAlle();
@@ -1966,127 +1798,41 @@ class _FuerAlleState extends ConsumerState<_FuerAlle> {
               ?.where((r) => r.id == liga.id)
               .firstOrNull
         : null;
-    final scheme = Theme.of(context).colorScheme;
-
-    final zeile = Row(
-      children: [
-        // Kein rotes Kästchen mit Zeichen mehr davor (31.10.2026, auf
-        // Ansage) — die Farbe trägt der Hauch der Zeile.
-        // Name oben, Mitspieler klein darunter: In einer Zeile nebeneinander
-        // schnitt der Knopf „Mitspielen" die Zahl ab („27 d…").
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Versalien und kursiv wie jede Überschrift der App (auf
-              // Ansage) — der Name ist hier der Titel der Zeile.
-              Text(
-                liga.name.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: Schrift.text,
-                  fontWeight: Schrift.ueberschriftGewicht,
-                  fontStyle: Schrift.ueberschriftStil,
-                  letterSpacing: 0.3,
-                ),
-              ),
-              Text(
-                '${liga.mitspieler} Teilnehmer',
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: Schrift.label,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        if (runde != null)
-          Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant)
-        else
-          FilledButton(
-            onPressed: _laeuft ? null : _mitspielen,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 32),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              tapTargetSize: MaterialTapTargetSize.padded,
-              shape: const StadiumBorder(),
-              textStyle: const TextStyle(
-                fontFamily: Schrift.familie,
-                fontSize: Schrift.label + 1,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            child: Text(_laeuft ? '…' : 'Mitspielen'),
-          ),
-      ],
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         abschnittsKopf(context, 'Für alle', erklaerung: erklaerungGlobal),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: runde != null
-                ? () => _oeffnen(runde)
-                : (_laeuft ? null : _mitspielen),
-            // Derselbe Hauch aus der Ecke wie bei Ligen und Tipprunden, in
-            // Rot: eigene Farbe für das, was allen gehört.
-            child: Ink(
-              decoration: _kartenFlaeche(context, _kTippligaRot),
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              child: zeile,
-            ),
-          ),
+        // Derselbe Streifen wie Ligen und Tipprunden, in Rot: eigene Farbe
+        // für das, was allen gehört. Wer noch nicht dabei ist, sieht rechts
+        // „Mitspielen" — Beitritt per Knopf, damit in der Tabelle nur steht,
+        // wer tippt.
+        _RundenZeile(
+          name: liga.name,
+          farbe: MatchUpColors.red,
+          unterzeile: '${liga.mitspieler} Teilnehmer',
+          onTap: runde != null
+              ? () => _oeffnen(runde)
+              : (_laeuft ? null : _mitspielen),
+          ende: runde != null
+              ? null
+              : FilledButton(
+                  onPressed: _laeuft ? null : _mitspielen,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(
+                      fontFamily: Schrift.familie,
+                      fontSize: Schrift.label + 1,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  child: Text(_laeuft ? '…' : 'Mitspielen'),
+                ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
       ],
-    );
-  }
-}
-
-/// Zeichen einer Tipprunde: eigenes Logo, sonst die MatchUp-Marke in Gold.
-class _RoundMark extends StatelessWidget {
-  const _RoundMark({
-    required this.round,
-    required this.farbe,
-    required this.size,
-  });
-
-  final TipRound round;
-  final Color farbe;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasCustom =
-        (round.logoUrl != null && round.logoUrl!.isNotEmpty) ||
-        (round.logoEmoji != null && round.logoEmoji!.isNotEmpty);
-    if (hasCustom) {
-      return AppAvatar(
-        imageUrl: round.logoUrl,
-        emoji: round.logoEmoji,
-        colorHex: round.logoColor,
-        fallbackIcon: Icons.emoji_events_outlined,
-        size: size,
-        cornerRadius: 8,
-      );
-    }
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: farbe,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      alignment: Alignment.center,
-      child: MatchUpChevron(size: size * 0.5, color: MatchUpColors.base),
     );
   }
 }
@@ -2107,10 +1853,10 @@ class _CountBadge extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minWidth: 20),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
           color: scheme.error,
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           '$count',
@@ -2120,39 +1866,6 @@ class _CountBadge extends StatelessWidget {
             fontWeight: FontWeight.bold,
             fontSize: 11,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Lässt eine Querleiste über den Seitenrand hinauslaufen: der Seiten-
-/// ListView hat 12 px Innenabstand, eine Kachelreihe soll aber bis an die
-/// Bildschirmkante reichen, damit die angeschnittene Karte zeigt, dass es
-/// weitergeht.
-///
-/// Hier sitzt zugleich der Deckel für die Systemschrift ([_kMaxKartenSkala]):
-/// alles, was quer gewischt wird, steht in einer festen Kartenbreite und kann
-/// nicht beliebig mitwachsen. Wer die Höhe setzt, rechnet sie mit
-/// [kartenHoehe] aus derselben Skala aus.
-class _Bleed extends StatelessWidget {
-  const _Bleed({required this.hoehe, required this.child});
-
-  final double hoehe;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final breite = MediaQuery.sizeOf(context).width;
-    return SizedBox(
-      height: hoehe,
-      child: OverflowBox(
-        minWidth: breite,
-        maxWidth: breite,
-        alignment: Alignment.center,
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: _kMaxKartenSkala,
-          child: child,
         ),
       ),
     );
@@ -2292,7 +2005,7 @@ class _InfoCard extends StatelessWidget {
               Text(hinweis!, style: TextStyle(color: scheme.onSurfaceVariant)),
             ],
             if (technisch != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 technisch!,
                 maxLines: 3,
@@ -2528,7 +2241,7 @@ class _StartKarte extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2604,7 +2317,7 @@ class _BeitretenKarte extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           child: Container(
             constraints: const BoxConstraints(minHeight: 60),
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: kartenDeko(context),
             child: Row(
               children: [
@@ -2613,7 +2326,7 @@ class _BeitretenKarte extends StatelessWidget {
                   size: 22,
                   color: scheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
                 const Expanded(
                   child: Text(
                     'Mit Code beitreten',

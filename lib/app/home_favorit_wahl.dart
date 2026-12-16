@@ -68,7 +68,7 @@ class FavoritWahl extends ConsumerWidget {
     // Kein eigener Abstand nach unten: Den bringt die Kopfkarten-Stelle mit.
     return Container(
       decoration: kartenDeko(context, hauch: context.farben.gold),
-      padding: const EdgeInsets.fromLTRB(14, 14, 6, 12),
+      padding: const EdgeInsets.fromLTRB(16, 16, 8, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -160,7 +160,7 @@ class _Wappen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               TeamBadge(team: team, size: 38),
-              const SizedBox(height: 5),
+              const SizedBox(height: 4),
               // Schrumpfen statt kappen — „Gladbach" in 60 Punkten.
               FittedBox(
                 fit: BoxFit.scaleDown,

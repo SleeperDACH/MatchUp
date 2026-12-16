@@ -220,7 +220,7 @@ class _TipSettingsScreen extends ConsumerWidget {
               SimpleDialogOption(
                 onPressed: () => Navigator.of(ctx).pop(m),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
                       AppAvatar(
@@ -414,19 +414,19 @@ class _TipSettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
-      // Gekoppelte Tippspiele und das Globale Tippspiel haben keinen eigenen
-      // Liga-Tab — die Regeln sind daher nur hier erreichbar.
-      if (round.isFantasyLinked || round.istGlobal)
-        _Zeile(
-          icon: Icons.gavel_outlined,
-          titel: 'Regeln & Punkteverteilung',
-          untertitel: 'Wie in dieser Runde gewertet wird',
-          onTap: () => showTipRoundRules(
-            context,
-            round.scoring,
-            ref.read(selectedLeagueProvider),
-          ),
+      // Regeln stehen für jede Runde hier: In der Übersicht sind sie seit
+      // 16.12.2026 raus (auf Ansage), gekoppelte Runden und das Globale
+      // Tippspiel hatten sie ohnehin nur hier.
+      _Zeile(
+        icon: Icons.gavel_outlined,
+        titel: 'Regeln & Punkteverteilung',
+        untertitel: 'Wie in dieser Runde gewertet wird',
+        onTap: () => showTipRoundRules(
+          context,
+          round.scoring,
+          ref.read(selectedLeagueProvider),
         ),
+      ),
       if (isCreator)
         _Zeile(
           icon: Icons.edit_note_outlined,
@@ -465,10 +465,10 @@ class _TipSettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(centerTitle: true, title: const Text('Einstellungen')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           _Kopf(round: round),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           FormSection.zeilen(
             titel: 'Meine Teilnahme',
             kinder: [

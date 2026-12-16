@@ -308,7 +308,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   'Fantasy-Ligen & Tippspiele mit Freunden — draften, tippen, '
                   'gegeneinander gewinnen.',
@@ -322,10 +322,10 @@ class _LoginFormState extends ConsumerState<LoginForm> {
                 LiquidGlass(
                   borderRadius: 22,
                   blur: 18,
-                  padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
                   child: _buildFormBody(context, showBioButton, showBioSetup),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 TextButton.icon(
                   onPressed: _busy ? null : _vorschau,
                   icon: const Icon(Icons.play_circle_outline),
@@ -384,7 +384,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
           value: _registerMode,
           onSelect: _busy ? (_) {} : _modus,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         // Die Anbieter stehen oben: Wer ein Google- oder Apple-Konto benutzt,
         // soll nicht erst an zwei Feldern vorbei, die er nie ausfüllen wird.
         if (zeigeGoogle)
@@ -395,7 +395,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
                     ref.read(socialAuthProvider).signInWithGoogle,
                   ),
           ),
-        if (zeigeGoogle && zeigeApple) const SizedBox(height: 10),
+        if (zeigeGoogle && zeigeApple) const SizedBox(height: 8),
         if (zeigeApple)
           AppleSignInButton(
             onPressed: _busy

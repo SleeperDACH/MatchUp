@@ -307,7 +307,7 @@ class _PlayerProfileSheet extends ConsumerWidget {
             child: const Text('Traden'),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
@@ -493,7 +493,7 @@ class _PlayerProfileSheet extends ConsumerWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       children: [
         // **Eine Leiste statt dreier Kästen.** Zwei getönte Kacheln über einem
         // breiten Kasten sahen aus wie drei angefangene Gedanken; die vier
@@ -508,7 +508,7 @@ class _PlayerProfileSheet extends ConsumerWidget {
         Container(
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -624,7 +624,7 @@ class _LeistungKopf extends StatelessWidget {
       child: Text(t, style: stil, textAlign: TextAlign.center),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Row(
         children: [
           SizedBox(
@@ -788,7 +788,7 @@ class _LeistungZeile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
               SizedBox(
@@ -832,7 +832,7 @@ class _LeistungZeile extends StatelessWidget {
                     // kleine umrandete Marke neben dem Gegner sagt es, ohne
                     // eine zweite Bedeutung für Rot aufzumachen.
                     if (live) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 4,
@@ -1207,7 +1207,7 @@ class _FortschreibungHinweis extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       // **Ohne Hauch, ohne Farbe.** Auf Ansage (08.09.2026): „Das reicht, wenn
       // das schwarz ist, mit weißer Schrift." Und es stimmt — hier ist nichts
       // zu tun, es ist eine Auskunft darüber, woher die Elf kommt. Farbe
@@ -1304,7 +1304,7 @@ class _Formationsfeld extends StatelessWidget {
         child: CustomPaint(
           painter: const PitchLinesPainter(),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
             child: Column(
               children: [
                 for (final reihe in vonVorn)
@@ -1514,7 +1514,7 @@ class _NichtInDerElf extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1592,7 +1592,7 @@ class _Uebriger extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
             SizedBox(
@@ -1644,7 +1644,7 @@ class _PrognoseKopf extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1722,7 +1722,7 @@ class _Urteil extends StatelessWidget {
         : 'Nicht in der voraussichtlichen Elf';
     return Container(
       margin: EdgeInsets.fromLTRB(12, 0, 12, drin ? 2 : 8),
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: drin ? 6 : 10),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: drin ? 8 : 8),
       decoration: drin ? null : kartenDeko(context, hauch: farbe, radius: 12),
       child: Row(
         children: [
@@ -1805,7 +1805,7 @@ class _NochKeinePrognose extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             // **Für ein gespieltes Spiel wäre „kommt noch" falsch.** Seit die
             // Anzeige bis zum Ende des Spieltags auf der laufenden Runde
@@ -1818,9 +1818,9 @@ class _NochKeinePrognose extends ConsumerWidget {
             style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
           ),
           if (stats != null && zuletzt != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: kartenDeko(context, radius: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1911,7 +1911,7 @@ class _Ausfallzeile extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
         decoration: kartenDeko(context, hauch: farbe, radius: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1923,7 +1923,7 @@ class _Ausfallzeile extends ConsumerWidget {
               size: 15,
               color: farbe,
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

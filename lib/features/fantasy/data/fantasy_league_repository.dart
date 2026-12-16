@@ -4,6 +4,7 @@ import '../../../core/models/chat_message.dart';
 import '../../leagues/models/join_request.dart';
 import '../../../core/data/stream_dubletten.dart';
 import '../models/fantasy_models.dart';
+import '../models/ausfall_historie.dart';
 import '../models/player_absence.dart';
 import '../models/roster_move.dart';
 import '../models/trade.dart';
@@ -745,6 +746,31 @@ class FantasyLeagueRepository {
         }
         return out;
       });
+
+  /// **Ausfall-Historie eines Spielers** (0173): alle je gesehenen Ausfälle
+  /// samt Beleg, warum sie vorbei sind, und die Spiele, in deren offiziellem
+  /// Kader er fehlte.
+  Future<AusfallHistorie> ausfallHistorie(String playerId) async {
+    final eintraege = await _client
+        .from('player_absence_history_v')
+        .select()
+        .eq('player_id', playerId);
+    final fehlspiele = await _client
+        .from('player_fehlspiele_v')
+        .select('round, kickoff')
+        .eq('player_id', playerId);
+    return AusfallHistorie.aus(
+      eintraege: [
+        for (final r in eintraege.cast<Map<String, dynamic>>())
+          AusfallEintrag.fromJson(r),
+      ],
+      fehlspiele: [
+        for (final r in fehlspiele.cast<Map<String, dynamic>>())
+          Fehlspiel.fromJson(r),
+      ],
+      jetzt: DateTime.now(),
+    );
+  }
 
   /// **Kaderbewegungen der Liga** in Echtzeit, jüngste zuerst.
   ///

@@ -374,7 +374,7 @@ class _MiniChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         text,
@@ -471,7 +471,7 @@ class _RosterMoveSheetState extends ConsumerState<_RosterMoveSheet> {
                     ),
                   ),
                   if (widget.note != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       widget.note!,
                       style: TextStyle(
@@ -486,7 +486,7 @@ class _RosterMoveSheetState extends ConsumerState<_RosterMoveSheet> {
             Flexible(
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(20, 6, 12, 0),
+                padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
                 children: [
                   _Marke(text: 'Kommt rein', farbe: context.farben.gruen),
                   _zeile(widget.incoming, auswahl: null),
@@ -657,7 +657,7 @@ class _Marke extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 18, bottom: 4),
+    padding: const EdgeInsets.only(top: 16, bottom: 4),
     child: Row(
       children: [
         Icon(
@@ -665,7 +665,7 @@ class _Marke extends StatelessWidget {
           size: 16,
           color: farbe,
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Text(
           text.toUpperCase(),
           style: TextStyle(

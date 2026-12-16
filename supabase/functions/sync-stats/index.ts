@@ -371,7 +371,16 @@ Deno.serve(async (req) => {
       q = q.eq("round", Number(roundParam));
       if (seasonParam) q = q.eq("season", Number(seasonParam));
     } else {
-      q = q.in("status", ["live", "finished"]).gte("kickoff", since);
+      // **Angepfiffen nach der Uhr, nicht nach dem Status** (12.12.2026).
+      // Der Status kommt aus `sync-fixtures`, das nur alle 10 Minuten
+      // spiegelt — bis dahin stand ein laufendes Spiel auf `scheduled`, und
+      // die ersten Minuten jedes Anstoßes blieben ohne Punkte (gemeldet:
+      // Startelf-Spieler zeigten nach Anpfiff das Bank-Zeichen). Es kostet
+      // keinen Request mehr: Alle Spiele gehen in denselben multi-Abruf.
+      q = q
+        .gte("kickoff", since)
+        .lte("kickoff", new Date().toISOString())
+        .neq("status", "postponed");
     }
     return q;
   };

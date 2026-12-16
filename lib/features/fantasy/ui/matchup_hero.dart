@@ -291,16 +291,16 @@ class HeroShell extends StatelessWidget {
         : accent.withValues(alpha: 0.10 * staerke);
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
           // Ohne Kopfzeile darf der Kasten flacher sein; bei einem
           // spielfreien Spieltag stand sonst ein leeres Drittel darunter.
           constraints: const BoxConstraints(minHeight: 122),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             color: grund,
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -316,7 +316,7 @@ class HeroShell extends StatelessWidget {
             // das Wort „LIVE"; eine Linie sagt es nicht besser.
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             child: Stack(
               children: [
                 // **Das Stadion der Startseite, schlicht** (20.10.2026, auf
@@ -360,7 +360,7 @@ class HeroShell extends StatelessWidget {
                 // kräftigere Hauch, die roten Zahlen und das Wort
                 // „Live-Punkte" unter dem Balken.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                   child: Center(child: child),
                 ),
               ],
@@ -1042,10 +1042,10 @@ class _Seite extends StatelessWidget {
               ? MainAxisAlignment.start
               : MainAxisAlignment.end,
           children: links
-              ? [bild, const SizedBox(width: 10), Flexible(child: zahlen)]
-              : [Flexible(child: zahlen), const SizedBox(width: 10), bild],
+              ? [bild, const SizedBox(width: 8), Flexible(child: zahlen)]
+              : [Flexible(child: zahlen), const SizedBox(width: 8), bild],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         _ChanceZeile(
           links: links,
           chance: chance,
@@ -1053,7 +1053,7 @@ class _Seite extends StatelessWidget {
           sieg: beendet && ausgang > 0,
           niederlage: verloren,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         _Tippbar(
           onTap: onName,
           child: _NameZeilen(name: name, me: me, bilanz: bilanz, links: links),
@@ -1102,7 +1102,7 @@ class _ChanceZeile extends StatelessWidget {
     } else {
       // Ohne Grundlage keine Zahl — aber dieselbe Höhe, damit beide Seiten
       // und alle Karten des Karussells gleich stehen.
-      return const SizedBox(height: 18);
+      return const SizedBox(height: 16);
     }
     return SizedBox(
       height: 18,
@@ -1277,7 +1277,7 @@ class _Mitte extends StatelessWidget {
             child: const MatchUpChevron(size: 26),
           ),
           if (zustand != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               zustand,
               textAlign: TextAlign.center,

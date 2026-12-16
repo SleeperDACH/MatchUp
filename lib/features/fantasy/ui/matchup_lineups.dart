@@ -1,3 +1,5 @@
+import '../logic/gemeldeter_kader.dart';
+import '../../../app/widgets/schraege_kante.dart';
 import '../../../app/farben.dart';
 import 'package:flutter/material.dart';
 import '../../../app/widgets/punktzahl.dart';
@@ -23,7 +25,6 @@ import 'punkte_aufschluesselung.dart';
 import '../logic/naechstes_spiel.dart';
 import '../../../core/models/models.dart';
 import '../../../app/typografie.dart';
-import '../../../app/widgets/positions_strich.dart';
 import '../../../app/widgets/aufleuchten.dart';
 
 // Reihenfolge der Positionsblöcke (TW zuerst).
@@ -218,6 +219,10 @@ class MatchupLineups extends ConsumerWidget {
     final ausfaelle =
         ref.watch(absencesProvider).valueOrNull ??
         const <String, PlayerAbsence>{};
+    // S11 / Bank / X aus der gemeldeten Aufstellung.
+    final kader =
+        ref.watch(gemeldeteKaderProvider(runde)).valueOrNull ??
+        GemeldeteKader.leer;
     bool angepfiffen(String verein) {
       final s = naechstesSpiel(spiele, runde, verein);
       return s != null && !s.anpfiff.isAfter(jetzt);
@@ -307,6 +312,7 @@ class MatchupLineups extends ConsumerWidget {
             onPunkte: openBreakdown,
             schnitte: schnitte,
             jetzt: jetzt,
+            kader: kader,
           ),
         const SizedBox(height: 12),
         // **Keine Bank über nichts.** Steht auf keiner Seite jemand auf der
@@ -350,6 +356,7 @@ class MatchupLineups extends ConsumerWidget {
     required void Function()? Function(FantasyPlayer) onPunkte,
     required Map<String, double> schnitte,
     required DateTime jetzt,
+    required GemeldeteKader kader,
   }) {
     final hs = home.startersAt(pos);
     final as = away?.startersAt(pos) ?? const <FantasyPlayer>[];
@@ -387,6 +394,8 @@ class MatchupLineups extends ConsumerWidget {
           // deshalb standen zum Start des Spieltags überall 0,0 Punkte.
           homeGespielt: h != null && angepfiffen(h.club),
           awayGespielt: a != null && angepfiffen(a.club),
+          homeKader: h == null ? null : kader.status(h.club, h.id),
+          awayKader: a == null ? null : kader.status(a.club, a.id),
           homeSpiel: h == null ? null : naechstesSpiel(spiele, runde, h.club),
           awaySpiel: a == null ? null : naechstesSpiel(spiele, runde, a.club),
           homeMine: homeMine,
@@ -433,7 +442,7 @@ class MatchupLineups extends ConsumerWidget {
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 pos.label,
@@ -549,7 +558,13 @@ class _PlayerRow extends StatelessWidget {
     required this.spielplanDa,
     this.homeFehlt,
     this.awayFehlt,
+    this.homeKader,
+    this.awayKader,
   });
+
+  /// Stand in der gemeldeten Aufstellung — `null`, solange nichts gemeldet ist.
+  final KaderStatus? homeKader;
+  final KaderStatus? awayKader;
 
   /// Rohdaten des Spieltags — für die Statistikzeile unter dem Namen.
   final Map<String, PlayerMatchStats> stats;
@@ -617,6 +632,7 @@ class _PlayerRow extends StatelessWidget {
               mine: homeMine,
               gespielt: homeGespielt,
               spiel: homeSpiel,
+              kaderStatus: homeKader,
               start: true,
               fehltPos: homeFehlt,
             ),
@@ -630,6 +646,7 @@ class _PlayerRow extends StatelessWidget {
               mine: awayMine,
               gespielt: awayGespielt,
               spiel: awaySpiel,
+              kaderStatus: awayKader,
               start: false,
               fehltPos: awayFehlt,
             ),
@@ -646,6 +663,7 @@ class _PlayerRow extends StatelessWidget {
     required bool mine,
     required bool gespielt,
     required NaechstesSpiel? spiel,
+    required KaderStatus? kaderStatus,
     required bool start,
     PlayerPosition? fehltPos,
   }) {
@@ -700,13 +718,12 @@ class _PlayerRow extends StatelessWidget {
           _punkte(
             gespielt,
             pts,
-            einsatz: !gespielt
-                ? Einsatz.offen
-                : ((stats[player.id]?.hasContribution ?? false)
-                      ? Einsatz.gespielt
-                      : (spiel?.status == FixtureStatus.finished
-                            ? Einsatz.keiner
-                            : Einsatz.bank)),
+            einsatz: einsatzFuer(
+              angepfiffen: gespielt,
+              eingesetzt: stats[player.id]?.hasContribution ?? false,
+              abgepfiffen: spiel?.status == FixtureStatus.finished,
+              kader: kaderStatus,
+            ),
             textAlign: start ? TextAlign.end : TextAlign.start,
             style: TextStyle(
               fontSize: Schrift.titel,
@@ -843,7 +860,7 @@ class _PlayerRow extends StatelessWidget {
     final children = start
         ? [
             badge,
-            const SizedBox(width: 7),
+            const SizedBox(width: 8),
             Expanded(child: info),
             const SizedBox(width: 4),
             ptsFeld,
@@ -852,13 +869,13 @@ class _PlayerRow extends StatelessWidget {
             ptsFeld,
             const SizedBox(width: 4),
             Expanded(child: info),
-            const SizedBox(width: 7),
+            const SizedBox(width: 8),
             badge,
           ];
 
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      shape: const SchraegeKante(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => onTap(player, mine),
@@ -872,82 +889,77 @@ class _PlayerRow extends StatelessWidget {
           key: ValueKey(player.id),
           zaehler: stats[player.id]?.goals ?? 0,
           farbe: mine ? context.farben.gruen : null,
-          child: PositionsStrich(
-            farbe: pos,
-            links: start,
-            child: Container(
-              // **66 statt 48**, seit die Karte Spielzeile und Statistik trägt
-              // (auf Ansage, 14.10.2026).
-              height: 66,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              // **Richtung C — Hauch & Uhr** (10.11.2026, auf Ansage aus drei
-              // Entwürfen; die erste Fassung „graue Fläche mit Schatten" sah
-              // „überhaupt nicht modern" aus). Spielt sein Verein gerade,
-              // trägt die Karte einen **roten Hauch aus der äußeren Ecke** —
-              // dieselbe Sprache wie Gold/Grün auf den Startkarten — und unten
-              // läuft die Spieluhr. Gespielt: ruhige dunkle Karte. Noch offen:
-              // eine Stufe dunkler, Name und Zahl grau. Die Kante bleibt die
-              // Haarlinie (`kartenkanten_test.dart`).
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: live
-                    ? null
-                    : (offen
-                          ? scheme.surfaceContainerLowest
-                          : scheme.surfaceContainerLow),
-                gradient: live
-                    ? RadialGradient(
-                        center: start ? Alignment.topLeft : Alignment.topRight,
-                        radius: 1.6,
-                        stops: const [0, 0.45, 0.8],
-                        colors: [
-                          Color.alphaBlend(
-                            context.farben.rot.withValues(
-                              alpha: context.istHell ? 0.14 : 0.22,
-                            ),
-                            Theme.of(context).cardColor,
-                          ),
-                          Color.alphaBlend(
-                            context.farben.rot.withValues(alpha: 0.06),
-                            Theme.of(context).cardColor,
+          child: Container(
+            // **66 statt 48**, seit die Karte Spielzeile und Statistik trägt
+            // (auf Ansage, 14.10.2026).
+            height: 66,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            // **Richtung C — Hauch & Uhr** (10.11.2026, auf Ansage aus drei
+            // Entwürfen; die erste Fassung „graue Fläche mit Schatten" sah
+            // „überhaupt nicht modern" aus). Spielt sein Verein gerade,
+            // trägt die Karte einen **roten Hauch aus der äußeren Ecke** —
+            // dieselbe Sprache wie Gold/Grün auf den Startkarten — und unten
+            // läuft die Spieluhr. Gespielt: ruhige dunkle Karte. Noch offen:
+            // eine Stufe dunkler, Name und Zahl grau. Die Kante bleibt die
+            // Haarlinie (`kartenkanten_test.dart`).
+            // **Schräg wie die Chatblasen** (12.12.2026, auf Ansage), die
+            // Position als Strich entlang der schrägen Außenkante.
+            clipBehavior: Clip.antiAlias,
+            decoration: ShapeDecoration(
+              shape: SchraegeKante(strich: pos, strichLinks: start),
+              color: live
+                  ? null
+                  : (offen
+                        ? scheme.surfaceContainerLowest
+                        : scheme.surfaceContainerLow),
+              gradient: live
+                  ? RadialGradient(
+                      center: start ? Alignment.topLeft : Alignment.topRight,
+                      radius: 1.6,
+                      stops: const [0, 0.45, 0.8],
+                      colors: [
+                        Color.alphaBlend(
+                          context.farben.rot.withValues(
+                            alpha: context.istHell ? 0.14 : 0.22,
                           ),
                           Theme.of(context).cardColor,
-                        ],
-                      )
-                    : null,
-              ),
-              child: Stack(
-                // Der Strich reicht über das Innenmaß hinaus bis an die
-                // Kartenkante; abgeschnitten wird an der Karte selbst.
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(child: Row(children: children)),
-                  // **Spieluhr, Teil 2:** ein 2-Punkt-Strich am unteren Rand,
-                  // von der Außenkante her so lang, wie gespielt ist (90' =
-                  // voll; Nachspielzeit bleibt voll).
-                  if (live && spiel?.minute != null)
-                    Positioned(
-                      bottom: 0,
-                      left: -10,
-                      right: -10,
-                      child: Align(
-                        alignment: start
-                            ? Alignment.centerLeft
-                            : Alignment.centerRight,
-                        child: FractionallySizedBox(
-                          widthFactor: (spiel!.minute! / 90)
-                              .clamp(0.0, 1.0)
-                              .toDouble(),
-                          child: Container(
-                            height: 2,
-                            color: context.farben.rot,
-                          ),
                         ),
+                        Color.alphaBlend(
+                          context.farben.rot.withValues(alpha: 0.06),
+                          Theme.of(context).cardColor,
+                        ),
+                        Theme.of(context).cardColor,
+                      ],
+                    )
+                  : null,
+            ),
+            child: Stack(
+              // Der Strich reicht über das Innenmaß hinaus bis an die
+              // Kartenkante; abgeschnitten wird an der Karte selbst.
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(child: Row(children: children)),
+                // **Spieluhr, Teil 2:** ein 2-Punkt-Strich am unteren Rand,
+                // von der Außenkante her so lang, wie gespielt ist (90' =
+                // voll; Nachspielzeit bleibt voll).
+                if (live && spiel?.minute != null)
+                  Positioned(
+                    bottom: 0,
+                    left: -10,
+                    right: -10,
+                    child: Align(
+                      alignment: start
+                          ? Alignment.centerLeft
+                          : Alignment.centerRight,
+                      child: FractionallySizedBox(
+                        widthFactor: (spiel!.minute! / 90)
+                            .clamp(0.0, 1.0)
+                            .toDouble(),
+                        child: Container(height: 2, color: context.farben.rot),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1034,7 +1046,7 @@ class _BenchSection extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Text(
                 'Bank',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -1114,11 +1126,11 @@ class _BenchSection extends StatelessWidget {
                   managerId: managerId,
                   managerName: title,
                 ),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(8),
                 child: kopf,
               ),
             ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           if (bench.isEmpty)
             Text(
               '—',
@@ -1142,13 +1154,13 @@ class _BenchSection extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       ClubBadge(
                         club: p.club,
                         iconUrl: clubIcons[p.club],
                         size: 20,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       // **Ein `Expanded`, kein `Flexible` neben einem
                       // `Spacer`.**
                       //
@@ -1272,6 +1284,9 @@ enum Einsatz {
   /// Sein Verein hat noch nicht angepfiffen — Strich.
   offen,
 
+  /// Noch nicht angepfiffen, aber in der gemeldeten Startelf — „S11".
+  startelf,
+
   /// Er stand auf dem Platz — Punkte.
   gespielt,
 
@@ -1280,6 +1295,38 @@ enum Einsatz {
 
   /// Abgepfiffen, ohne Einsatz — X.
   keiner,
+}
+
+/// Was in der Punktebox steht (12.12.2026, auf Ansage).
+///
+/// Vor dem Anpfiff: ohne Meldung ein Strich, sonst S11, Bank oder X (nicht
+/// im Kader). Ab Anpfiff Punkte, sobald er eingesetzt ist **oder in der
+/// gemeldeten Startelf steht**; sonst das Bank-Zeichen — außer er steht gar
+/// nicht im Kader, dann gleich X.
+/// Abgepfiffen ohne Einsatz: X.
+@visibleForTesting
+Einsatz einsatzFuer({
+  required bool angepfiffen,
+  required bool eingesetzt,
+  required bool abgepfiffen,
+  required KaderStatus? kader,
+}) {
+  if (!angepfiffen) {
+    return switch (kader) {
+      KaderStatus.startelf => Einsatz.startelf,
+      KaderStatus.bank => Einsatz.bank,
+      KaderStatus.fehlt => Einsatz.keiner,
+      null => Einsatz.offen,
+    };
+  }
+  if (eingesetzt) return Einsatz.gespielt;
+  // **Gemeldet in der Startelf heißt: er spielt.** Die erste Statistikzeile
+  // kommt erst ein, zwei Minuten nach Anpfiff (und der Spiegel des
+  // Spielstands bis zu zehn) — bis dahin stand hier das Bank-Zeichen,
+  // gemeldet an Schlotterbeck, Bah, ter Horst und Rohr (12.12.2026).
+  if (kader == KaderStatus.startelf && !abgepfiffen) return Einsatz.gespielt;
+  if (abgepfiffen || kader == KaderStatus.fehlt) return Einsatz.keiner;
+  return Einsatz.bank;
 }
 
 Widget _punkte(
@@ -1294,8 +1341,21 @@ Widget _punkte(
     TextAlign.start || TextAlign.left => Alignment.centerLeft,
     _ => Alignment.center,
   };
-  if (!gespielt || einsatz == Einsatz.offen) {
+  if (einsatz == Einsatz.offen || (!gespielt && einsatz == null)) {
     return Text('–', textAlign: textAlign, style: style);
+  }
+  if (einsatz == Einsatz.startelf) {
+    return Align(
+      alignment: ausrichtung,
+      child: Tooltip(
+        message: 'In der Startelf',
+        child: Text(
+          'S11',
+          textAlign: textAlign,
+          style: style.copyWith(fontStyle: Schrift.ueberschriftStil),
+        ),
+      ),
+    );
   }
   // Eine Statistikzeile entsteht erst mit der ersten Einsatzminute
   // (`sync-stats` überspringt `minutes <= 0`) — ohne sie stand hier „0".
@@ -1316,7 +1376,7 @@ Widget _punkte(
     return Align(
       alignment: ausrichtung,
       child: Tooltip(
-        message: 'Nicht eingesetzt',
+        message: gespielt ? 'Nicht eingesetzt' : 'Nicht im Kader',
         child: Text('X', textAlign: textAlign, style: style),
       ),
     );
@@ -1422,7 +1482,7 @@ class _SpielZeileText extends StatelessWidget {
             maxLines: 1,
             style: basis,
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: 4),
           // Kein H/A mehr (31.10.2026, auf Ansage) — wie in `SpielMarke`.
           if (team != null)
             TeamBadge(team: team, size: 14)

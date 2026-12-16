@@ -357,7 +357,7 @@ class _DuellZeile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: Abstand.m - 2,
-          vertical: 10,
+          vertical: 8,
         ),
         child: Row(
           children: [
@@ -375,7 +375,7 @@ class _DuellZeile extends StatelessWidget {
             ),
             const SizedBox(width: Abstand.s),
             if (spiel.spielfrei)
-              const SizedBox(width: 26)
+              const SizedBox(width: 24)
             else
               AppAvatar(
                 imageUrl: gegner?.avatarUrl,
@@ -384,7 +384,7 @@ class _DuellZeile extends StatelessWidget {
                 fallbackText: name,
                 size: 26,
               ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 name,
@@ -435,7 +435,7 @@ class _AusgangMarke extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: farbe.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
           buchstabe,

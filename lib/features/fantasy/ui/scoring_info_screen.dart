@@ -265,7 +265,7 @@ class _Gruppe extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
+          padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
           child: Row(
             children: [
               Container(
@@ -276,7 +276,7 @@ class _Gruppe extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 8),
               Text(
                 titel.toUpperCase(),
                 style: TextStyle(
@@ -286,7 +286,7 @@ class _Gruppe extends StatelessWidget {
                   letterSpacing: 1.2,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: Container(
                   height: 0.8,
@@ -308,7 +308,7 @@ class _Gruppe extends StatelessWidget {
         ],
         if (fussnote != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(
               fussnote!,
               style: TextStyle(
@@ -338,7 +338,7 @@ class _Zeile extends StatelessWidget {
     final positiv = punkte > 0;
     final text = '${positiv ? '+' : ''}${formatPoints(punkte)}';
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       child: Row(
         children: [
           Expanded(
@@ -376,7 +376,7 @@ class _Hinweis extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
