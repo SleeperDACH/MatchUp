@@ -434,13 +434,43 @@ Rückrunden-Draft (`reset`, auch in der Vorbereitung) und in jedem Draft ab
 Spieltag 3 (zwei gewertete Spieltage) ordnet der Draft-Raum nach dem **Ø je
 Einsatz der laufenden Saison**, sonst nach den hochgerechneten
 Vorsaisonpunkten (`laufendeSaisonZaehlt`). Der angezeigte Ø folgt derselben
-Regel. Die Zeile lautet „MF · Ø 8,4 · 92,4 Pkt. · 11/14 Spiele" (Einsätze
-von gewerteten Spieltagen, `SpielerSchnitt.gesamt`); ein Tipp auf eine
+Regel (Gesamtpunkte aus `SpielerSchnitt.gesamt`); ein Tipp auf eine
 Zeile (verfügbar und Wunschliste) öffnet das Spielerprofil **ohne
 Aktionsknöpfe** (`showPlayerProfile(mitAktionen: false)`), gedraftet wird
-über den Knopf. **Noch nicht angeglichen:** der Auto-Pick ohne Warteschlange
-(`fantasy_autopick_if_expired`) reiht weiter nach `player_season_totals` der
-Vorsaison.
+über den Knopf. **Sortiert wird nach Gesamtpunkten** (gleicher Tag, auf
+Ansage: „Leute mit 2–3 Spielen und hohem Schnitt nicht oben"): Die
+Board-Nummer folgt in der laufenden Saison den Gesamtpunkten, nicht dem Ø.
+Die Zeile lautet seitdem „MF · 92,4 Pkt. · Ø 8,4" (Vorsaison „MF · 25/26 ·
+…"), **ohne Spielzahl**. Umschalter Rang/Gesamt/Ø standen kurz drin und sind
+auf Ansage wieder raus. Der Auto-Pick folgt seit 0177 derselben Reihenfolge (siehe unten).
+
+## Kursiv nur für Überschriften (16.12.2026)
+
+Auf Ansage (Punkt 3 der Designliste „mehr Übersicht"): **Namen stehen
+gerade** — Vereine (`vereinsName`-Stellen), Spieler (`GestufterSpielerName`,
+Kacheln, MatchUp-Zeilen, Draft, Profilkopf, Trades), Manager (Chat-Kopf,
+Kadermeldung, Transfers, Managerprofil) und die Runden auf dem
+Startbildschirm. **Schräg bleiben** Überschriften und Marken
+(Kapitelmarke, `abschnittsKopf`, `BereichsTitel`, `LeiseMarke`, Blatt- und
+Formulartitel, Tagesmarken, Knöpfe in Versalien), der Liga-Titel
+(`VibrantLeagueTitle`), Anzeigezahlen und die Wortmarke. Die Abschnitte
+weiter oben, die Vereins- oder Spielernamen „schräg wie die Wortmarke"
+nennen, beschreiben den Stand davor. Die Chatblasen bleiben Parallelogramme
+— das ist Form, keine Schrift.
+
+**Auto-Pick nach der Reihenfolge des Draft-Raums (0177):** Der erste, der
+einen laufenden Draft öffnet, meldet die Board-Reihenfolge
+(`fantasy_draft_rangliste_setzen`, nur die erste Meldung je Draft gilt);
+`fantasy_autopick_if_expired` nimmt ohne Warteschlange nach dem Kaderbedarf
+den obersten freien Spieler dieser Liste, ohne Liste wie bisher. Geleert
+wird sie, wenn der Draft endet oder zurückgesetzt wird. Rollback-Probe:
+erste Meldung 2 Zeilen (unbekannte ID verworfen), zweite 0, nach dem Ende 0.
+
+**Trades im Protokoll am Spieler entlang gepaart** (`tradesAus`): Zwei Trades
+desselben Managers in einer Transaktion (14.12.2026: Leonardo mit MatchUp!
+und mit Spitzenreiter04) fasste `vorgaengeAus` zu einem Vorgang zusammen,
+der keiner Gegenseite mehr entsprach — beide Trades fehlten im Liga-Chat
+und im Transfers-Feed. Jetzt je Manager-Paar ein Ereignis.
 
 ## Trades für die ganze Liga, Meldungen kurz (0176, 16.12.2026)
 

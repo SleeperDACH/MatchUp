@@ -155,7 +155,6 @@ class SpielerKachel extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: klein ? Schrift.text : Schrift.text,
                       fontWeight: Schrift.ueberschriftGewicht,
-                      fontStyle: Schrift.ueberschriftStil,
                       height: 1.05,
                       color: vg,
                     ),

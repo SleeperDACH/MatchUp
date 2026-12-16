@@ -546,7 +546,6 @@ class TeamFixtureCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: Schrift.ueberschriftGewicht,
-                      fontStyle: Schrift.ueberschriftStil,
                     ),
                   ),
                 ),
@@ -615,7 +614,6 @@ class TeamFixtureCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: Schrift.ueberschriftGewicht,
-                      fontStyle: Schrift.ueberschriftStil,
                     ),
                   ),
                 ),

@@ -35,7 +35,6 @@ import '../../../app/widgets/vereins_name.dart';
 
 const _versalSchraeg = TextStyle(
   fontWeight: Schrift.ueberschriftGewicht,
-  fontStyle: Schrift.ueberschriftStil,
   height: 1.05,
 );
 
@@ -829,7 +828,6 @@ class _SpielKarte extends StatelessWidget {
               style: TextStyle(
                 fontSize: Schrift.titel,
                 fontWeight: Schrift.ueberschriftGewicht,
-                fontStyle: Schrift.ueberschriftStil,
                 color: vereinKanonisch(team.name) == meiner
                     ? scheme.onSurface
                     : scheme.onSurfaceVariant,

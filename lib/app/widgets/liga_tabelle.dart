@@ -144,7 +144,6 @@ class TabellenZeile extends StatelessWidget {
               // hebt sich jetzt über die Farbe ab statt über das Gewicht.
               style: TextStyle(
                 fontWeight: Schrift.ueberschriftGewicht,
-                fontStyle: Schrift.ueberschriftStil,
                 color: eigene
                     ? Theme.of(context).colorScheme.onSurface
                     : Theme.of(context).colorScheme.onSurfaceVariant,

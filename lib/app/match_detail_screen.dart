@@ -829,7 +829,6 @@ class _SideLabel extends StatelessWidget {
                   color: Colors.white,
                   fontSize: 11,
                   fontWeight: Schrift.ueberschriftGewicht,
-                  fontStyle: Schrift.ueberschriftStil,
                 ),
               ),
               if (formation != null && formation!.isNotEmpty) ...[
@@ -1104,7 +1103,6 @@ class _TeamColumnHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: Schrift.ueberschriftGewicht,
-            fontStyle: Schrift.ueberschriftStil,
             color: scheme.onSurface,
           ),
         ),

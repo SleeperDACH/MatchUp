@@ -1689,7 +1689,6 @@ class _SpielerAufRasen extends StatelessWidget {
                               : vorne,
                           fontSize: Schrift.text,
                           fontWeight: Schrift.ueberschriftGewicht,
-                          fontStyle: Schrift.ueberschriftStil,
                           height: 1.0,
                         ),
                       ),

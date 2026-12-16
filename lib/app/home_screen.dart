@@ -792,7 +792,6 @@ class _HeroVerein extends StatelessWidget {
     const stil = TextStyle(
       fontSize: 14,
       fontWeight: Schrift.ueberschriftGewicht,
-      fontStyle: Schrift.ueberschriftStil,
       height: 1.1,
     );
     return Column(
@@ -1073,7 +1072,6 @@ class _FavoritSpielZeile extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: Schrift.ueberschriftGewicht,
-                      fontStyle: Schrift.ueberschriftStil,
                       height: 1.1,
                     ),
                   ),
@@ -1113,7 +1111,6 @@ class _FavoritSpielZeile extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: Schrift.ueberschriftGewicht,
-                      fontStyle: Schrift.ueberschriftStil,
                       height: 1.1,
                     ),
                   ),
@@ -1686,7 +1683,6 @@ class _RundenZeile extends StatelessWidget {
                                           fontSize: Schrift.titel,
                                           fontWeight:
                                               Schrift.ueberschriftGewicht,
-                                          fontStyle: Schrift.ueberschriftStil,
                                           height: 1.2,
                                         ),
                                       ),

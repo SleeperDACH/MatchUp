@@ -177,7 +177,6 @@ class KaderMeldung extends StatelessWidget {
                             text: _wer().toUpperCase(),
                             style: TextStyle(
                               fontWeight: Schrift.ueberschriftGewicht,
-                              fontStyle: Schrift.ueberschriftStil,
                               color: f.vorne,
                             ),
                           ),
@@ -312,7 +311,6 @@ class KaderSpieler extends StatelessWidget {
               style: const TextStyle(
                 fontSize: Schrift.text,
                 fontWeight: Schrift.ueberschriftGewicht,
-                fontStyle: Schrift.ueberschriftStil,
               ),
             ),
             if (p != null)

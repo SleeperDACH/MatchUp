@@ -1468,7 +1468,6 @@ class _Feldspieler extends StatelessWidget {
                 fontSize: 11,
                 height: 1.15,
                 fontWeight: Schrift.ueberschriftGewicht,
-                fontStyle: spieler.offen ? null : Schrift.ueberschriftStil,
                 color: schnee.withValues(
                   alpha: spieler.offen ? 0.6 : (hervor ? 1 : 0.85),
                 ),

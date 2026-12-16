@@ -5,8 +5,7 @@ import '../../core/logic/vereins_kuerzel.dart';
 /// kursiv — die Vereinsnamen müssen überall gleich sein").
 ///
 /// Ein Wort je Verein (`vereinsKurzname`, „Gladbach", „Hamburg") in
-/// Versalien. Dazu gehört der Stil ExtraBold kursiv
-/// (`Schrift.ueberschriftGewicht` / `Schrift.ueberschriftStil`) — derselbe
-/// wie bei Spielernamen und Überschriften. Vorlese-Namen behalten den vollen
-/// Namen.
+/// Versalien, ExtraBold. **Seit dem 16.12.2026 gerade** (auf Ansage, Punkt 3
+/// der Designliste: kursiv nur noch für Überschriften und die Wortmarke).
+/// Vorlese-Namen behalten den vollen Namen.
 String vereinsName(String voll) => vereinsKurzname(voll).toUpperCase();

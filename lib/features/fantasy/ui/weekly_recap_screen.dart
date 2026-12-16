@@ -436,7 +436,6 @@ class _TeamDerWoche extends StatelessWidget {
                     style: TextStyle(
                       fontSize: Schrift.gross,
                       fontWeight: Schrift.ueberschriftGewicht,
-                      fontStyle: Schrift.ueberschriftStil,
                       color: ich ? context.farben.gruen : null,
                     ),
                   ),
@@ -536,7 +535,6 @@ class _AwardZeile extends StatelessWidget {
                       fontWeight: spieler
                           ? Schrift.ueberschriftGewicht
                           : FontWeight.w700,
-                      fontStyle: spieler ? Schrift.ueberschriftStil : null,
                       color: ich ? context.farben.gruen : null,
                     ),
                   ),
@@ -753,7 +751,6 @@ class _MiniLine extends StatelessWidget {
               fontWeight: spieler
                   ? Schrift.ueberschriftGewicht
                   : FontWeight.w700,
-              fontStyle: spieler ? Schrift.ueberschriftStil : null,
             ),
           ),
         ),

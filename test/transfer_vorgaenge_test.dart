@@ -236,4 +236,35 @@ void _ereignisse() {
       expect(e.every((x) => !x.istTrade), isTrue);
     });
   });
+
+  test('zwei Trades eines Managers in einer Transaktion: zwei Ereignisse', () {
+    // Echter Fall 14.12.2026: Leonardo gibt 104100 an MatchUp, tauscht
+    // 38588 gegen 37764552 mit Spitzenreiter — alles in einer Sekunde.
+    final t = DateTime.utc(2026, 12, 14, 8, 30);
+    var n = 0;
+    RosterMove z(String m, String p, bool rein) => RosterMove(
+      id: n++,
+      leagueId: 'l',
+      managerId: m,
+      playerId: p,
+      zugang: rein,
+      passiertAm: t,
+      weg: 'trade',
+    );
+    final e = ereignisseAus([
+      z('leo', '104100', false),
+      z('mu', '104100', true),
+      z('leo', '38588', false),
+      z('sp', '38588', true),
+      z('sp', '377', false),
+      z('leo', '377', true),
+    ]);
+    expect(e, hasLength(2));
+    expect(e.every((x) => x.istTrade), isTrue);
+    final paare = {
+      for (final x in e)
+        ({for (final s in x.seiten) s.managerId}.toList()..sort()).join('+'),
+    };
+    expect(paare, {'leo+mu', 'leo+sp'});
+  });
 }

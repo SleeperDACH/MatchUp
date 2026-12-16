@@ -486,7 +486,6 @@ class ManagerProfileScreen extends ConsumerWidget {
                         color: Colors.white,
                         fontSize: 11,
                         fontWeight: Schrift.ueberschriftGewicht,
-                        fontStyle: Schrift.ueberschriftStil,
                       ),
                     ),
                   ),
@@ -594,7 +593,6 @@ class ManagerProfileScreen extends ConsumerWidget {
                                         style: const TextStyle(
                                           fontWeight:
                                               Schrift.ueberschriftGewicht,
-                                          fontStyle: Schrift.ueberschriftStil,
                                         ),
                                       ),
                                       TextSpan(

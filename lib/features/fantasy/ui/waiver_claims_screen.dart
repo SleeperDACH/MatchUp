@@ -205,7 +205,6 @@ class _ClaimTile extends StatelessWidget {
                     text: addName.toUpperCase(),
                     style: const TextStyle(
                       fontWeight: Schrift.ueberschriftGewicht,
-                      fontStyle: Schrift.ueberschriftStil,
                     ),
                   ),
                 ],

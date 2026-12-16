@@ -267,7 +267,6 @@ class _VereinKachel extends StatelessWidget {
                             style: TextStyle(
                               fontSize: Schrift.label + 1,
                               fontWeight: Schrift.ueberschriftGewicht,
-                              fontStyle: Schrift.ueberschriftStil,
                               color: gewaehlt
                                   ? scheme.onSurface
                                   : scheme.onSurfaceVariant,

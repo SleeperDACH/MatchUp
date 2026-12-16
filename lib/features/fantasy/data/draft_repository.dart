@@ -11,6 +11,14 @@ class DraftRepository {
 
   final SupabaseClient _client;
 
+  /// Hält die Reihenfolge des Draft-Raums für den Auto-Pick fest (0177).
+  /// Der erste Aufruf je Draft gilt, spätere ändern nichts.
+  Future<void> ranglisteSetzen(String leagueId, List<String> spielerIds) =>
+      _client.rpc(
+        'fantasy_draft_rangliste_setzen',
+        params: {'p_league_id': leagueId, 'p_spieler': spielerIds},
+      );
+
   Future<void> startDraft(String leagueId) =>
       _client.rpc('start_fantasy_draft', params: {'p_league_id': leagueId});
 

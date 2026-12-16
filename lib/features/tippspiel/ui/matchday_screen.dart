@@ -692,7 +692,6 @@ class _TeamLabel extends ConsumerWidget {
             style: const TextStyle(
               fontSize: Schrift.titel,
               fontWeight: Schrift.ueberschriftGewicht,
-              fontStyle: Schrift.ueberschriftStil,
             ),
           ),
         ),

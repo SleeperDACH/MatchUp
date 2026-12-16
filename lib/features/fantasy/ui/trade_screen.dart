@@ -446,7 +446,6 @@ class _ParticipantColumn extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: Schrift.text,
                   fontWeight: Schrift.ueberschriftGewicht,
-                  fontStyle: Schrift.ueberschriftStil,
                 ),
               ),
             ),
@@ -1319,7 +1318,6 @@ class _Geschaeft extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: Schrift.ueberschriftGewicht,
-                    fontStyle: Schrift.ueberschriftStil,
                     color: scheme.onSurface,
                   ),
                 ),

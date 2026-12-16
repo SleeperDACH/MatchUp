@@ -136,12 +136,26 @@ List<TransferEreignis> ereignisseAus(List<RosterMove> moves) {
   // **Der Reset ist kein Wechsel** (0143): Er leert alle Kader auf einmal.
   // Im Protokoll bleibt er für den Rückblick (`kaderAm`), in Transfers und
   // Liga-Chat stünden sonst Hunderte „Abgegeben".
-  final vorgaenge = vorgaengeAus([
+  final ohneReset = [
     for (final m in moves)
       if (m.weg != 'reset') m,
+  ];
+  // **Trades werden am Spieler entlang gepaart** (16.12.2026, gemeldet: zwei
+  // Trades am Wochenende, keiner im Chat). Laufen zwei Trades desselben
+  // Managers in einer Transaktion, fasst [vorgaengeAus] seine Bewegungen
+  // zu **einem** Vorgang zusammen, dessen Zugänge keiner Gegenseite mehr
+  // genau entsprechen. Jeder Spieler hat aber genau einen Abgeber und einen
+  // Empfänger — daraus ergibt sich das Paar.
+  final out = <TransferEreignis>[...tradesAus(ohneReset)];
+  final gepaart = {
+    for (final e in out)
+      for (final s in e.seiten) ...[...s.rein, ...s.raus],
+  };
+  final vorgaenge = vorgaengeAus([
+    for (final m in ohneReset)
+      if (!gepaart.contains(m)) m,
   ]);
   final offen = [...vorgaenge];
-  final out = <TransferEreignis>[];
 
   Set<String> ids(List<RosterMove> xs) => {for (final m in xs) m.playerId};
 
@@ -169,6 +183,53 @@ List<TransferEreignis> ereignisseAus(List<RosterMove> moves) {
     }
   }
   out.sort((x, y) => y.passiertAm.compareTo(x.passiertAm));
+  return out;
+}
+
+/// Trades aus dem Protokoll, je Manager-Paar ein Ereignis: Zu jedem Spieler
+/// gehören die Abgangszeile beim Abgeber und die Zugangszeile beim Empfänger
+/// mit derselben Zeit. Zeilen ohne Gegenstück bleiben übrig.
+List<TransferEreignis> tradesAus(List<RosterMove> moves) {
+  final nachZeitUndSpieler = <String, List<RosterMove>>{};
+  for (final m in moves) {
+    if (m.weg != 'trade') continue;
+    final key = '${m.passiertAm.microsecondsSinceEpoch}|${m.playerId}';
+    (nachZeitUndSpieler[key] ??= []).add(m);
+  }
+  // Paar (zeit, a, b) mit a < b → Bewegungen.
+  final paare = <String, List<RosterMove>>{};
+  for (final zeilen in nachZeitUndSpieler.values) {
+    final ab = zeilen.where((m) => !m.zugang).toList();
+    final zu = zeilen.where((m) => m.zugang).toList();
+    if (ab.length != 1 || zu.length != 1) continue;
+    if (ab.first.managerId == zu.first.managerId) continue;
+    final ids = [ab.first.managerId, zu.first.managerId]..sort();
+    final key =
+        '${ab.first.passiertAm.microsecondsSinceEpoch}|${ids.join('|')}';
+    (paare[key] ??= []).addAll([ab.first, zu.first]);
+  }
+  final out = <TransferEreignis>[];
+  for (final zeilen in paare.values) {
+    final manager = <String>{for (final m in zeilen) m.managerId}.toList()
+      ..sort();
+    out.add(
+      TransferEreignis([
+        for (final id in manager)
+          TransferVorgang(
+            managerId: id,
+            passiertAm: zeilen.first.passiertAm,
+            rein: [
+              for (final m in zeilen)
+                if (m.managerId == id && m.zugang) m,
+            ],
+            raus: [
+              for (final m in zeilen)
+                if (m.managerId == id && !m.zugang) m,
+            ],
+          ),
+      ]),
+    );
+  }
   return out;
 }
 

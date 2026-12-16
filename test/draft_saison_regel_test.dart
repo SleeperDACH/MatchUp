@@ -20,7 +20,7 @@ void main() {
     expect(laufendeSaisonZaehlt(phase: 'main', gewertet: 2), isTrue);
   });
 
-  test('Zeile: Ø, Gesamtpunkte und Einsätze von Spieltagen', () {
+  test('Zeile: erst Gesamtpunkte, dann Ø, ohne Spielzahl', () {
     final p = FantasyPlayer(
       id: 'a',
       name: 'A',
@@ -40,9 +40,6 @@ void main() {
       saison: 2026,
       regeln: FantasyScoringRules.standard,
     );
-    expect(
-      s.zeile(p),
-      matches(RegExp(r'^MF · Ø [\d,]+ · [\d,]+ Pkt\. · 2/3 Spiele$')),
-    );
+    expect(s.zeile(p), matches(RegExp(r'^MF · [\d,]+ Pkt\. · Ø [\d,]+$')));
   });
 }

@@ -445,7 +445,6 @@ class _VorgangsKarte extends ConsumerWidget {
                           style: const TextStyle(
                             fontSize: Schrift.text,
                             fontWeight: Schrift.ueberschriftGewicht,
-                            fontStyle: Schrift.ueberschriftStil,
                           ),
                         ),
                       ),

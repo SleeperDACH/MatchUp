@@ -53,7 +53,6 @@ class GestufterSpielerName extends StatelessWidget {
               style: TextStyle(
                 fontSize: vornameGroesse,
                 fontWeight: FontWeight.w400,
-                fontStyle: Schrift.ueberschriftStil,
                 color: leise,
               ),
             ),
@@ -62,7 +61,6 @@ class GestufterSpielerName extends StatelessWidget {
             style: TextStyle(
               fontSize: nachnameGroesse,
               fontWeight: Schrift.ueberschriftGewicht,
-              fontStyle: Schrift.ueberschriftStil,
               color: farbe,
             ),
           ),

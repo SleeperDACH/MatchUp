@@ -805,7 +805,6 @@ class _PlayerRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: Schrift.ueberschriftGewicht,
-                    fontStyle: Schrift.ueberschriftStil,
                     color: offen ? scheme.onSurfaceVariant : null,
                   ),
                 ),
@@ -1188,7 +1187,6 @@ class _BenchSection extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: Schrift.ueberschriftGewicht,
-                                  fontStyle: Schrift.ueberschriftStil,
                                 ),
                               ),
                             ),

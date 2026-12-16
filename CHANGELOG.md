@@ -8,6 +8,53 @@ Sortiert nach dem, was sich an der App ändert, nicht nach der Reihenfolge, in
 der es entstand. Zwischenstände, die es nie in ein Release geschafft haben,
 stehen deshalb nicht drin — wer 1.1.0 benutzt hat, hat sie nie gesehen.
 
+## 1.9.0+16 — 16. Dezember 2026
+
+21 Commits seit 1.8.2+15. Großes Design-Update: **ruhiger, einheitlicher,
+weniger Kästen** — dazu ein Draft-Raum für die Rückrunde und Trades für die
+ganze Liga.
+
+### Neu
+
+- **Startbildschirm im neuen Look.** Ligen und Tippspiele als einheitliche
+  Zeilen mit leisem Farbhauch, darunter direkt dein aktuelles Duell.
+  „Mein Wochenende" nach Tagen gegliedert.
+- **Fantasy-Übersicht neu:** „Diese Woche" mit Duell, Spieltagspunkten
+  und den Bundesliga-Spielen, darunter leise die Saison. Die
+  Spieltagspunkte bleiben stehen, bis 24 Stunden vor dem nächsten
+  Spieltag.
+- **Tippspiel-Übersicht neu:** „Diese Woche" oben, die ganze Tabelle offen,
+  Bonustipps, Prognosen und Chat unten.
+- **Draft-Raum für die Rückrunde:** Schon in der Hinrunde Warteschlange
+  vorbereiten. Spieler nach Gesamtpunkten der laufenden Saison sortiert,
+  mit Punkten und Ø, Spielerprofil per Tipp.
+- **Trades für die ganze Liga:** Angenommene Trades stehen als Karte im
+  Liga-Chat, mit Spielern und Picks. Die ganze Liga bekommt eine kurze
+  Mitteilung.
+- **Chat im neuen Stil:** schräge Nachrichtenblasen, Nachrichten gruppiert,
+  Profilbild antippen öffnet das Team des Mitglieds. Trade-Angebote und
+  Liga-Einladungen als schräge Karten.
+- **Spielerkarten schräg** im MatchUp, Kader und überall, wo Spieler stehen.
+- **S11, Bank oder X** in der Punktebox vor Anpfiff, sobald die Aufstellung
+  gemeldet ist.
+- **Ausfälle im Spielerprofil:** was ein Spieler hatte und warum er wieder
+  fit ist.
+
+### Verbessert
+
+- Einheitliche Abstände und Ecken, ruhigere Abschnittsköpfe, kursiv nur
+  noch für Überschriften.
+- Kürzere Mitteilungen: oben die Liga, darunter die Nachricht
+  (Trade, Wochenrückblick, Tipp-Erinnerung).
+- Auto-Pick wählt nach derselben Reihenfolge wie der Draft-Raum.
+
+### Behoben
+
+- Roter Punkt am Liga-Chat verschwindet nach dem Lesen.
+- Startelf-Spieler zeigten nach Anpfiff das Bank-Zeichen.
+- Zwei Trades eines Managers zur selben Zeit fehlten im Chat und in den
+  Transfers.
+
 ## 1.8.2+15 — 26. November 2026
 
 11 Commits seit 1.8.1+13. Kleines Update: **Länderspiele**, ein

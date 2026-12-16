@@ -683,7 +683,6 @@ class _MessageBubble extends StatelessWidget {
                 style: TextStyle(
                   fontSize: Schrift.label,
                   fontWeight: Schrift.ueberschriftGewicht,
-                  fontStyle: Schrift.ueberschriftStil,
                   color: f.vorne,
                 ),
               ),

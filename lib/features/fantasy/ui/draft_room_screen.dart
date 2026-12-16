@@ -56,6 +56,9 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
   /// Spieler-IDs, für die schon ein Nachladen des Pools ausgelöst wurde —
   /// sonst liefe das Nachladen im Sekundentakt des Tickers.
   final _poolNachgeladen = <String>{};
+
+  /// Ob die Reihenfolge für den Auto-Pick schon gemeldet ist (0177).
+  bool _ranglisteGemeldet = false;
   late final DraftRepository _repo;
 
   /// Chat ist der 4. Tab (Index 3).
@@ -475,8 +478,10 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
     // laufende Saison nach Ø je Einsatz; ohne Wert ans Ende, dann
     // alphabetisch.
     int byRank(FantasyPlayer a, FantasyPlayer b) {
-      final pa = laufendeZaehlt ? schnitte.von(a) : seasonPoints[a.id];
-      final pb = laufendeZaehlt ? schnitte.von(b) : seasonPoints[b.id];
+      // Laufende Saison: nach Gesamtpunkten — ein hoher Ø aus zwei, drei
+      // Spielen soll nicht ganz oben stehen (16.12.2026, auf Ansage).
+      final pa = laufendeZaehlt ? schnitte.gesamt(a) : seasonPoints[a.id];
+      final pb = laufendeZaehlt ? schnitte.gesamt(b) : seasonPoints[b.id];
       if (pa == null && pb == null) return a.name.compareTo(b.name);
       if (pa == null) return 1;
       if (pb == null) return -1;
@@ -487,6 +492,24 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
     // Rangliste (inkl. bereits gedrafteter). Damit klebt die Nummer am Spieler:
     // Wird Nr. 1 gedraftet, bleibt Nr. 2 die Nr. 2 (mit Lücke), statt nachzurücken.
     final fullRanked = pool.where(inPhasePool).toList()..sort(byRank);
+    // **Der Auto-Pick nimmt dieselbe Reihenfolge** (0177, auf Ansage): Läuft
+    // der Draft und sind die Zahlen geladen, meldet der Raum sie einmal. Der
+    // Server übernimmt nur die erste Meldung je Draft — so gilt die
+    // Reihenfolge, mit der der Draft gestartet hat.
+    final zahlenDa = laufendeZaehlt
+        ? laufend != null
+        : ref.watch(lastSeasonTotalsProvider).hasValue;
+    if (!_ranglisteGemeldet &&
+        zahlenDa &&
+        league.draftStatus == DraftStatus.drafting &&
+        fullRanked.isNotEmpty) {
+      _ranglisteGemeldet = true;
+      unawaited(
+        _repo
+            .ranglisteSetzen(league.id, [for (final p in fullRanked) p.id])
+            .catchError((Object _) => _ranglisteGemeldet = false),
+      );
+    }
     final rankOf = <String, int>{
       for (final (i, p) in fullRanked.indexed) p.id: i + 1,
     };
@@ -1563,7 +1586,6 @@ class _MyTeamTab extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: Schrift.ueberschriftGewicht,
-                  fontStyle: Schrift.ueberschriftStil,
                   color: positionColor(pos),
                 ),
               ),
@@ -2217,7 +2239,6 @@ class DraftBoard extends StatelessWidget {
                         maxLines: 1,
                         style: TextStyle(
                           fontSize: 11,
-                          fontStyle: Schrift.ueberschriftStil,
                           height: 1.1,
                           color: scheme.onSurface.withValues(alpha: 0.75),
                         ),
@@ -2233,7 +2254,6 @@ class DraftBoard extends StatelessWidget {
                         fontSize: 14,
                         height: 1.1,
                         fontWeight: Schrift.ueberschriftGewicht,
-                        fontStyle: Schrift.ueberschriftStil,
                         color: scheme.onSurface,
                       ),
                     ),
@@ -2311,16 +2331,19 @@ class DraftSchnitte {
 
   double? von(FantasyPlayer p) => _von(p)?.punkteJeEinsatz;
 
-  /// „ABW · Ø 8,4 · 92,4 Pkt. · 11/14 Spiele" (16.12.2026, auf Ansage:
-  /// neben dem Schnitt die Gesamtpunkte und die Einsätze), bei der
-  /// Vorsaison mit „Ø 25/26". Ohne Einsatz nur die Position.
+  /// Gesamtpunkte, `null` ohne Daten.
+  double? gesamt(FantasyPlayer p) => _von(p)?.gesamt;
+
+  /// „ABW · 92,4 Pkt. · Ø 8,4" (16.12.2026, auf Ansage: erst die
+  /// Gesamtpunkte, nach denen sortiert wird, dann der Schnitt; ohne
+  /// Spielzahl), bei der Vorsaison „ABW · 25/26 · 92,4 Pkt. · Ø 8,4".
+  /// Ohne Einsatz nur die Position.
   String zeile(FantasyPlayer p) {
     final s = _von(p);
     final schnitt = s?.punkteJeEinsatz;
     if (s == null || schnitt == null) return p.position.label;
-    // Kurze Position, sonst bricht die längere Zeile um.
-    return '${p.position.short} · Ø ${_jahr == null ? '' : '$_jahr '}'
-        '${formatPoints(schnitt)} · ${formatPoints(s.gesamt)} Pkt. · '
-        '${s.einsaetze}/${s.spieltage} Spiele';
+    // Kurze Position, sonst bricht die Zeile um.
+    return '${p.position.short} · ${_jahr == null ? '' : '$_jahr · '}'
+        '${formatPoints(s.gesamt)} Pkt. · Ø ${formatPoints(schnitt)}';
   }
 }

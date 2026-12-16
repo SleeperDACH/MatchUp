@@ -170,7 +170,6 @@ class _Wappen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: Schrift.label,
                     fontWeight: Schrift.ueberschriftGewicht,
-                    fontStyle: Schrift.ueberschriftStil,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),

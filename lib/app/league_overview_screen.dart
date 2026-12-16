@@ -421,10 +421,7 @@ class _TableRowTile extends StatelessWidget {
                 vereinsName(row.team.name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: Schrift.ueberschriftGewicht,
-                  fontStyle: Schrift.ueberschriftStil,
-                ),
+                style: const TextStyle(fontWeight: Schrift.ueberschriftGewicht),
               ),
             ),
           ),
@@ -752,7 +749,6 @@ class _SlotGame extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontWeight: Schrift.ueberschriftGewicht,
-                        fontStyle: Schrift.ueberschriftStil,
                       ),
                     ),
                   ),
@@ -793,7 +789,6 @@ class _SlotGame extends StatelessWidget {
                       textAlign: TextAlign.end,
                       style: const TextStyle(
                         fontWeight: Schrift.ueberschriftGewicht,
-                        fontStyle: Schrift.ueberschriftStil,
                       ),
                     ),
                   ),
