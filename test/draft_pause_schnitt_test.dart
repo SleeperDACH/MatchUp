@@ -44,7 +44,7 @@ void main() {
         saison: 2026,
         regeln: regeln,
       );
-      expect(s.zeile(p), startsWith('Abwehr · Ø '));
+      expect(s.zeile(p), startsWith('ABW · Ø '));
       expect(s.zeile(p), isNot(contains('25/26')));
     });
 
@@ -58,7 +58,7 @@ void main() {
         saison: 2026,
         regeln: regeln,
       );
-      expect(s.zeile(p), startsWith('Abwehr · Ø 25/26 '));
+      expect(s.zeile(p), startsWith('ABW · Ø 25/26 '));
     });
 
     test('ohne jede Statistik nur die Position, kein Vereinsname', () {

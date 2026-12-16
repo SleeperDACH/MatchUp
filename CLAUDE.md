@@ -434,7 +434,11 @@ Rückrunden-Draft (`reset`, auch in der Vorbereitung) und in jedem Draft ab
 Spieltag 3 (zwei gewertete Spieltage) ordnet der Draft-Raum nach dem **Ø je
 Einsatz der laufenden Saison**, sonst nach den hochgerechneten
 Vorsaisonpunkten (`laufendeSaisonZaehlt`). Der angezeigte Ø folgt derselben
-Regel. **Noch nicht angeglichen:** der Auto-Pick ohne Warteschlange
+Regel. Die Zeile lautet „MF · Ø 8,4 · 92,4 Pkt. · 11/14 Spiele" (Einsätze
+von gewerteten Spieltagen, `SpielerSchnitt.gesamt`); ein Tipp auf eine
+Zeile (verfügbar und Wunschliste) öffnet das Spielerprofil **ohne
+Aktionsknöpfe** (`showPlayerProfile(mitAktionen: false)`), gedraftet wird
+über den Knopf. **Noch nicht angeglichen:** der Auto-Pick ohne Warteschlange
 (`fantasy_autopick_if_expired`) reiht weiter nach `player_season_totals` der
 Vorsaison.
 

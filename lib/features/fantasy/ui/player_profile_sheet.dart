@@ -44,6 +44,7 @@ Future<void> showPlayerProfile(
   String? clubIcon,
   required bool isMine,
   DateTime? jetzt,
+  bool mitAktionen = true,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -57,6 +58,7 @@ Future<void> showPlayerProfile(
       clubIcon: clubIcon,
       isMine: isMine,
       jetzt: jetzt,
+      mitAktionen: mitAktionen,
     ),
   );
 }
@@ -100,12 +102,16 @@ class _PlayerProfileSheet extends ConsumerWidget {
     required this.clubIcon,
     required this.isMine,
     this.jetzt,
+    this.mitAktionen = true,
   });
 
   final FantasyLeague league;
   final FantasyPlayer player;
   final String? clubIcon;
   final bool isMine;
+
+  /// Im Draft-Raum ohne Holen/Traden/Droppen — dort wird gedraftet.
+  final bool mitAktionen;
 
   /// Stellbare Uhr, nur für die Vorschau. **Sonst hängt das Bild am Kalender:**
   /// Ob ein freier Spieler „Holen" oder „Antrag" anbietet, entscheidet der
@@ -174,7 +180,7 @@ class _PlayerProfileSheet extends ConsumerWidget {
                     position: player.position,
                     regeln: league.scoring,
                   ),
-            aktionen: _aktionen(context, ref),
+            aktionen: mitAktionen ? _aktionen(context, ref) : const [],
           ),
           // **Hier steht der genaue Grund.** Auf der Karte ist nur Platz für
           // ein Symbol; wer wissen will, ob es ein Kreuzbandriss oder eine

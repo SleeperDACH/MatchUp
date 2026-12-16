@@ -30,6 +30,7 @@ class SpielerSchnitt {
     required this.punkteJeSpieltag,
     required this.minutenJeEinsatz,
     required this.punkteJeEinsatz,
+    this.gesamt = 0,
   });
 
   /// Gewertete Spieltage insgesamt — der Nenner des ersten Schnitts.
@@ -45,6 +46,9 @@ class SpielerSchnitt {
   /// mitteln, und eine 0 wäre eine Aussage, die niemand gemacht hat.
   final double? minutenJeEinsatz;
   final double? punkteJeEinsatz;
+
+  /// Summe der Punkte über die gewerteten Spieltage.
+  final double gesamt;
 
   /// **Der Schnitt, den die App zeigt und mit dem sie rechnet: je Einsatz**
   /// (auf Ansage, 16.10.2026). Gemeldet an Eric Martel — 5,1 im Schnitt,
@@ -104,5 +108,6 @@ SpielerSchnitt spielerSchnitt({
     punkteJeSpieltag: spieltage == 0 ? 0 : punkte / spieltage,
     minutenJeEinsatz: einsaetze == 0 ? null : minutenMitEinsatz / einsaetze,
     punkteJeEinsatz: einsaetze == 0 ? null : punkteMitEinsatz / einsaetze,
+    gesamt: punkte,
   );
 }

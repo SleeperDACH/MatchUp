@@ -25,6 +25,7 @@ import '../../../core/logic/vereins_kuerzel.dart';
 import '../../../core/ui/rueckfrage.dart';
 import '../logic/fantasy_scoring_engine.dart';
 import '../logic/spieler_schnitt.dart';
+import 'player_profile_sheet.dart' show showPlayerProfile;
 import '../logic/fantasy_scoring_rules.dart';
 import 'club_badge.dart';
 import 'pitch_painter.dart';
@@ -490,6 +491,17 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
       for (final (i, p) in fullRanked.indexed) p.id: i + 1,
     };
 
+    // Spielerprofil aus dem Draft-Raum (16.12.2026, auf Ansage) — ohne
+    // Holen/Traden/Droppen, hier wird gedraftet.
+    void profil(FantasyPlayer p) => showPlayerProfile(
+      context,
+      league: league,
+      player: p,
+      clubIcon: clubIcons[p.club],
+      isMine: false,
+      mitAktionen: false,
+    );
+
     final available =
         pool.where((p) => !pickedIds.contains(p.id) && inPhasePool(p)).toList()
           ..sort(byRank);
@@ -699,6 +711,7 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
                     queued: queueSet,
                     onToggleQueue: toggleQueue,
                     clubIcons: clubIcons,
+                    onProfil: profil,
                   ),
                   queue: _QueueTab(
                     players: queuePlayers,
@@ -707,6 +720,7 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
                     onPick: _pick,
                     onRemove: toggleQueue,
                     onReorder: (ids) => unawaited(_applyQueue(ids)),
+                    onProfil: profil,
                   ),
                   queueCount: queuePlayers.length,
                 ),
@@ -1139,9 +1153,11 @@ class _AvailableTab extends StatefulWidget {
     required this.queued,
     required this.onToggleQueue,
     required this.clubIcons,
+    required this.onProfil,
   });
 
   final List<FantasyPlayer> players;
+  final ValueChanged<FantasyPlayer> onProfil;
 
   /// Ø je Einsatz und wofür (laufende Saison oder Vorsaison).
   final DraftSchnitte schnitt;
@@ -1241,6 +1257,7 @@ class _AvailableTabState extends State<_AvailableTab> {
                       // auf Ansage): Das Wappen sagt den Verein; der Punkt
                       // allein sagte fast nichts.
                       subtitle: Text(widget.schnitt.zeile(p)),
+                      onTap: () => widget.onProfil(p),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1295,8 +1312,10 @@ class _QueueTab extends StatelessWidget {
     required this.onPick,
     required this.onRemove,
     required this.onReorder,
+    required this.onProfil,
   });
 
+  final ValueChanged<FantasyPlayer> onProfil;
   final DraftSchnitte schnitt;
   final List<FantasyPlayer> players;
   final bool canPick;
@@ -1372,7 +1391,8 @@ class _QueueTab extends StatelessWidget {
                 ),
                 title: GestufterSpielerName(p.name),
                 subtitle: Text(schnitt.zeile(p)),
-                onTap: canPick ? () => onPick(p) : null,
+                // Antippen öffnet das Profil; gedraftet wird über den Knopf.
+                onTap: () => onProfil(p),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -2275,9 +2295,9 @@ class DraftSchnitte {
   /// Saison der Zahl, wenn es die Vorsaison ist; sonst `null`.
   final String? _jahr;
 
-  final _cache = <String, double?>{};
+  final _cache = <String, SpielerSchnitt?>{};
 
-  double? von(FantasyPlayer p) => _cache.putIfAbsent(
+  SpielerSchnitt? _von(FantasyPlayer p) => _cache.putIfAbsent(
     p.id,
     () => _saison.isEmpty
         ? null
@@ -2286,14 +2306,21 @@ class DraftSchnitte {
             spielerId: p.id,
             position: p.position,
             regeln: _regeln,
-          ).punkteJeEinsatz,
+          ),
   );
 
-  /// „ABW · Ø 8,4" bzw. „ABW · Ø 25/26 8,4" — ohne Einsatz nur die Position.
+  double? von(FantasyPlayer p) => _von(p)?.punkteJeEinsatz;
+
+  /// „ABW · Ø 8,4 · 92,4 Pkt. · 11/14 Spiele" (16.12.2026, auf Ansage:
+  /// neben dem Schnitt die Gesamtpunkte und die Einsätze), bei der
+  /// Vorsaison mit „Ø 25/26". Ohne Einsatz nur die Position.
   String zeile(FantasyPlayer p) {
-    final s = von(p);
-    if (s == null) return p.position.label;
-    return '${p.position.label} · Ø ${_jahr == null ? '' : '$_jahr '}'
-        '${formatPoints(s)}';
+    final s = _von(p);
+    final schnitt = s?.punkteJeEinsatz;
+    if (s == null || schnitt == null) return p.position.label;
+    // Kurze Position, sonst bricht die längere Zeile um.
+    return '${p.position.short} · Ø ${_jahr == null ? '' : '$_jahr '}'
+        '${formatPoints(schnitt)} · ${formatPoints(s.gesamt)} Pkt. · '
+        '${s.einsaetze}/${s.spieltage} Spiele';
   }
 }
