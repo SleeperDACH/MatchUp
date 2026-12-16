@@ -6,6 +6,7 @@ import '../../auth/providers.dart';
 import '../models/fantasy_models.dart';
 import '../models/roster_move.dart';
 import '../models/trade.dart';
+import '../logic/transfer_vorgaenge.dart' show TransferEreignis;
 import '../../../core/models/chat_message.dart';
 import '../providers.dart';
 import '../../tippspiel/providers.dart' show chatLastReadProvider;
@@ -47,22 +48,39 @@ class _FantasyChatScreenState extends ConsumerState<FantasyChatScreen> {
     final moves =
         ref.watch(rosterMovesProvider(league.id)).valueOrNull ??
         const <RosterMove>[];
-    final meldungen = kaderMeldungen(moves);
+    final sichtbareTrades = [
+      for (final t
+          in ref.watch(leagueTradesProvider(league.id)).valueOrNull ??
+              const <TradeOffer>[])
+        if (t.status == TradeStatus.accepted) t,
+    ];
+    // Eine Kaderbewegung aus einem Trade entfällt nur, wenn derselbe Trade
+    // als Karte dasteht (gleiche Manager, Vollzug binnen zwei Minuten).
+    bool alsKarte(TransferEreignis e) {
+      final ids = {for (final s in e.seiten) s.managerId};
+      if (!e.istTrade && !e.seiten.any((s) => s.weg == 'trade')) return false;
+      return sichtbareTrades.any(
+        (t) =>
+            t.executedAt != null &&
+            ids.every((id) => id == t.fromManager || id == t.toManager) &&
+            t.executedAt!.difference(e.passiertAm).abs() <
+                const Duration(minutes: 2),
+      );
+    }
+
+    final meldungen = kaderMeldungen(moves, ueberspringen: alsKarte);
     // **Abgeschlossene Trades als Trade-Karte** (16.12.2026, auf Ansage) —
     // zum Zeitpunkt des Annehmens, mit Spielern und Picks. Seit 0176 sieht
     // die ganze Liga angenommene Trades.
     final trades = {
-      for (final t
-          in ref.watch(leagueTradesProvider(league.id)).valueOrNull ??
-              const <TradeOffer>[])
-        if (t.status == TradeStatus.accepted)
-          '$tradeMeldungPraefix${t.id}': ChatMessage(
-            id: '$tradeMeldungPraefix${t.id}',
-            userId: null,
-            body: '',
-            createdAt: t.resolvedAt ?? t.createdAt,
-            isSystem: true,
-          ),
+      for (final t in sichtbareTrades)
+        '$tradeMeldungPraefix${t.id}': ChatMessage(
+          id: '$tradeMeldungPraefix${t.id}',
+          userId: null,
+          body: '',
+          createdAt: t.resolvedAt ?? t.createdAt,
+          isSystem: true,
+        ),
     };
     final messages = nachrichten.whenData(
       (ms) => [

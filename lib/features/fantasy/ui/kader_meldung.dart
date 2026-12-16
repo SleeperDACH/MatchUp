@@ -32,13 +32,17 @@ const kaderMeldungPraefix = 'kader:';
 
 /// Die Kaderbewegungen als Chat-Einträge, jeweils mit ihrem Ereignis.
 Map<String, ({ChatMessage nachricht, TransferEreignis ereignis})>
-kaderMeldungen(List<RosterMove> moves) {
+kaderMeldungen(
+  List<RosterMove> moves, {
+  bool Function(TransferEreignis)? ueberspringen,
+}) {
   final out = <String, ({ChatMessage nachricht, TransferEreignis ereignis})>{};
   for (final e in ereignisseAus(moves)) {
     if (e.weg == 'draft') continue;
-    // Trades stehen seit 0176 als Trade-Karte im Chat (mit Picks und schon
-    // beim Annehmen) — nicht noch einmal als Kaderbewegung beim Vollzug.
-    if (e.istTrade || e.seiten.any((s) => s.weg == 'trade')) continue;
+    // Trades, die als Trade-Karte im Chat stehen (0176), nicht noch einmal
+    // als Kaderbewegung. Ist die Karte nicht sichtbar (Migration fehlt,
+    // fremder Trade), bleibt die Kaderbewegung stehen.
+    if (ueberspringen?.call(e) ?? false) continue;
     final id =
         '$kaderMeldungPraefix${e.passiertAm.microsecondsSinceEpoch}'
         ':${e.seiten.map((s) => s.managerId).join('+')}';

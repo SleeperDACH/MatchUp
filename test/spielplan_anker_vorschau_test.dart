@@ -86,7 +86,8 @@ void main() {
       matchesGoldenFile('goldens/spielplan_griff.png'),
     );
 
-    await tester.tap(find.text('Vorherige Spiele anzeigen'));
+    // Der Knopf heißt seit dem Umbau nur noch „Vorherige Spiele" (mit Zähler).
+    await tester.tap(find.text('Vorherige Spiele'));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
     await tester.pumpAndSettle();

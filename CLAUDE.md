@@ -429,6 +429,15 @@ vorigen Spieltag, bis der nächste in 24 Stunden anfängt**
 `currentFantasyRound` springt schon an der Waiver-Frist weiter. Gehalten von
 `spieltagspunkte_runde_test.dart`.
 
+**Draft-Reihung nach Saison** (16.12.2026, auf Ansage): Im
+Rückrunden-Draft (`reset`, auch in der Vorbereitung) und in jedem Draft ab
+Spieltag 3 (zwei gewertete Spieltage) ordnet der Draft-Raum nach dem **Ø je
+Einsatz der laufenden Saison**, sonst nach den hochgerechneten
+Vorsaisonpunkten (`laufendeSaisonZaehlt`). Der angezeigte Ø folgt derselben
+Regel. **Noch nicht angeglichen:** der Auto-Pick ohne Warteschlange
+(`fantasy_autopick_if_expired`) reiht weiter nach `player_season_totals` der
+Vorsaison.
+
 ## Trades für die ganze Liga, Meldungen kurz (0176, 16.12.2026)
 
 Auf Ansage („Trade im Chat wie die Trade-Karte, mit den Picks … eine
@@ -442,8 +451,10 @@ im Trade-Schirm tut das jetzt). **Im Liga-Chat steht der Trade als
 `TradeCard`** zum Zeitpunkt des Annehmens (`resolved_at`, ID
 `trade:<id>`); für Unbeteiligte heißt die Karte „TRADE", darunter „A & B",
 die Seiten „B BEKOMMT"/„A BEKOMMT", ohne Knöpfe und ohne den langen
-Vorgemerkt-Hinweis. Die Kaderbewegung zum Vollzug fällt dafür aus dem Chat
-(`kaderMeldungen` überspringt Trades). **Push:** an die Liga mit dem
+Vorgemerkt-Hinweis. Die Kaderbewegung zum Vollzug fällt nur dann aus dem Chat, wenn derselbe
+Trade als Karte dasteht (gleiche Manager, Vollzug binnen 2 Minuten,
+`kaderMeldungen(ueberspringen:)`) — sonst (Migration fehlt, fremder Trade
+ohne Leserecht) bliebe er unsichtbar, und genau das wurde gemeldet. **Push:** an die Liga mit dem
 **Liganamen als Titel** und „Trade abgeschlossen · A ⇄ B" als Text (ohne
 Spielerliste); `kategorie: liga_chat` öffnet beim Antippen die Liga und
 darüber direkt den Liga-Chat (`push_ziel_oeffnen.dart`). **Dieselbe Form für

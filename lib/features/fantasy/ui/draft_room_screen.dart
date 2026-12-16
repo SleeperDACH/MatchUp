@@ -452,11 +452,30 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
           ),
     };
 
-    // Draft-Reihung „bester zuerst": nach projizierten Punkten, Spieler ohne
-    // Vorsaisonwerte ans Ende, dann alphabetisch.
+    // **Welche Saison zählt** (16.12.2026, auf Ansage): Im Rückrunden-Draft
+    // und in jedem Draft ab Spieltag 3 der Ø der laufenden Saison, sonst
+    // (Draft vor dem Start oder in den ersten beiden Spieltagen) die
+    // Vorsaison. Reihung und angezeigter Ø folgen derselben Regel.
+    final laufend = ref.watch(seasonStatsProvider).valueOrNull;
+    final abgepfiffen = ref.watch(abgepfiffeneRundenProvider);
+    final laufendeZaehlt = laufendeSaisonZaehlt(
+      phase: phase,
+      gewertet: gewerteteRunden(abgepfiffen, laufend?.keys ?? const []).length,
+    );
+    final schnitte = DraftSchnitte.aus(
+      laufend: laufendeZaehlt ? laufend : null,
+      abgepfiffen: abgepfiffen,
+      vorsaison: ref.watch(vorsaisonStatsProvider).valueOrNull,
+      saison: league.season,
+      regeln: league.scoring,
+    );
+
+    // Draft-Reihung „bester zuerst": Vorsaison nach projizierten Punkten,
+    // laufende Saison nach Ø je Einsatz; ohne Wert ans Ende, dann
+    // alphabetisch.
     int byRank(FantasyPlayer a, FantasyPlayer b) {
-      final pa = seasonPoints[a.id];
-      final pb = seasonPoints[b.id];
+      final pa = laufendeZaehlt ? schnitte.von(a) : seasonPoints[a.id];
+      final pb = laufendeZaehlt ? schnitte.von(b) : seasonPoints[b.id];
       if (pa == null && pb == null) return a.name.compareTo(b.name);
       if (pa == null) return 1;
       if (pb == null) return -1;
@@ -471,14 +490,6 @@ class _DraftRoomScreenState extends ConsumerState<DraftRoomScreen>
       for (final (i, p) in fullRanked.indexed) p.id: i + 1,
     };
 
-    // Ø je Einsatz: laufende Saison, sobald gewertet; davor die Vorsaison.
-    final schnitte = DraftSchnitte.aus(
-      laufend: ref.watch(seasonStatsProvider).valueOrNull,
-      abgepfiffen: ref.watch(abgepfiffeneRundenProvider),
-      vorsaison: ref.watch(vorsaisonStatsProvider).valueOrNull,
-      saison: league.season,
-      regeln: league.scoring,
-    );
     final available =
         pool.where((p) => !pickedIds.contains(p.id) && inPhasePool(p)).toList()
           ..sort(byRank);
@@ -2231,6 +2242,11 @@ class DraftBoard extends StatelessWidget {
 /// **laufenden** Saison, sobald sie einen gewerteten Spieltag hat — sonst
 /// der der **Vorsaison**. Zeigt die Vorsaison, steht ihr Jahr dabei („Ø 25/26
 /// 8,4"), damit niemand eine alte Zahl für eine neue hält.
+/// Zählt im Draft die laufende Saison? Im Rückrunden-Draft (`reset`) immer,
+/// sonst ab Spieltag 3 — also sobald zwei Spieltage gewertet sind.
+bool laufendeSaisonZaehlt({required String phase, required int gewertet}) =>
+    phase == 'reset' || gewertet >= 2;
+
 class DraftSchnitte {
   DraftSchnitte._(this._saison, this._regeln, this._jahr);
 

@@ -100,11 +100,16 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('ohne Draft und ohne Trade — der kommt als Trade-Karte (0176)', () {
+  test('ohne Draft, ein Trade ist eine Meldung', () {
     final m = kaderMeldungen(_moves);
-    expect(m, hasLength(2), reason: 'FA und Waiver');
-    expect(m.values.any((x) => x.ereignis.istTrade), isFalse);
+    expect(m, hasLength(3), reason: 'FA, Waiver, Trade — kein Draft');
+    expect(m.values.where((x) => x.ereignis.istTrade), hasLength(1));
     expect(m.values.every((x) => x.nachricht.isSystem), isTrue);
+  });
+
+  test('Trade als Karte sichtbar → keine zweite Meldung (0176)', () {
+    final m = kaderMeldungen(_moves, ueberspringen: (e) => e.istTrade);
+    expect(m, hasLength(2));
   });
 
   testWidgets('Vorschau: Kaderbewegungen im Liga-Chat', (tester) async {
@@ -200,11 +205,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    expect(find.byType(KaderMeldung), findsNWidgets(2));
+    // Der Trade a ⇄ b ist nicht als Karte sichtbar → bleibt Kaderbewegung.
+    expect(find.byType(KaderMeldung), findsNWidgets(3));
     expect(find.byType(TradeCard), findsOneWidget);
     expect(find.text('Leonardo & Tamara'), findsOneWidget);
     expect(find.text('TAMARA BEKOMMT'), findsOneWidget);
-    expect(find.text('LEONARDO BEKOMMT'), findsOneWidget);
+    expect(find.text('LEONARDO BEKOMMT'), findsNWidgets(2));
     // Kopf wie bei einer Nachricht: wer, schräg in Versalien, und was.
     expect(find.textContaining('Kader geändert'), findsOneWidget);
     expect(find.textContaining('Waiver gewonnen'), findsOneWidget);
