@@ -1772,6 +1772,10 @@ Der Weg einer Benachrichtigung hat vier Stationen, und jede hat einen Grund:
   bisher „Anpfiff" + Paarung + Spiel. Nachzügler nach dem Versand einzeln.
   Rollback-Probe mit drei Spielen der 2. Liga: wartet → sammelt (Doppellauf
   zählt nicht) → mit dem dritten fällig.
+  **Seit 0178 kurz** (19.12.2026, auf Ansage): oben die Liga, darunter
+  „Anpfiff · 5 Spiele" statt aller Paarungen; ein Spiel (auch Nachzügler)
+  „Anpfiff · Hamburg – Frankfurt". Die Form „2. Bundesliga · Anpfiff 1.
+  Halbzeit" mit Paarungsliste ist damit abgelöst.
 - **Eine Erinnerung für alle Tippspiele** (0155, 31.10.2026, auf Ansage;
   gewählt aus drei Entwürfen: „je Anstoß, aber Tippspiele zusammen"). Vorher
   je Tippspiel, Anstoß und Zeitpunkt eine Meldung — ein Nutzer in drei
