@@ -2,15 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matchup/core/ui/default_avatar.dart';
 
+import 'support/schrift.dart';
+
 // Erzeugt das Vorschaubild des Standard-Avatars (kein Regressionstest):
 //   flutter test --update-goldens test/default_avatar_preview_test.dart
 // legt test/goldens/default_avatar_preview.png an.
 void main() {
+  setUpAll(ladeSchrift);
   testWidgets('Vorschau: MatchUp-Gesicht in verschiedenen Farben/Größen', (
     tester,
   ) async {
     const names = [
-      'Alex',
+      'Schulle8',
+      'Leonardo',
+      'tamara',
+      'Lewin9',
+      'SFV03',
+      'anhm05',
+      'Spitzenreiter04',
+      'lennart ruepke',
       'Bea',
       'Chris',
       'Dana',
@@ -56,7 +66,7 @@ void main() {
                         runSpacing: 12,
                         children: [
                           for (final n in names)
-                            DefaultAvatar(seed: n, size: 56),
+                            DefaultAvatar(seed: n, name: n, size: 56),
                         ],
                       ),
                     ),
@@ -64,15 +74,35 @@ void main() {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
-                        DefaultAvatar(seed: 'Mila', size: 20),
+                        DefaultAvatar(
+                          seed: 'Schulle8',
+                          name: 'Schulle8',
+                          size: 20,
+                        ),
                         SizedBox(width: 14),
-                        DefaultAvatar(seed: 'Mila', size: 28),
+                        DefaultAvatar(
+                          seed: 'Schulle8',
+                          name: 'Schulle8',
+                          size: 28,
+                        ),
                         SizedBox(width: 14),
-                        DefaultAvatar(seed: 'Mila', size: 40),
+                        DefaultAvatar(
+                          seed: 'Schulle8',
+                          name: 'Schulle8',
+                          size: 40,
+                        ),
                         SizedBox(width: 14),
-                        DefaultAvatar(seed: 'Mila', size: 56),
+                        DefaultAvatar(
+                          seed: 'Schulle8',
+                          name: 'Schulle8',
+                          size: 56,
+                        ),
                         SizedBox(width: 14),
-                        DefaultAvatar(seed: 'Mila', size: 80),
+                        DefaultAvatar(
+                          seed: 'Schulle8',
+                          name: 'Schulle8',
+                          size: 80,
+                        ),
                       ],
                     ),
                   ],

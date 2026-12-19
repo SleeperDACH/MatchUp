@@ -70,8 +70,8 @@ class AppAvatar extends StatelessWidget {
   }
 
   Widget _fallbackBox(BuildContext context, ColorScheme scheme) {
-    // Profile ohne Bild/Emoji (Kreis) bekommen das generierte MatchUp-Gesicht
-    // als Standard-Avatar — pro Nutzer in einer eigenen Farbe. Ligen
+    // Profile ohne Bild/Emoji (Kreis) bekommen das Standardbild mit den
+    // Initialen — pro Nutzer in einer eigenen Farbe. Ligen
     // (abgerundetes Quadrat) behalten Buchstabe/Icon.
     final faceSeed = (seed ?? fallbackText)?.trim();
     if (!_hasEmoji &&
@@ -80,6 +80,7 @@ class AppAvatar extends StatelessWidget {
         faceSeed.isNotEmpty) {
       return DefaultAvatar(
         seed: faceSeed,
+        name: fallbackText,
         size: size,
         cornerRadius: cornerRadius,
       );

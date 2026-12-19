@@ -91,15 +91,21 @@ void main() {
     // Das Eigentor steht im Verlauf …
     expect(find.text('Sebastiaan Bornauw'), findsWidgets);
     // … ist als solches benannt …
-    expect(find.text('Eigentor'), findsOneWidget);
+    expect(
+      find.textContaining('Eigentor', findRichText: true),
+      findsOneWidget,
+    );
     // … und nennt keinen Vorlagengeber.
     expect(
-      find.text('Giannis Konstantelias'),
+      find.textContaining('Giannis Konstantelias', findRichText: true),
       findsNothing,
       reason: 'Beim Eigentor gibt es keine Vorlage',
     );
     // Der reguläre Treffer nennt seine weiter.
-    expect(find.text('Konstantinos Karetsas'), findsOneWidget);
+    expect(
+      find.textContaining('Konstantinos Karetsas', findRichText: true),
+      findsOneWidget,
+    );
 
     await expectLater(
       find.byType(MatchDetailScreen),

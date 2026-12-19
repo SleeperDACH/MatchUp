@@ -1,22 +1,32 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-import '../../app/theme.dart';
+import '../../app/typografie.dart';
 
-/// Standard-Profilbild für Konten ohne eigenes Bild/Emoji: ein Gesicht im Stil
-/// der MatchUp-Marke — zwei „∧"-Chevron-Augen (wie die Logo-Chevrons) und ein
-/// „∨"-Chevron-Lächeln, auf einem pro Nutzer eingefärbten Feld. Die Farbe wird
-/// deterministisch aus [seed] abgeleitet, damit ein Nutzer immer dieselbe Farbe
-/// hat (bis er ein eigenes Bild wählt).
+/// **Standard-Profilbild** für Konten ohne eigenes Bild/Emoji.
+///
+/// Seit 19.12.2026 (auf Ansage: „sieht für die aktuelle App echt nicht cool
+/// aus") **kein buntes Chevron-Gesicht mehr**, sondern die Sprache der App:
+/// dunkle Fläche, die Nutzerfarbe als **Hauch aus der oberen Ecke** und als
+/// feiner Ring, darin die **Initialen schräg in ExtraBold** wie die
+/// Überschriften. Die Farbe kommt weiter deterministisch aus [seed], damit
+/// ein Nutzer überall gleich aussieht; die Initialen aus [name] (ohne Namen
+/// aus [seed]).
 class DefaultAvatar extends StatelessWidget {
   const DefaultAvatar({
     super.key,
     required this.seed,
+    this.name,
     this.size = 44,
     this.cornerRadius,
   });
 
   /// Stabiler Schlüssel je Nutzer (User-ID bevorzugt, sonst Anzeigename).
   final String seed;
+
+  /// Anzeigename für die Initialen.
+  final String? name;
   final double size;
 
   /// `null` → Kreis (Profile); ein Wert → abgerundetes Quadrat.
@@ -24,17 +34,92 @@ class DefaultAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = defaultAvatarColor(seed);
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _FacePainter(bg: bg, cornerRadius: cornerRadius),
+    final farbe = defaultAvatarColor(seed);
+    final form = cornerRadius == null
+        ? const CircleBorder()
+        : RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(cornerRadius!),
+          );
+    final ring = math.max(1.0, size * 0.035);
+    final kuerzel = avatarInitialen(name ?? seed);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: form,
+          gradient: RadialGradient(
+            center: const Alignment(-0.7, -0.8),
+            radius: 1.3,
+            colors: [
+              Color.alphaBlend(
+                farbe.withValues(alpha: 0.42),
+                const Color(0xFF161616),
+              ),
+              const Color(0xFF101010),
+            ],
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: cornerRadius == null
+                ? CircleBorder(
+                    side: BorderSide(
+                      color: farbe.withValues(alpha: 0.55),
+                      width: ring,
+                    ),
+                  )
+                : RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(cornerRadius!),
+                    side: BorderSide(
+                      color: farbe.withValues(alpha: 0.55),
+                      width: ring,
+                    ),
+                  ),
+          ),
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.only(right: size * 0.03),
+              child: Text(
+                kuerzel,
+                maxLines: 1,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontFamily: Schrift.familie,
+                  // Anzeigegröße aus dem Platz, keine Leiterstufe.
+                  fontSize: size * (kuerzel.length > 1 ? 0.38 : 0.46),
+                  height: 1,
+                  fontWeight: Schrift.ueberschriftGewicht,
+                  fontStyle: Schrift.ueberschriftStil,
+                  letterSpacing: -size * 0.01,
+                  color: Color.lerp(farbe, Colors.white, 0.55),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
-/// Kräftige, gut lesbare Farbpalette für das Standard-Avatar. Bewusst ohne
-/// zu helle Töne; die Gesichtszüge werden je nach Helligkeit hell oder dunkel
-/// gezeichnet (siehe [_FacePainter]).
+/// Initialen: bei zwei Wörtern („Lennart Ruepke") je der erste Buchstabe,
+/// sonst nur der erste („Schulle8" → S). Ziffern als zweites Zeichen ergaben
+/// Kürzel wie „S0" für SFV03 — das liest sich nicht als Name.
+String avatarInitialen(String roh) {
+  final woerter = roh
+      .trim()
+      .split(RegExp(r'[\s._\-]+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
+  if (woerter.isEmpty) return '?';
+  String erstes(String w) => w.characters.first.toUpperCase();
+  if (woerter.length >= 2) return erstes(woerter[0]) + erstes(woerter[1]);
+  return erstes(woerter.first);
+}
+
+/// Farbpalette für das Standard-Avatar — kräftig, damit Hauch und Ring auf
+/// der dunklen Fläche tragen.
 const List<Color> kDefaultAvatarPalette = [
   Color(0xFF2E7DF6), // Blau
   Color(0xFF7C5CFF), // Violett
@@ -59,66 +144,4 @@ Color defaultAvatarColor(String seed) {
     h = (h * 0x01000193) & 0xffffffff;
   }
   return kDefaultAvatarPalette[h % kDefaultAvatarPalette.length];
-}
-
-class _FacePainter extends CustomPainter {
-  _FacePainter({required this.bg, this.cornerRadius});
-
-  final Color bg;
-  final double? cornerRadius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Rect.fromLTWH(0, 0, w, h);
-
-    // Hintergrundfläche (Kreis oder abgerundetes Quadrat).
-    final bgPaint = Paint()..color = bg;
-    if (cornerRadius == null) {
-      canvas.drawOval(rect, bgPaint);
-    } else {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius!)),
-        bgPaint,
-      );
-    }
-
-    // Gesichtszüge hell auf dunklem Grund, dunkel auf hellem Grund.
-    final lum = (0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b);
-    final markColor = lum > 0.62 ? MatchUpColors.base : MatchUpColors.snow;
-
-    // Einheitskoordinaten (0..1), skaliert auf die Boxgröße.
-    Offset p(double x, double y) => Offset(x * w, y * h);
-
-    // Chevron als Polylinie. up=true → Enden oben, Mitte unten („∨", Lächeln);
-    // up=false → Spitze oben, Enden unten („∧", Auge wie der Logo-Chevron).
-    Path chevron(Offset c, double halfW, double halfH, {required bool up}) {
-      final dy = up ? -halfH : halfH;
-      return Path()
-        ..moveTo(c.dx - halfW * w, c.dy + dy * h)
-        ..lineTo(c.dx, c.dy - dy * h)
-        ..lineTo(c.dx + halfW * w, c.dy + dy * h);
-    }
-
-    final face = Path()
-      // Zwei ∧-Chevron-Augen wie die Logo-Chevrons (Spitze oben), weit auseinander
-      ..addPath(chevron(p(0.32, 0.40), 0.09, 0.07, up: false), Offset.zero)
-      ..addPath(chevron(p(0.68, 0.40), 0.09, 0.07, up: false), Offset.zero)
-      // Breites ∨-Lächeln (Enden oben), deutlich tiefer für klare Gesichtslesart
-      ..addPath(chevron(p(0.50, 0.70), 0.22, 0.06, up: true), Offset.zero);
-
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..color = markColor
-      ..strokeWidth = size.shortestSide * 0.10
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    canvas.drawPath(face, stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant _FacePainter old) =>
-      old.bg != bg || old.cornerRadius != cornerRadius;
 }

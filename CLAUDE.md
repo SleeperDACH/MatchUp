@@ -498,6 +498,46 @@ die Nachricht („MatchUp! #1" / „Wochenrückblick · Spieltag 12";
 löst die Form aus 0156 für die Tipp-Erinnerung ab. Rollback-Probe: Drittes Mitglied sieht 18 angenommene Trades, 32
 Positionen, 18 Picks; Annehmen legt die Liga-Meldungen an.
 
+## Spiel-Detail im Stil der App (19.12.2026)
+
+Auf Ansage („Übersicht und Statistik sehen nicht mehr der App gerecht aus,
+Aufstellung cooler"). `match_detail_screen.dart`:
+**Kopf** mit Wappen 52, Stand als schräge Anzeigezahl (52, live rot),
+darunter eine schräge Zustandsmarke (Minute/HALBZEIT/ENDE/Anstoßtag) und
+„HZ 2:0"; die Vereinsfarben liegen als Hauch aus den äußeren Kanten.
+**Reiter** sind `LeiseReiter` in Versalien statt `SegmentedTabBar`.
+**Übersicht:** Spielort, Verlängerung/Elfmeter als schräge Marken, dann
+`LeiseMarke` „Spielverlauf" an einer **Mittelachse** — Minute als schräge
+Marke (bei Toren grün bzw. rot), Heim links, Gast rechts, Stand und
+Vorlage in der Unterzeile, Trenner „HALBZEIT 2:0" und „ABPFIFF 3:2".
+**Aufstellung:** Rasen der App (`pitchGradient`, Mähstreifen, ganzes Feld
+mit Tor- und Strafraum), schräge dunkle Namensschilder, Ball-Marke bei
+Torschützen (`PitchLineup.tore`), Vereinsschilder mit Farbstrich an der
+schrägen Kante; die Bank zeigt Eingewechselte mit Minute in Grün
+(`Substitutions.onMinute`), Nicht-Eingesetzte leise. **Statistik:**
+Vereinskopf, je Wert zwei Balken von
+der Mitte nach außen — vorn grün und weiß, sonst leise; **kein Rot** mehr
+für „weniger". Vorschau `spieldetail_vorschau_test.dart` (drei Reiter).
+**Nachtrag (gleicher Tag, auf Ansage):** Spielort steht **unten** unter
+dem Verlauf; die Reiter sind `LeiseReiter(kompakt: true)` (Versalien in
+`Schrift.label`, vier Wörter kleben sonst aneinander); **Trikots
+einfarbig** (`_einfarbig`, Zweitfarbe = Grundfarbe) auf dem Rasen und auf
+der Bank; **Ballbesitz ist eine normale Zeile** (kein großes Band mehr);
+in der Tabelle sind die beiden Mannschaften des Spiels **neutral**
+hinterlegt (`surfaceContainerHighest`) statt grün. Vorschau jetzt mit
+vier Reitern (`spieldetail_tabelle.png`).
+
+## Standard-Profilbild mit Initialen (19.12.2026)
+
+Auf Ansage („sieht für die aktuelle App echt nicht cool aus"): Konten ohne
+eigenes Bild oder Emoji zeigen nicht mehr das bunte Chevron-Gesicht, sondern
+`DefaultAvatar` (`core/ui/default_avatar.dart`): dunkle Fläche, die
+Nutzerfarbe (weiter deterministisch aus der User-ID) als Hauch von oben links
+und als feiner Ring, darin die **Initiale schräg in ExtraBold** — bei zwei
+Wörtern zwei Buchstaben, sonst einer (`avatarInitialen`; Ziffern ergaben
+„S0" für SFV03). Der Name kommt aus `AppAvatar.fallbackText`. Vorschau
+`default_avatar_preview.png`.
+
 ## Ruhige Abschnittsköpfe (11.12.2026)
 
 Auf Ansage (Punkt 2 der Liste „mehr Übersicht"): `abschnittsKopf` trägt

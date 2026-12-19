@@ -34,9 +34,14 @@ class LeiseReiter extends StatelessWidget implements PreferredSizeWidget {
     this.zeichen = const {},
     this.symbole = const {},
     this.versalien = false,
+    this.kompakt = false,
   });
 
   final List<String> titel;
+
+  /// Kleinere Versalien (`Schrift.label`) — für vier lange Wörter in einer
+  /// Reihe, die sonst aneinanderkleben (Spiel-Detail, 19.12.2026).
+  final bool kompakt;
 
   /// Wörter in **Großbuchstaben**, leicht gesperrt — die Schreibweise der
   /// Kapitelmarken. Die Liga-Leiste trägt sie seit dem 14.10.2026 statt
@@ -115,6 +120,7 @@ class LeiseReiter extends StatelessWidget implements PreferredSizeWidget {
                           zeichen: zeichen[i],
                           symbol: symbole[i],
                           versalien: versalien,
+                          kompakt: kompakt,
                           aktiv: controller.index == i,
                           onTap: () => controller.animateTo(i),
                           scheme: scheme,
@@ -145,10 +151,12 @@ class _Reiter extends StatelessWidget {
     this.zeichen,
     this.symbol,
     this.versalien = false,
+    this.kompakt = false,
   });
 
   final String text;
   final bool versalien;
+  final bool kompakt;
   final bool aktiv;
   final VoidCallback onTap;
   final ColorScheme scheme;
@@ -203,8 +211,8 @@ class _Reiter extends StatelessWidget {
                                   .copyWith(
                                     // Versalien laufen breiter; eine Stufe kleiner
                                     // und gesperrt, wie bei den Kapitelmarken.
-                                    fontSize: versalien
-                                        ? Schrift.text
+                                    fontSize: kompakt
+                                        ? Schrift.label
                                         : Schrift.text,
                                     letterSpacing: versalien ? 0.8 : null,
                                     // Das Gewicht trägt die Auskunft mit; die Marke

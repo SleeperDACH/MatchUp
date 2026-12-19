@@ -70,7 +70,7 @@ void main() {
     // wäre eine Uhr, die lügt.
     await _zeige(tester, _spiel(minute: null, phase: 'HT'));
 
-    expect(find.text('Halbzeit'), findsOneWidget);
+    expect(find.text('HALBZEIT'), findsOneWidget);
     expect(find.text('LIVE'), findsNothing);
   });
 
@@ -89,7 +89,7 @@ void main() {
     );
 
     expect(find.text("103'"), findsNothing);
-    expect(find.text('beendet'), findsOneWidget);
+    expect(find.text('ENDE'), findsOneWidget);
   });
 
   group('MatchDetail.istPause', () {
