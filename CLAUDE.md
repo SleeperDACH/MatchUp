@@ -3723,6 +3723,19 @@ Trigger `fantasy_queue_nach_draft_leeren`), Bestand einmalig (MatchUp! #1:
 72 Reste des ersten Drafts). Rollback-Probe: Eintrag übersteht den Reset,
 Draftende leert. Vorschau `draft_raum_rueckrunde.png`.
 
+### Reset-Probe vor dem 24.12.2026 (0180, 22.12.2026)
+
+Komplette Rollback-Probe an „MatchUp! #1" (Termin vorübergehend in die
+Vergangenheit gelegt, Reset-Draft als Ersteller gestartet, alle 288 Picks per
+Auto-Pick): Reset leert 287 Kaderplätze, storniert offene Trades und Anträge,
+lässt die 17 Warteschlangen-Einträge stehen, schreibt die Systemnachricht,
+zweiter Lauf 0. **Gefunden:** Der Auto-Pick wählte beim 56. Pick einen Spieler
+mit `abgang_am` (weder Warteschlange noch Rangliste filterten darauf), der
+Kader-Trigger aus 0117 lehnte ab, und der Draft stand still. **0180** filtert
+beide Wege auf `p.abgang_am is null`. Danach: 288 Picks, jeder Kader 16,
+Picks je Manager passen zu den gehandelten Rechten, Warteschlange und
+Rangliste leer, 18 Elfen für Spieltag 15, Auto-Pick-Flags zurückgesetzt.
+
 ### Picks für den Reset-Draft handeln (0145, 20.10.2026)
 
 Auf Ansage: Während der Hinrunde lassen sich die Picks des Reset-Drafts
